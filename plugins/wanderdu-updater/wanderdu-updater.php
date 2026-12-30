@@ -19,6 +19,7 @@ const TARGETS = [
     'wanderdu-updater/wanderdu-updater.php' => 'updater',
 ];
 const SECRET = 'wanderdu_updater_token';
+const SELF_FILE = 'wanderdu-updater/wanderdu-updater.php';
 
 function token() {
     return defined('WANDERDU_GITHUB_TOKEN') ? WANDERDU_GITHUB_TOKEN : get_option(SECRET, '');
@@ -123,6 +124,7 @@ function download($reply, $url, $upgrader, $extra=[]) {
         if ($tmp) wp_delete_file($tmp);
         return error_message('Temporäre Datei konnte nicht geschrieben werden.');
     }
+    if ($file === SELF_FILE) set_transient('wd_updater_self_upgrade', 1, 10 * MINUTE_IN_SECONDS);
     return $tmp;
 }
 add_filter('upgrader_pre_download', __NAMESPACE__.'\\download', 99, 4);
@@ -172,6 +174,23 @@ function settings() {
     if (!defined('WANDERDU_GITHUB_TOKEN') && token()) echo '<button class="button" name="wd_action" value="remove">Token entfernen</button>';
     echo '</form><p>Unter <a href="'.esc_url(admin_url('plugins.php')).'">Plugins</a> für SEO, Stats und Updater automatische Aktualisierungen aktivieren. WordPress prüft regelmäßig über WP-Cron. Der Updater behält seinen Token auch während einer Deaktivierung durch WordPress beim eigenen Update.</p></div>';
 }
-// WordPress deactivates a plugin while replacing its files. Keep the read token
-// so this plugin can reactivate and continue managing updates after self-upgrade.
-register_deactivation_hook(__FILE__,function(){delete_site_transient('update_plugins');});
+// Preserve the token only across this plugin's own upgrade. A normal manual
+// deactivation continues to remove the stored credential.
+register_deactivation_hook(__FILE__,function(){
+    if (get_transient('wd_updater_self_upgrade')) {
+        delete_transient('wd_updater_self_upgrade');
+    } else {
+        delete_option(SECRET);
+    }
+    delete_site_transient('update_plugins');
+});
+add_action('upgrader_process_complete',function($upgrader,$hook_extra){
+    $plugins = [];
+    if (!empty($hook_extra['plugin'])) $plugins[] = $hook_extra['plugin'];
+    if (!empty($hook_extra['plugins']) && is_array($hook_extra['plugins'])) {
+        $plugins = array_merge($plugins,$hook_extra['plugins']);
+    }
+    if (($hook_extra['type']??'') === 'plugin' && in_array(SELF_FILE,$plugins,true)) {
+        delete_transient('wd_updater_self_upgrade');
+    }
+},10,2);

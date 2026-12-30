@@ -13,7 +13,7 @@ Der Updater bezieht stabile Releases von Wander Dude SEO, Stats und seiner eigen
 
 ## Selbstaktualisierung und Token
 
-Der Updater wird wie SEO und Stats als reguläres Plugin-Update angeboten. WordPress deaktiviert das Plugin während des Austauschs der Dateien und aktiviert es anschließend wieder. Der Deaktivierungshook löscht deshalb ausdrücklich nicht den Token; er leert nur den Update-Transient. Der Token wird ausschließlich über die Einstellungsseite entfernt oder durch Entfernen der Konstante WANDERDU_GITHUB_TOKEN aus wp-config.php.
+Der Updater wird wie SEO und Stats als reguläres Plugin-Update angeboten. WordPress deaktiviert das Plugin während des Austauschs der Dateien und aktiviert es anschließend wieder. Für diesen konkreten Selbstupdate-Vorgang wird kurzzeitig ein Ablauf-Transient gesetzt, damit der Deaktivierungshook den Token nicht löscht. Nach Abschluss des Upgrades wird die Markierung entfernt; bei einem abgebrochenen Update läuft sie nach zehn Minuten aus. Eine normale manuelle Deaktivierung entfernt den in der Datenbank gespeicherten Token weiterhin. Eine Konstante WANDERDU_GITHUB_TOKEN in wp-config.php muss separat entfernt werden.
 
 ## Freigabe und Grenzen
 

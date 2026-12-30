@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: Wander Dude Updater
- * Description: GitHub-Updates für Wander Dude SEO, Stats und den Updater selbst.
- * Version: 1.0.1
+ * Plugin Name: SweetChaos Updater
+ * Description: Verwaltet Updates für SweetChaos SEO, Stats und den Updater selbst.
+ * Version: 1.0.2
  * Requires PHP: 7.4
  * Requires at least: 6.2
  * License: GPL-2.0-or-later
@@ -141,11 +141,11 @@ function download($reply, $url, $upgrader, $extra=[]) {
 add_filter('upgrader_pre_download', __NAMESPACE__.'\\download', 99, 4);
 
 add_action('admin_menu',function(){
-    add_options_page('Wander Dude Updater','Wander Dude Updater','manage_options','wanderdu-updater',__NAMESPACE__.'\\settings');
+    add_options_page('SweetChaos Updater','SweetChaos Updater,'manage_options','wanderdu-updater',__NAMESPACE__.'\\settings');
 });
 function settings() {
     if (!current_user_can('manage_options') || !current_user_can('update_plugins')) return;
-    echo '<div class="wrap"><h1>Wander Dude Updater</h1>';
+    echo '<div class="wrap"><h1>SweetChaos Updater</h1>';
     if (!supported() || !is_ssl()) {
         echo '<p>Nur für eine WordPress-Einzelinstallation über HTTPS.</p></div>';
         return;

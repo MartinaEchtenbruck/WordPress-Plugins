@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Wander Dude Updater
- * Description: Private GitHub-Updates für Wander Dude SEO, Stats und den Updater selbst.
+ * Description: GitHub-Updates für Wander Dude SEO, Stats und den Updater selbst.
  * Version: 1.0.1
  * Requires PHP: 7.4
  * Requires at least: 6.2
@@ -31,8 +31,10 @@ function error_message($message) {
     return new \WP_Error('wanderdu_update', $message);
 }
 function api_request($path, $accept) {
+    $headers = ['Accept'=>$accept];
+    if (token()) $headers['Authorization'] = 'Bearer '.token();
     return wp_safe_remote_get(API.$path, [
-        'headers'=>['Authorization'=>'Bearer '.token(), 'Accept'=>$accept],
+        'headers'=>$headers,
         'timeout'=>20, 'redirection'=>0, 'limit_response_size'=>8388608,
     ]);
 }
@@ -69,7 +71,7 @@ function package_url($item) {
     return API.'/assets/'.$item['id'].'#'.$item['name'];
 }
 function offer($state) {
-    if (!supported() || !token() || !is_object($state) || empty($state->checked)) return $state;
+    if (!supported() || !is_object($state) || empty($state->checked)) return $state;
     $items = releases();
     foreach (TARGETS as $file=>$key) {
         if (!isset($state->checked[$file])) continue;
@@ -107,7 +109,7 @@ function asset_bytes($id) {
 function download($reply, $url, $upgrader, $extra=[]) {
     if (!is_string($url) || strpos($url,API.'/assets/')!==0) return $reply;
     $file = $extra['plugin']??'';
-    if (!supported() || !token() || !isset(TARGETS[$file])) return error_message('Unbekanntes Updateziel.');
+    if (!supported() || !isset(TARGETS[$file])) return error_message('Unbekanntes Updateziel.');
     $items = releases();
     if (is_wp_error($items)) return $items;
     $item = $items[TARGETS[$file]]??null;
@@ -152,7 +154,9 @@ function settings() {
         if (token()) wp_update_plugins();
     }
     echo '<p>Quelle <strong>MartinaEchtenbruck/WordPress-Plugins</strong> · SEO, Stats und Updater · stabile Releases</p>';
-    if (token()) {
+    if (token()) echo '<p>Optionaler GitHub-Lesetoken ist konfiguriert.</p>';
+    else echo '<p>Das Repository ist öffentlich; ein GitHub-Token ist derzeit nicht erforderlich.</p>';
+    {
         $items = releases();
         if (is_wp_error($items)) echo '<p>'.esc_html($items->get_error_message()).'</p>';
         else {
@@ -166,8 +170,8 @@ function settings() {
     wp_nonce_field('wd_updater');
     if (defined('WANDERDU_GITHUB_TOKEN')) echo '<p>Token über wp-config.php konfiguriert.</p>';
     else {
-        echo '<p>Fine-grained GitHub-Token nur für dieses Repository mit Contents auf Read-only. Alternativ WANDERDU_GITHUB_TOKEN in wp-config.php setzen.</p>
-        <p>Bei Eingabe hier wird der Token in der WordPress-Datenbank gespeichert und kann in Backups enthalten sein.</p>
+        echo '<p>Optional: Falls das Repository künftig privat wird, kann hier ein Fine-grained GitHub-Token nur für dieses Repository mit Contents auf Read-only hinterlegt werden. Alternativ WANDERDU_GITHUB_TOKEN in wp-config.php setzen.</p>
+        <p>Bei Eingabe hier wird der Token in der WordPress-Datenbank gespeichert und kann in Backups enthalten sein. Für das derzeit öffentliche Repository ist er nicht erforderlich.</p>
         <input aria-label="GitHub-Token" type="password" name="wd_token" autocomplete="new-password"> ';
     }
     echo '<button class="button button-primary" name="wd_action" value="save">Speichern und prüfen</button> ';

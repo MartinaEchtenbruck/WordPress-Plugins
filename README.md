@@ -10,7 +10,7 @@ WordPress-Plugins für den SweetChaos-Blog und die zugehörigen Website-Funktion
 
 ## Installation und Updates
 
-Der [Updater](plugins/wanderdu-updater/README.md) benötigt einmalig einen auf dieses Repository beschränkten GitHub-Lesetoken. WordPress übernimmt nach Freischaltung die Installation und Aktualisierung der unterstützten Plugins über seine reguläre Updatefunktion. Der Updater kann sich selbst aktualisieren; neue Plugins werden nach einer ausdrücklichen Freigabe durch eine Updater-Version ergänzt. Es erfolgt keine Veröffentlichung auf WordPress.org.
+Der [Updater](plugins/wanderdu-updater/README.md) bezieht Releases aus diesem Repository. Da es derzeit öffentlich ist, ist kein GitHub-Lesetoken erforderlich; bei einer späteren Umstellung auf privat kann ein eng begrenzter Lesetoken konfiguriert werden. WordPress übernimmt die Installation und Aktualisierung der unterstützten Plugins über seine reguläre Updatefunktion. Der Updater kann sich selbst aktualisieren; neue Plugins werden nach einer ausdrücklichen Freigabe durch eine Updater-Version ergänzt. Es erfolgt keine Veröffentlichung auf WordPress.org.
 
 Für die erstmalige Installation unter **Plugins → Neues Plugin hinzufügen → Plugin hochladen** das jeweilige Release-ZIP auswählen. Vor Updates Datenbank und Plugins sichern. Die Pipeline greift nicht auf WordPress zu.
 

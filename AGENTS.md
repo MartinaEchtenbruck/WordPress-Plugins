@@ -7,6 +7,7 @@
 - Kleine, nachvollziehbare Änderungen bevorzugen. Keine unnötigen Abstraktionen, Duplikate oder Abhängigkeiten.
 - Pläne nicht mit implementierten Funktionen verwechseln. Nach relevanten Änderungen README und CHANGELOG aktualisieren; offene Punkte und nicht ausgeführte Tests nennen.
 - Keine Zugangsdaten, Tokens oder privaten Inhalte in Git speichern.
+- Keine Releases, Merges in `main` oder irreversiblen Löschungen ohne ausdrücklichen Auftrag.
 - Plugin-Änderungen in diesem Repository pflegen. Die [SEO-Redaktionscheckliste](plugins/wanderdu-seo/README.md#redaktionscheckliste) beachten. Bei Releases Version, Paket, Anleitung und Tests zusammen prüfen. Keine echten Besucherdaten einchecken.
 - Neue Pakete über GitHub Actions veröffentlichen. Keine neuen ZIP-Dateien einchecken. Versionsuntergrenze, Manifest und Build-Tests gemäß README beachten.
 - Änderungen zunächst auf develop/sweetch prüfen. main bleibt der stabile Release-Zweig; Releases werden ausschließlich von main erzeugt.

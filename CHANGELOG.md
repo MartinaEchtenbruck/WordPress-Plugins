@@ -1,8 +1,9 @@
 # Änderungsverlauf
 
-## 2026-12-30 – Updater 1.0.1 (Entwicklung auf develop/sweetch)
+## 2026-12-30 – SweetChaos Updater 1.0.2 (Entwicklung auf develop/sweetch)
 
 - Updatequelle auf MartinaEchtenbruck/WordPress-Plugins umgestellt.
+- Anzeigename in SweetChaos Updater geändert und Version auf 1.0.2 erhöht; technischer Plugin-Pfad bleibt aus Kompatibilitätsgründen unverändert.
 - Selbstaktualisierung als drittes verwaltetes Plugin aufgenommen.
 - Token bleibt bei der Deaktivierung während eines WordPress-Pluginupdates erhalten; explizites Entfernen bleibt über die Einstellungsseite möglich.
 - Domainbindung an wanderdu.de entfernt; weiterhin nur Einzelinstallationen mit HTTPS.

@@ -60,14 +60,14 @@ class Packages(TestCase):
             p=Path(tmp)/'plugins/wanderdu-updater'
             p.mkdir(parents=True)
             source=p/'wanderdu-updater.php'
-            source.write_text('Version: 1.0.0')
+            source.write_text('Version: 1.0.1')
             git('add','.')
             git('commit','-qm','updater 1.0.0')
             git('tag','wander-dude-updater-v1.0.0')
-            source.write_text('Version: 1.0.1')
+            source.write_text('Version: 1.0.2')
             git('add','.')
-            git('commit','-qm','enable updater self-update')
-            self.assertEqual(build.plan('updater','1.0.1')[0],'1.0.1')
+            git('commit','-qm','rename and version updater')
+            self.assertEqual(build.plan('updater','1.0.2')[0],'1.0.2')
 
 
 if __name__ == '__main__':

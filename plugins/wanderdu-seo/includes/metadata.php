@@ -1,0 +1,51 @@
+<?php
+namespace Wanderdu\SEO;
+
+defined( 'ABSPATH' ) || exit;
+
+function plain( $html ) {
+    $text = wp_strip_all_tags( strip_shortcodes( (string) $html ), true );
+    $text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+    return trim( (string) preg_replace( '/[\s\p{Z}]+/u', ' ', $text ) );
+}
+
+function description( $post ) {
+    $manual = plain( $post->post_excerpt );
+    if ( '' !== $manual ) {
+        return $manual;
+    }
+    // Read stored text only. Never run dynamic blocks, shortcodes or the_content.
+    $html = preg_replace( '~<(figure|script|style|table|nav|aside|pre|form|blockquote)\b[^>]*>.*?</\1>~is', '', $post->post_content );
+    $html = preg_replace( '~<!--.*?-->~s', '', $html );
+    preg_match_all( '~<p\b[^>]*>(.*?)</p>~is', wpautop( $html ), $matches );
+    foreach ( $matches[1] as $paragraph ) {
+        $text = plain( $paragraph );
+        if ( preg_match( '/^.{60}/us', $text ) && ! preg_match( '~^(https?://|\[|Inhaltsverzeichnis\b)~iu', $text ) ) {
+            return wp_html_excerpt( $text, 165, '…' );
+        }
+    }
+    return '';
+}
+
+function metadata( $post ) {
+    $id = get_post_thumbnail_id( $post );
+    return array(
+        'title'       => plain( $post->post_title ),
+        'description' => description( $post ),
+        'url'         => esc_url_raw( get_permalink( $post ) ),
+        'site'        => plain( get_bloginfo( 'name' ) ),
+        'language'    => get_bloginfo( 'language' ),
+        'published'   => get_post_time( DATE_W3C, true, $post ),
+        'modified'    => get_post_modified_time( DATE_W3C, true, $post ),
+        'image'       => $id ? wp_get_attachment_image_src( $id, 'full' ) : false,
+        'alt'         => $id ? plain( get_post_meta( $id, '_wp_attachment_image_alt', true ) ) : '',
+    );
+}
+
+function meta_tag( $name, $value ) {
+    if ( '' === (string) $value ) {
+        return;
+    }
+    $attr = preg_match( '/^(og|article):/', $name ) ? 'property' : 'name';
+    printf( "<meta %s=\"%s\" content=\"%s\" />\n", $attr, esc_attr( $name ), esc_attr( $value ) );
+}

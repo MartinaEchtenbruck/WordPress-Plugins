@@ -1,0 +1,13 @@
+# Änderungsverlauf
+
+## 2026-12-29 – Wander Dude Updater 1.0.0
+
+Separater Release für die einmalige Einrichtung privater Updates auf wanderdu.de. WordPress lädt stabile SEO- und Stats-Releases aus dem privaten GitHub-Repository und prüft die SHA-256-Datei. Keine Veröffentlichung auf WordPress.org. Live-Einrichtung und Test mit dem persönlichen Lesetoken stehen aus.
+
+## 2026-12-29 – Automatische Plugin-Releases
+
+GitHub Actions prüft beide Plugins und veröffentlicht pro geändertem Plugin eine versionierte ZIP, SHA-256 und Release-Hinweise. Startversion 1.0.2. Alte Downloads bleiben im Archiv.
+
+## 2026-12-29 – Migration
+
+Wander Dude SEO und Wander Dude Stats unverändert aus [wanderdude](https://github.com/mfriese/wanderdude/tree/7bee135c970fcc635738e474b0829c665306e8b7/plugins) übernommen. Der verlinkte Stand enthält die bisherige Historie. Aktuelle Version jeweils 1.0.1, zusätzlich sind die Pakete 1.0.0 archiviert. Keine Änderung an der WordPress-Installation.

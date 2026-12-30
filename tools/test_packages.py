@@ -1,0 +1,53 @@
+"""Offline regression checks without modifying release files or tags."""
+import subprocess
+from tempfile import TemporaryDirectory
+from pathlib import Path
+from unittest import TestCase, main
+from unittest.mock import patch
+from zipfile import ZipFile
+import package_plugin as build
+
+
+class Packages(TestCase):
+    def test_zip(self):
+        with TemporaryDirectory() as tmp, patch.object(build, 'OUT', Path(tmp)):
+            for key, name in build.NAMES.items():
+                target = build.package(key,'1.2.3','test')
+                data = target.read_bytes()
+                self.assertEqual(data, build.package(key,'1.2.3','test').read_bytes())
+                with ZipFile(target) as z:
+                    folder = 'wanderdu-'+key+'/'
+                    self.assertTrue(all(n.startswith(folder) and '..' not in n and
+                                        not n.endswith(('.py','tests.md','smoke.php')) for n in z.namelist()))
+                    self.assertIn(name+' 1.2.3',z.read(folder+'README.md').decode())
+                    header = z.read(folder+'wanderdu-'+key+'.php').decode()
+                    self.assertIn('Version: 1.2.3', header)
+                    if key=='stats':
+                        self.assertIn('?v=1.2.3',header)
+                subprocess.run(['sha256sum','-c',target.name+'.sha256'],cwd=tmp,check=True)
+
+    def test_tags(self):
+        with TemporaryDirectory() as tmp, patch.object(build,'ROOT',Path(tmp)):
+            git = build.git
+            git('init','-q')
+            git('config','user.name','Local test')
+            git('config','user.email','local@example.org')
+            git('commit','--allow-empty','-qm','base')
+            self.assertEqual(build.plan('seo','1.0.1')[0],'1.0.2')
+            self.assertEqual(build.plan('updater','1.0.0')[0],'1.0.0')
+            for key in build.NAMES:
+                git('tag','wander-dude-'+key+'-v1.0.9')
+            git('tag','wander-dude-seo-v1.0.10')
+            p=Path(tmp)/'plugins/wanderdu-seo'
+            p.mkdir(parents=True)
+            for path in ['README.md','includes.php']:
+                (p/path).write_text('test')
+                git('add','.')
+                git('commit','-qm','change')
+                self.assertIsNone(build.plan('stats','1.0.1')[0])
+                self.assertEqual(build.plan('seo','1.0.1')[0],None if path.endswith('.md') else '1.0.11')
+            self.assertEqual(build.plan('seo','2.0.0')[0],'2.0.0')
+
+
+if __name__=='__main__':
+    main()

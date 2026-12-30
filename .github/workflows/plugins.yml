@@ -1,7 +1,7 @@
 name: WordPress plugins
 on:
   push:
-    branches: [main]
+    branches: [main, develop/sweetch]
     paths: ['plugins/wanderdu-*/**', 'tools/**', '.github/workflows/plugins.yml']
   pull_request:
   workflow_dispatch:

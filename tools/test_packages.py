@@ -24,8 +24,7 @@ class Packages(TestCase):
                     self.assertIn(build.REPO+'/tree/test/', readme)
                     header = z.read(folder+'wanderdu-'+key+'.php').decode()
                     self.assertIn('Version: 1.2.3', header)
-                    if key == 'updater':
-                        self.assertIn('Update URI: '+build.REPO+'/tree/main/plugins/wanderdu-updater', header)
+                    self.assertIn('Update URI: '+build.REPO+'/tree/main/plugins/wanderdu-'+key, header)
                     if key == 'stats':
                         self.assertIn('?v=1.2.3',header)
                 subprocess.run(['sha256sum','-c',target.name+'.sha256'],cwd=tmp,check=True)

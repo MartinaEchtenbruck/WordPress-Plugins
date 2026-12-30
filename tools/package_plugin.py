@@ -115,8 +115,9 @@ def main(key=None):
         notes = OUT / (tag+'.md')
         body = (f'## {NAMES[key]} {version}\n\n'
                 f'[README und Installation]({base}/README.md) · [Quellstand]({base})\n\n'
-                f'In WordPress unter **Plugins → Plugin hochladen** die Datei **{target.name}** wählen. '
-                'Bei Updates das vorhandene Plugin ersetzen. Die SHA-256-Prüfsumme liegt separat bei.\n')
+                f'Zur Erstinstallation unter **Plugins → Plugin hochladen** die Datei **{target.name}** wählen. '
+                'Nach Einrichtung des Updaters werden freigegebene Folgeversionen über WordPress angeboten. '
+                'Die SHA-256-Prüfsumme liegt separat bei.\n')
         if last:
             body += f'\n[Änderungen im Repository seit {last}]({REPO}/compare/{last}...{ref})\n'
         notes.write_text(body, encoding='utf-8')

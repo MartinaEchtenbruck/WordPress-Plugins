@@ -6,6 +6,7 @@
  * Requires PHP: 7.4
  * Requires at least: 6.2
  * License: GPL-2.0-or-later
+ * Update URI: https://github.com/MartinaEchtenbruck/WordPress-Plugins/tree/main/plugins/wanderdu-stats
  */
 namespace WanderduStats;
 defined('ABSPATH') || exit;

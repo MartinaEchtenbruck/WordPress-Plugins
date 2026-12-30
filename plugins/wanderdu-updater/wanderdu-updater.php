@@ -33,10 +33,19 @@ function error_message($message) {
 function api_request($path, $accept) {
     $headers = ['Accept'=>$accept];
     if (token()) $headers['Authorization'] = 'Bearer '.token();
-    return wp_safe_remote_get(API.$path, [
+    $args = [
         'headers'=>$headers,
         'timeout'=>20, 'redirection'=>0, 'limit_response_size'=>8388608,
-    ]);
+    ];
+    $response = wp_safe_remote_get(API.$path, $args);
+    // A legacy token may be scoped to the former repository. If GitHub
+    // rejects it, retry anonymously because the current repository is public.
+    if (token() && !is_wp_error($response) &&
+        in_array(wp_remote_retrieve_response_code($response), [401,403,404], true)) {
+        unset($args['headers']['Authorization']);
+        $response = wp_safe_remote_get(API.$path, $args);
+    }
+    return $response;
 }
 function releases() {
     $items = [];
@@ -151,7 +160,7 @@ function settings() {
             else echo '<p>Bitte einen Fine-grained Token verwenden.</p>';
         }
         delete_site_transient('update_plugins');
-        if (token()) wp_update_plugins();
+        wp_update_plugins();
     }
     echo '<p>Quelle <strong>MartinaEchtenbruck/WordPress-Plugins</strong> · SEO, Stats und Updater · stabile Releases</p>';
     if (token()) echo '<p>Optionaler GitHub-Lesetoken ist konfiguriert.</p>';

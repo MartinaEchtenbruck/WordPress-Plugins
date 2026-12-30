@@ -1,6 +1,6 @@
 # WordPress-Plugins
 
-WordPress-Plugins für den SweetChaos-Blog und die zugehörigen Website-Funktionen. Die vorhandenen Plugins tragen teilweise noch ihre ursprünglichen technischen Namen; eine Umbenennung erfolgt separat und nicht nebenbei bei der Update-Infrastruktur.
+WordPress-Plugins für den SweetChaos-Blog und die zugehörigen Website-Funktionen. Die sichtbaren Plugin-Namen werden an SweetChaos angepasst, während bestehende technische Verzeichnis- und Dateinamen aus Update-Kompatibilitätsgründen vorerst erhalten bleiben.
 
 | Plugin | Funktion | Download |
 | --- | --- | --- |

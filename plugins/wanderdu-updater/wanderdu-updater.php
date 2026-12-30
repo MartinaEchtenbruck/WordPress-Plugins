@@ -141,7 +141,7 @@ function download($reply, $url, $upgrader, $extra=[]) {
 add_filter('upgrader_pre_download', __NAMESPACE__.'\\download', 99, 4);
 
 add_action('admin_menu',function(){
-    add_options_page('SweetChaos Updater','SweetChaos Updater,'manage_options','wanderdu-updater',__NAMESPACE__.'\\settings');
+    add_options_page('SweetChaos Updater','SweetChaos Updater','manage_options','wanderdu-updater',__NAMESPACE__.'\\settings');
 });
 function settings() {
     if (!current_user_can('manage_options') || !current_user_can('update_plugins')) return;

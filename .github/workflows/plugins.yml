@@ -24,6 +24,15 @@ jobs:
           node --check plugins/wanderdu-stats/stats.js
       - name: Verify packages and version rules
         run: python3 tools/test_packages.py
+      - name: Build updater installation ZIP
+        run: python3 tools/package_plugin.py updater
+      - name: Upload updater installation ZIP
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wanderdu-updater-1.0.1
+          path: plugins/dist/wander-dude-updater-1.0.1.zip
+          if-no-files-found: error
+          retention-days: 7
 
   release:
     needs: check

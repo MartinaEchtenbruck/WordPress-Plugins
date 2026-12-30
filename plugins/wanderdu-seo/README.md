@@ -1,15 +1,15 @@
 # Wander Dude SEO
 
-Kleines Plugin für wanderdu.de. Es setzt WordPress ab 6.2 und PHP ab 7.4 voraus. Lizenz GPL-2.0-or-later. Es liest die vorhandenen Felder beim Aufruf über `wp_head` und speichert keine eigenen Daten. Kein zusätzliches JavaScript, CSS, Tracking oder externer Dienst.
+Kleines Plugin für WordPress ab 6.2 und PHP ab 7.4. Lizenz GPL-2.0-or-later. Es liest die vorhandenen Felder beim Aufruf über `wp_head` und speichert keine eigenen Daten. Kein zusätzliches JavaScript, CSS, Tracking oder externer Dienst.
 
 ## Installation
 
-1. Lade das Plugin-ZIP aus den [SEO-Releases](https://github.com/mfriese/wordpress/releases?q=wander-dude-seo) herunter.
+1. Lade das Plugin-ZIP aus den [SEO-Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-seo) herunter.
 2. Öffne in WordPress **Plugins → Neues Plugin hinzufügen → Plugin hochladen** und wähle das ZIP.
 3. Aktiviere Wander Dude SEO und leere gegebenenfalls aktive Seiten- und CDN-Caches.
 4. Öffne einen veröffentlichten Beitrag ohne Anmeldung und prüfe den Seitenquelltext. Für einen Beitrag mit Textauszug sollte genau eine Meta-Description erscheinen. Prüfe zusätzlich `og:title`, `twitter:card` und `BlogPosting`. Teste strukturierte Daten mit dem [Google-Test für Rich-Suchergebnisse](https://search.google.com/test/rich-results).
 
-Zum Rückbau deaktivieren und Cache leeren. Artikel und Mediathek bleiben unverändert. Neue Versionen manuell hochladen. Es gibt keinen automatischen GitHub-Updater.
+Nach Einrichtung des Wander Dude Updaters werden freigegebene neue Versionen über die reguläre WordPress-Updatefunktion angeboten. Ohne Updater können Releases weiterhin manuell installiert werden.
 
 ## Redaktionscheckliste
 

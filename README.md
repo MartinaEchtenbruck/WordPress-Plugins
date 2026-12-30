@@ -1,20 +1,20 @@
-# Wander Dude · WordPress
+# WordPress-Plugins
 
-Plugins für [wanderdu.de](https://wanderdu.de). Unter **Assets** des jüngsten passenden Releases die ZIP mit dem Plugin-Namen wählen. Die automatisch erzeugten Quellcodearchive enthalten das ganze Repository.
+WordPress-Plugins für den SweetChaos-Blog und die zugehörigen Website-Funktionen. Die vorhandenen Plugins tragen teilweise noch ihre ursprünglichen technischen Namen; eine Umbenennung erfolgt separat und nicht nebenbei bei der Update-Infrastruktur.
 
 | Plugin | Funktion | Download |
 | --- | --- | --- |
-| [Wander Dude SEO](plugins/wanderdu-seo/README.md) | Metadaten aus WordPress-Feldern | [SEO-Releases](https://github.com/mfriese/wordpress/releases?q=wander-dude-seo) |
-| [Wander Dude Stats](plugins/wanderdu-stats/README.md) | Lokale Aufrufstatistik und Dashboard | [Stats-Releases](https://github.com/mfriese/wordpress/releases?q=wander-dude-stats) |
-| [Wander Dude Updater](plugins/wanderdu-updater/README.md) | Private Updates von SEO und Stats für wanderdu.de | [Updater-Releases](https://github.com/mfriese/wordpress/releases?q=wander-dude-updater) |
+| [Wander Dude SEO](plugins/wanderdu-seo/README.md) | Metadaten aus WordPress-Feldern | [SEO-Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-seo) |
+| [Wander Dude Stats](plugins/wanderdu-stats/README.md) | Lokale Aufrufstatistik und Dashboard | [Stats-Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-stats) |
+| [Wander Dude Updater](plugins/wanderdu-updater/README.md) | Private Updates von SEO, Stats und sich selbst | [Updater-Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-updater) |
 
-## Installation und Blog-Updates
+## Installation und Updates
 
-Der [Updater](plugins/wanderdu-updater/README.md) benötigt einmalig einen auf dieses Repository beschränkten GitHub-Lesetoken. WordPress übernimmt nach Freischaltung die Installation stabiler SEO- und Stats-Releases über WP-Cron. Der Updater selbst wird manuell aktualisiert. Es erfolgt keine Veröffentlichung auf WordPress.org.
+Der [Updater](plugins/wanderdu-updater/README.md) benötigt einmalig einen auf dieses Repository beschränkten GitHub-Lesetoken. WordPress übernimmt nach Freischaltung die Installation und Aktualisierung der unterstützten Plugins über seine reguläre Updatefunktion. Der Updater kann sich selbst aktualisieren; neue Plugins werden nach einer ausdrücklichen Freigabe durch eine Updater-Version ergänzt. Es erfolgt keine Veröffentlichung auf WordPress.org.
 
-In WordPress **Plugins → Neues Plugin hinzufügen → Plugin hochladen** öffnen und das ZIP unverändert auswählen. Updates ersetzen das vorhandene Plugin. Vor dem Update sichern. Die Pipeline greift nicht auf WordPress zu.
+Für die erstmalige Installation unter **Plugins → Neues Plugin hinzufügen → Plugin hochladen** das jeweilige Release-ZIP auswählen. Vor Updates Datenbank und Plugins sichern. Die Pipeline greift nicht auf WordPress zu.
 
-[SEO-Redaktionscheckliste](plugins/wanderdu-seo/README.md#redaktionscheckliste) · [Stats-Prüffälle](plugins/wanderdu-stats/tests.md) · [Archiv bis 1.0.1](plugins/dist/) · [Builds](https://github.com/mfriese/wordpress/actions/workflows/plugins.yml)
+[SEO-Redaktionscheckliste](plugins/wanderdu-seo/README.md#redaktionscheckliste) · [Stats-Prüffälle](plugins/wanderdu-stats/tests.md) · [Archiv bis 1.0.1](plugins/dist/) · [Builds](https://github.com/MartinaEchtenbruck/WordPress-Plugins/actions/workflows/plugins.yml)
 
 ## Releases
 

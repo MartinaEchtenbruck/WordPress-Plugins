@@ -1,21 +1,22 @@
 <?php
 /**
  * Plugin Name: Wander Dude Updater
- * Description: Private GitHub-Updates für Wander Dude SEO und Stats auf wanderdu.de.
- * Version: 1.0.0
+ * Description: Private GitHub-Updates für Wander Dude SEO, Stats und den Updater selbst.
+ * Version: 1.0.1
  * Requires PHP: 7.4
  * Requires at least: 6.2
  * License: GPL-2.0-or-later
- * Update URI: https://github.com/mfriese/wordpress/tree/main/plugins/wanderdu-updater
+ * Update URI: https://github.com/MartinaEchtenbruck/WordPress-Plugins/tree/main/plugins/wanderdu-updater
  */
 namespace WanderDude\Updater;
 defined('ABSPATH') || exit;
 
-const API = 'https://api.github.com/repos/mfriese/wordpress/releases';
-const REPO = 'https://github.com/mfriese/wordpress';
+const API = 'https://api.github.com/repos/MartinaEchtenbruck/WordPress-Plugins/releases';
+const REPO = 'https://github.com/MartinaEchtenbruck/WordPress-Plugins';
 const TARGETS = [
     'wanderdu-seo/wanderdu-seo.php' => 'seo',
     'wanderdu-stats/wanderdu-stats.php' => 'stats',
+    'wanderdu-updater/wanderdu-updater.php' => 'updater',
 ];
 const SECRET = 'wanderdu_updater_token';
 
@@ -23,7 +24,7 @@ function token() {
     return defined('WANDERDU_GITHUB_TOKEN') ? WANDERDU_GITHUB_TOKEN : get_option(SECRET, '');
 }
 function supported() {
-    return !is_multisite() && in_array(wp_parse_url(home_url(), PHP_URL_HOST), ['wanderdu.de','www.wanderdu.de'], true);
+    return !is_multisite() && 'https' === wp_parse_url(home_url(), PHP_URL_SCHEME);
 }
 function error_message($message) {
     return new \WP_Error('wanderdu_update', $message);
@@ -45,7 +46,7 @@ function releases() {
         }
         foreach ($list as $release) {
             if (!empty($release['draft']) || !empty($release['prerelease'])) continue;
-            if (!preg_match('/^wander-dude-(seo|stats)-v([0-9]+\.[0-9]+\.[0-9]+)$/D', $release['tag_name']??'', $m)) continue;
+            if (!preg_match('/^wander-dude-(seo|stats|updater)-v([0-9]+\\.[0-9]+\\.[0-9]+)$/D', $release['tag_name']??'', $m)) continue;
             [, $key, $version] = $m;
             if (isset($items[$key]) && version_compare($version, $items[$key]['version'], '<=')) continue;
             $name = "wander-dude-$key-$version.zip";
@@ -88,6 +89,7 @@ add_filter('pre_set_site_transient_update_plugins', __NAMESPACE__.'\\offer', 99)
 
 function asset_bytes($id) {
     $response = api_request('/assets/'.(int)$id, 'application/octet-stream');
+    if (is_wp_error($response)) return error_message('GitHub-Asset konnte nicht abgerufen werden.');
     if (wp_remote_retrieve_response_code($response)===302) {
         $url = wp_remote_retrieve_header($response, 'location');
         $host = wp_parse_url($url, PHP_URL_HOST);
@@ -98,7 +100,7 @@ function asset_bytes($id) {
         // Never forward the GitHub token to the signed CDN URL.
         $response = wp_safe_remote_get($url, ['timeout'=>30,'redirection'=>0,'limit_response_size'=>8388608]);
     }
-    if (wp_remote_retrieve_response_code($response)!==200) return error_message('Download fehlgeschlagen.');
+    if (is_wp_error($response) || wp_remote_retrieve_response_code($response)!==200) return error_message('Download fehlgeschlagen.');
     return wp_remote_retrieve_body($response);
 }
 function download($reply, $url, $upgrader, $extra=[]) {
@@ -132,7 +134,7 @@ function settings() {
     if (!current_user_can('manage_options') || !current_user_can('update_plugins')) return;
     echo '<div class="wrap"><h1>Wander Dude Updater</h1>';
     if (!supported() || !is_ssl()) {
-        echo '<p>Nur für wanderdu.de über HTTPS im Einzelbetrieb.</p></div>';
+        echo '<p>Nur für eine WordPress-Einzelinstallation über HTTPS.</p></div>';
         return;
     }
     if (isset($_POST['wd_action'])) {
@@ -147,7 +149,7 @@ function settings() {
         delete_site_transient('update_plugins');
         if (token()) wp_update_plugins();
     }
-    echo '<p>Quelle <strong>mfriese/wordpress</strong> · ausschließlich SEO und Stats · stabile Releases</p>';
+    echo '<p>Quelle <strong>MartinaEchtenbruck/WordPress-Plugins</strong> · SEO, Stats und Updater · stabile Releases</p>';
     if (token()) {
         $items = releases();
         if (is_wp_error($items)) echo '<p>'.esc_html($items->get_error_message()).'</p>';
@@ -168,6 +170,8 @@ function settings() {
     }
     echo '<button class="button button-primary" name="wd_action" value="save">Speichern und prüfen</button> ';
     if (!defined('WANDERDU_GITHUB_TOKEN') && token()) echo '<button class="button" name="wd_action" value="remove">Token entfernen</button>';
-    echo '</form><p>Unter <a href="'.esc_url(admin_url('plugins.php')).'">Plugins</a> für SEO und Stats jeweils automatische Aktualisierungen aktivieren. WordPress prüft regelmäßig über WP-Cron.</p></div>';
+    echo '</form><p>Unter <a href="'.esc_url(admin_url('plugins.php')).'">Plugins</a> für SEO, Stats und Updater automatische Aktualisierungen aktivieren. WordPress prüft regelmäßig über WP-Cron. Der Updater behält seinen Token auch während einer Deaktivierung durch WordPress beim eigenen Update.</p></div>';
 }
-register_deactivation_hook(__FILE__,function(){delete_option(SECRET);delete_site_transient('update_plugins');});
+// WordPress deactivates a plugin while replacing its files. Keep the read token
+// so this plugin can reactivate and continue managing updates after self-upgrade.
+register_deactivation_hook(__FILE__,function(){delete_site_transient('update_plugins');});

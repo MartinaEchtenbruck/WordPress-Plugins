@@ -8,7 +8,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'plugins/dist'
-REPO = 'https://github.com/mfriese/wordpress'
+REPO = 'https://github.com/MartinaEchtenbruck/WordPress-Plugins'
 NAMES = {'seo': 'Wander Dude SEO', 'stats': 'Wander Dude Stats', 'updater': 'Wander Dude Updater'}
 EXTRA = {'seo': ['includes/metadata.php', 'includes/schema.php', 'includes/social.php', 'CHANGELOG.md'],
          'stats': ['admin.php', 'stats.js'], 'updater': []}

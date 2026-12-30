@@ -101,7 +101,7 @@ function offer($state) {
             'banners_rtl'=>[],
             'tested'=>'',
             'requires_php'=>'',
-            'compatibility'=>new \\stdClass(),
+            'compatibility'=>new \stdClass(),
         ];
         if (version_compare($item['version'], $state->checked[$file], '>')) {
             $state->response[$file] = (object)$details;

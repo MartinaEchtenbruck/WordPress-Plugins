@@ -19,10 +19,13 @@ class Packages(TestCase):
                     folder = 'wanderdu-'+key+'/'
                     self.assertTrue(all(n.startswith(folder) and '..' not in n and
                                         not n.endswith(('.py','tests.md','smoke.php')) for n in z.namelist()))
-                    self.assertIn(name+' 1.2.3',z.read(folder+'README.md').decode())
+                    readme = z.read(folder+'README.md').decode()
+                    self.assertIn(name+' 1.2.3', readme)
+                    self.assertIn(build.REPO+'/tree/test/', readme)
                     header = z.read(folder+'wanderdu-'+key+'.php').decode()
                     self.assertIn('Version: 1.2.3', header)
-                    if key=='stats':
+                    self.assertIn('Update URI: '+build.REPO+'/tree/main/plugins/wanderdu-'+key, header)
+                    if key == 'stats':
                         self.assertIn('?v=1.2.3',header)
                 subprocess.run(['sha256sum','-c',target.name+'.sha256'],cwd=tmp,check=True)
 
@@ -48,6 +51,24 @@ class Packages(TestCase):
                 self.assertEqual(build.plan('seo','1.0.1')[0],None if path.endswith('.md') else '1.0.11')
             self.assertEqual(build.plan('seo','2.0.0')[0],'2.0.0')
 
+    def test_updater_release_plan(self):
+        with TemporaryDirectory() as tmp, patch.object(build,'ROOT',Path(tmp)):
+            git = build.git
+            git('init','-q')
+            git('config','user.name','Local test')
+            git('config','user.email','local@example.org')
+            p=Path(tmp)/'plugins/wanderdu-updater'
+            p.mkdir(parents=True)
+            source=p/'wanderdu-updater.php'
+            source.write_text('Version: 1.0.1')
+            git('add','.')
+            git('commit','-qm','updater 1.0.0')
+            git('tag','wander-dude-updater-v1.0.0')
+            source.write_text('Version: 1.0.2')
+            git('add','.')
+            git('commit','-qm','rename and version updater')
+            self.assertEqual(build.plan('updater','1.0.2')[0],'1.0.2')
 
-if __name__=='__main__':
+
+if __name__ == '__main__':
     main()

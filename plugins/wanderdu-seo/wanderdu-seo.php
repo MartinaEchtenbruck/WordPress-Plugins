@@ -7,7 +7,7 @@
  * Requires PHP: 7.4
  * Author: Wander Dude
  * License: GPL-2.0-or-later
- * Update URI: https://github.com/mfriese/wordpress/tree/main/plugins/wanderdu-seo
+ * Update URI: https://github.com/MartinaEchtenbruck/WordPress-Plugins/tree/main/plugins/wanderdu-seo
  */
 namespace Wanderdu\SEO;
 

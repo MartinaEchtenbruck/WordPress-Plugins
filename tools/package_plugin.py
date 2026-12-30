@@ -8,8 +8,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'plugins/dist'
-REPO = 'https://github.com/mfriese/wordpress'
-NAMES = {'seo': 'Wander Dude SEO', 'stats': 'Wander Dude Stats', 'updater': 'Wander Dude Updater'}
+REPO = 'https://github.com/MartinaEchtenbruck/WordPress-Plugins'
+NAMES = {'seo': 'Wander Dude SEO', 'stats': 'Wander Dude Stats', 'updater': 'SweetChaos Updater'}
 EXTRA = {'seo': ['includes/metadata.php', 'includes/schema.php', 'includes/social.php', 'CHANGELOG.md'],
          'stats': ['admin.php', 'stats.js'], 'updater': []}
 VERSION = r'(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)'
@@ -115,8 +115,9 @@ def main(key=None):
         notes = OUT / (tag+'.md')
         body = (f'## {NAMES[key]} {version}\n\n'
                 f'[README und Installation]({base}/README.md) · [Quellstand]({base})\n\n'
-                f'In WordPress unter **Plugins → Plugin hochladen** die Datei **{target.name}** wählen. '
-                'Bei Updates das vorhandene Plugin ersetzen. Die SHA-256-Prüfsumme liegt separat bei.\n')
+                f'Zur Erstinstallation unter **Plugins → Plugin hochladen** die Datei **{target.name}** wählen. '
+                'Nach Einrichtung des Updaters werden freigegebene Folgeversionen über WordPress angeboten. '
+                'Die SHA-256-Prüfsumme liegt separat bei.\n')
         if last:
             body += f'\n[Änderungen im Repository seit {last}]({REPO}/compare/{last}...{ref})\n'
         notes.write_text(body, encoding='utf-8')

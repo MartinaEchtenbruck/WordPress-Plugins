@@ -1,5 +1,16 @@
 # Änderungsverlauf
 
+## 2026-12-30 – SweetChaos Updater 1.0.2 (Entwicklung auf develop/sweetch)
+
+- Updatequelle auf MartinaEchtenbruck/WordPress-Plugins umgestellt.
+- Anzeigename in SweetChaos Updater geändert und Version auf 1.0.2 erhöht; technischer Plugin-Pfad bleibt aus Kompatibilitätsgründen unverändert.
+- Selbstaktualisierung als drittes verwaltetes Plugin aufgenommen.
+- Token bleibt bei der Deaktivierung während eines WordPress-Pluginupdates erhalten; explizites Entfernen bleibt über die Einstellungsseite möglich.
+- Domainbindung an wanderdu.de entfernt; weiterhin nur Einzelinstallationen mit HTTPS.
+- Paketgenerator, Plugin-Anleitungen und Repository-Übersicht auf das Zielrepository umgestellt.
+- Paketregressionstest um die Updater-Selbstaktualisierung und Repository-Links ergänzt.
+- Noch nicht veröffentlicht. Die Änderungen müssen auf WordPress-Testinstallation und im GitHub-Actions-Lauf geprüft werden.
+
 ## 2026-12-29 – Wander Dude Updater 1.0.0
 
 Separater Release für die einmalige Einrichtung privater Updates auf wanderdu.de. WordPress lädt stabile SEO- und Stats-Releases aus dem privaten GitHub-Repository und prüft die SHA-256-Datei. Keine Veröffentlichung auf WordPress.org. Live-Einrichtung und Test mit dem persönlichen Lesetoken stehen aus.

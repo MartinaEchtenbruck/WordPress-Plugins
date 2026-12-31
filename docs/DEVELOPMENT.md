@@ -44,3 +44,7 @@ Keine Änderung an der Live-WordPress-Installation. Kein Merge nach `main` und k
 - Der Dev-Workflow behandelt Änderungen am gemeinsamen Paketgenerator als Änderung aller drei Plugin-Pakete. Reine Markdown- und Teständerungen innerhalb eines Plugins lösen keinen Release-Build aus.
 - Die Updater-Übersicht zeigt die jeweils pro Plugin ausgewählte Stable- oder Dev-Version statt pauschal Stable-Versionen.
 - Updater-Dokumentation beschreibt beide Kanäle, Dev-Prerelease-Tags und den erlaubten Rückwechsel Dev → Stable.
+
+## Arbeitsweise: eine Änderung nach der anderen
+
+Es wird grundsätzlich nur ein Feature bzw. eine inhaltlich zusammenhängende Änderung gleichzeitig bearbeitet. Es gibt keine parallelen Feature-Branches oder unabhängigen Pull Requests. Der aktuelle Vorgang wird bis zur vereinbarten Prüf- und Freigabestufe abgeschlossen und dokumentiert, bevor der nächste beginnt. Code, Tests und Dokumentation, die unmittelbar zu demselben Feature gehören, zählen als ein Vorgang. Wird ein Vorgang ausdrücklich pausiert, wird sein Stand festgehalten; eine zweite Änderung beginnt nur nach ausdrücklicher Anweisung.

@@ -1,4 +1,4 @@
-# Wander Dude Stats
+# SweetChaos Stats
 
 Lokale Aufrufstatistik für eine einzelne WordPress-Installation ab 6.2 mit PHP ab 7.4. Lizenz GPL-2.0-or-later.
 

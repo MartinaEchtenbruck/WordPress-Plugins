@@ -31,6 +31,35 @@ function description( $post ) {
     return '';
 }
 
+/**
+ * Return a validated canonical URL, falling back to the WordPress permalink.
+ *
+ * @param WP_Post $post Post object.
+ * @return string
+ */
+function canonical_url( $post ) {
+    $custom = trim( (string) get_post_meta( $post->ID, '_wanderdu_seo_canonical_url', true ) );
+    if ( '' !== $custom ) {
+        $url = esc_url_raw( $custom, array( 'http', 'https' ) );
+        $parts = $url ? wp_parse_url( $url ) : false;
+        if ( $parts && ! empty( $parts['scheme'] ) && ! empty( $parts['host'] )
+            && in_array( strtolower( $parts['scheme'] ), array( 'http', 'https' ), true ) ) {
+            return $url;
+        }
+    }
+    return esc_url_raw( get_permalink( $post ) );
+}
+
+/**
+ * Whether a post has explicitly been marked noindex.
+ *
+ * @param WP_Post $post Post object.
+ * @return bool
+ */
+function is_noindex( $post ) {
+    return '1' === (string) get_post_meta( $post->ID, '_wanderdu_seo_noindex', true );
+}
+
 function metadata( $post ) {
     $id = get_post_thumbnail_id( $post );
     $custom_title = plain( get_post_meta( $post->ID, '_wanderdu_seo_title', true ) );
@@ -39,6 +68,8 @@ function metadata( $post ) {
         'description' => description( $post ),
         'focus_keyword' => plain( get_post_meta( $post->ID, '_wanderdu_seo_focus_keyword', true ) ),
         'url'         => esc_url_raw( get_permalink( $post ) ),
+        'canonical'   => canonical_url( $post ),
+        'noindex'     => is_noindex( $post ),
         'site'        => plain( get_bloginfo( 'name' ) ),
         'language'    => get_bloginfo( 'language' ),
         'published'   => get_post_time( DATE_W3C, true, $post ),

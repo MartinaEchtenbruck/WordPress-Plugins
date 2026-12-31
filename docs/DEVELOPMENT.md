@@ -23,7 +23,7 @@ Auf `feature/plugin-dev-release-pipeline` implementiert:
 
 ## Noch erforderliche Prüfung
 
-Der Feature-Branch ist noch nicht integriert. Der PR-CI-Lauf (Run 52970303422) war erfolgreich: PHP-/JS-Syntax, Paket- und Versionsprüfungen sowie Updater-ZIP-Build und Upload. Der eigentliche Dev-Workflow ist noch nicht ausgeführt. Nach PR-Merge nach `develop/sweetch` müssen Changed-plugin-Erkennung, GitHub-Prerelease-Assets, WordPress-Updateangebot, Installation, Prüfsummenprüfung und Wechsel Dev → Stable praktisch geprüft werden.
+Der Feature-Branch ist noch nicht integriert. Der aktuelle PR-CI-Lauf (Run 52973971120, Commit `1feafc6111a680e5e406c30b8673a2f9b6fca056`) war erfolgreich: PHP-/JS-Syntax, Paket- und Versionsprüfungen sowie Updater-ZIP-Build und Upload. Der eigentliche Dev-Workflow ist noch nicht ausgeführt. Die Regressionstests prüfen zusätzlich die korrekten GitHub-API-Routen für Release-Liste und Release-Assets. Nach PR-Merge nach `develop/sweetch` müssen Changed-plugin-Erkennung, GitHub-Prerelease-Assets, WordPress-Updateangebot, Installation, Prüfsummenprüfung und Wechsel Dev → Stable praktisch geprüft werden.
 
 GitHub stellt `workflow_dispatch` erst bereit, wenn die Workflow-Datei im Default-Branch vorhanden ist. Die manuelle Auswahl wird daher erst nach einer späteren Freigabe und Integration nach `main` über die Actions-Oberfläche startbar sein. Der automatische Merge-Trigger auf `develop/sweetch` ist davon unabhängig.
 

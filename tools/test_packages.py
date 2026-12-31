@@ -72,5 +72,15 @@ class Packages(TestCase):
             self.assertEqual(build.plan('updater','1.0.2')[0],'1.0.2')
 
 
+    def test_updater_api_routes(self):
+        source = (build.ROOT / 'plugins/wanderdu-updater/wanderdu-updater.php').read_text()
+        self.assertIn("const API = 'https://api.github.com/repos/MartinaEchtenbruck/WordPress-Plugins';", source)
+        self.assertIn("API.'/releases'.$path", source)
+        self.assertIn("API.'/releases/assets/'.$item['id']", source)
+        self.assertIn("API.'/releases/assets/')!==0", source)
+        self.assertIn("application/octet-stream", source)
+        self.assertIn("release['tag_name']", source)
+
+
 if __name__ == '__main__':
     main()

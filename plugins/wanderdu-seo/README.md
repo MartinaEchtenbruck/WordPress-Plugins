@@ -1,6 +1,6 @@
 # Wander Dude SEO
 
-Kleines Plugin für WordPress ab 6.2 und PHP ab 7.4. Es ergänzt die WordPress-Beitragsbearbeitung um eigene SEO-Felder und erzeugt Meta Description, Open Graph, X Cards und BlogPosting strukturierte Daten. Die Felder werden als WordPress-Post-Metadaten gespeichert. Kein Tracking und kein externer Dienst.
+Kleines Plugin für WordPress ab 6.2 und PHP ab 7.4. Es ergänzt die WordPress-Beitragsbearbeitung um eigene SEO-Felder und erzeugt Meta Description, Open Graph, X Cards und BlogPosting strukturierte Daten. Die Felder werden als WordPress-Post-Metadaten gespeichert. Zusätzlich können pro Beitrag eine abweichende Canonical-URL und eine explizite Noindex-Anweisung gepflegt werden. Kein Tracking und kein externer Dienst.
 
 ## Installation und Prüfung
 
@@ -20,8 +20,12 @@ Die Metabox **SweetChaos SEO** steht bei Standardbeiträgen zur Verfügung:
 | SEO-Titel | Überschreibt den Titel im HTML-`<title>`, Open Graph und X Cards. |
 | Meta Description | Überschreibt den Textauszug bzw. die automatisch ermittelte Beschreibung. |
 | Fokus-Schlüsselwort | Redaktionelle Orientierung. Es wird nicht als veraltetes `meta keywords` ausgegeben und beeinflusst kein Ranking automatisch. |
+| Canonical-URL | Optional. Leer bedeutet die normale WordPress-Permalink-URL. Eine abweichende URL nur setzen, wenn sie die maßgebliche Version desselben Inhalts bezeichnet. |
+| Noindex | Optionaler Ausschluss dieses Beitrags aus Suchmaschinenindizes. Standard ist normales Indexieren. Der Beitrag bleibt öffentlich erreichbar. |
 
 Leere Felder verwenden Rückfallwerte: SEO-Titel → WordPress-Beitragstitel; Meta Description → WordPress-Textauszug → erster geeigneter Absatz. Ein manuell gepflegter SEO-Textauszug wird für die Ausgabe auf 300 Zeichen begrenzt; der normale WordPress-Textauszug bleibt unverändert. Eingaben werden serverseitig bereinigt und nur mit gültigem Nonce sowie entsprechender Bearbeitungsberechtigung gespeichert. Die Metadaten sind für den WordPress-REST-Editor registriert.
+
+Die Canonical-URL muss eine absolute HTTP- oder HTTPS-Adresse sein. Ungültige Eingaben werden nicht als Canonical ausgegeben; ohne gültigen Wert wird der Permalink verwendet. Noindex setzt ausschließlich die Robots-Direktive `noindex`; Links bleiben standardmäßig `follow`. `nofollow` ist bewusst kein Redaktionsschalter: Für normale Blogbeiträge ist es nicht erforderlich. Noindex ist kein Zugriffsschutz.
 
 Unterhalb der Felder zeigen zwei Vorschauen eine vereinfachte Google-Suchergebnis- und Social-Media-Karte. Sie aktualisieren sich beim Tippen. Sie sind eine redaktionelle Orientierung und keine pixelgenaue Wiedergabe: Suchmaschinen und soziale Netzwerke können Titel, Beschreibung, Bildausschnitt und Darstellung eigenständig verändern.
 

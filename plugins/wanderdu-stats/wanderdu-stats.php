@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Wander Dude Stats
+ * Plugin Name: SweetChaos Stats
  * Description: Lokale Tagesstatistik mit optionaler Lesemessung.
  * Version: 1.0.2
  * Requires PHP: 7.4

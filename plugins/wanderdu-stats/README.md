@@ -1,4 +1,4 @@
-# Wander Dude Stats
+# SweetChaos Stats
 
 Lokale Aufrufstatistik für eine einzelne WordPress-Installation ab 6.2 mit PHP ab 7.4. Lizenz GPL-2.0-or-later.
 
@@ -6,11 +6,11 @@ Lokale Aufrufstatistik für eine einzelne WordPress-Installation ab 6.2 mit PHP 
 
 1. [Stats-ZIP aus den Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-stats) herunterladen. Datenbank sichern und Datenschutzhinweise an die tatsächliche Konfiguration anpassen.
 2. Unter Plugins → Neues Plugin hinzufügen → Plugin hochladen installieren und aktivieren. Vorhandene vollständige Seiten-Caches einschließlich CDN ausschließen und leeren. PHP muss für jeden Aufruf laufen. Objekt-Caches sind unproblematisch.
-3. Unter Dashboard → Wander Dude Stats die Basiszählung testen. Einen Beitrag abgemeldet aufrufen. Nach Aktualisierung muss die Zahl um eins steigen. Das Dashboard-Widget zeigt die letzten 30 Tage.
+3. Unter Dashboard → SweetChaos Stats die Basiszählung testen. Einen Beitrag abgemeldet aufrufen. Nach Aktualisierung muss die Zahl um eins steigen. Das Dashboard-Widget zeigt die letzten 30 Tage.
 4. Bei Bedarf nach Datenschutzprüfung die freiwillige Lesestatistik im Statistik-Dashboard einschalten. Prüfen, ob die WordPress-Datenschutzseite gesetzt ist. Die Einstellung ist standardmäßig aus. Der Dialog erscheint bei der ersten sichtbaren Seite pro Tag außer auf der Datenschutzseite. Am Seitenende kann die Entscheidung geändert werden.
 5. Keine Migration von GA4. Die Zeitreihe beginnt mit Aktivierung. Beim Abschalten bleiben die lokalen Summen erhalten. Die Tabelle wird auch bei Deinstallation nicht automatisch gelöscht. Deaktivierungszeiträume können als Nullwerte erscheinen.
 
-Nach Einrichtung des Wander Dude Updaters werden freigegebene neue Versionen über die reguläre WordPress-Updatefunktion angeboten. Ohne Updater können Releases weiterhin manuell installiert werden.
+Nach Einrichtung des SweetChaos Updaters werden freigegebene neue Versionen über die reguläre WordPress-Updatefunktion angeboten. Ohne Updater können Releases weiterhin manuell installiert werden.
 
 ## Was wird gezählt?
 

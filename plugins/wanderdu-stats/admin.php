@@ -104,7 +104,7 @@ function link_to($id=-1,$days=30){
     return add_query_arg(['page'=>'wd-stats','article'=>$id,'days'=>$days],admin_url('index.php'));
 }
 add_action('wp_dashboard_setup',function(){
-    if (allowed()) wp_add_dashboard_widget('wd_stats','Wander Dude · Gefilterte Aufrufe',function(){
+    if (allowed()) wp_add_dashboard_widget('wd_stats','SweetChaos · Gefilterte Aufrufe',function(){
         global $wpdb;
         $all=(int)$wpdb->get_var('SELECT SUM(hits)-SUM(bots) FROM '.table());
         $r=report(30);
@@ -116,7 +116,7 @@ add_action('wp_dashboard_setup',function(){
     });
 });
 add_action('admin_menu',function(){
-    add_dashboard_page('Wander Dude Stats','Wander Dude Stats','manage_options','wd-stats',__NAMESPACE__.'\\screen');
+    add_dashboard_page('SweetChaos Stats','SweetChaos Stats','manage_options','wd-stats',__NAMESPACE__.'\\screen');
 });
 function screen(){
     if (!allowed()) return;
@@ -125,7 +125,7 @@ function screen(){
     $r=report($days,$id);
     $t=$r['total'];
     $cmp=$r['comparable'];
-    echo '<div class="wrap" style="max-width:1080px"><h1>Wander Dude Stats</h1><h2>'.esc_html($id<0?'Gesamtübersicht':label($id)).'</h2><p>';
+    echo '<div class="wrap" style="max-width:1080px"><h1>SweetChaos Stats</h1><h2>'.esc_html($id<0?'Gesamtübersicht':label($id)).'</h2><p>';
     foreach ([7,30,90,365] as $n) echo '<a class="button '.($days===$n?'button-primary':'').'" href="'.esc_url(link_to($id,$n)).'">'.$n.' Tage</a> ';
     echo '<a class="button" href="'.esc_url(link_to(-1,$days)).'">Alle Seiten</a> ';
     $url=wp_nonce_url(admin_url("admin-post.php?action=wd_stats_export&article=$id&days=$days"),'wd_stats_export');

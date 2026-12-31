@@ -10,10 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'plugins/dist'
 REPO = 'https://github.com/MartinaEchtenbruck/WordPress-Plugins'
 NAMES = {'seo': 'Wander Dude SEO', 'stats': 'Wander Dude Stats', 'updater': 'SweetChaos Updater'}
-EXTRA = {'seo': ['includes/metadata.php', 'includes/schema.php', 'includes/social.php', 'CHANGELOG.md'],
+EXTRA = {'seo': ['includes/editor.php', 'includes/metadata.php', 'includes/schema.php', 'includes/social.php', 'CHANGELOG.md'],
          'stats': ['admin.php', 'stats.js'], 'updater': []}
 VERSION = r'(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)'
-PACKAGE_VERSION = VERSION + r'(?:-dev\.[1-9]\d*)?'
 
 
 def git(*args):
@@ -46,8 +45,7 @@ def plan(key, floor):
 
 
 def package(key, version, ref):
-    if not re.fullmatch(PACKAGE_VERSION, version):
-        raise ValueError(f'Invalid package version {version}')
+    number(version)
     slug = 'wanderdu-'+key
     base = ROOT / 'plugins' / slug
     files = [slug+'.php', 'README.md', *EXTRA[key]]
@@ -96,28 +94,15 @@ def main(key=None):
     parser = argparse.ArgumentParser()
     if not key:
         parser.add_argument('plugin', choices=NAMES)
-    parser.add_argument('--version', help='Explizite Paketversion, auch mit -dev.N-Suffix')
+    parser.add_argument('--version')
     parser.add_argument('--output', type=Path)
-    parser.add_argument('--dev-build', type=int, help='Buildnummer für ein getrenntes Dev-Prerelease')
     args = parser.parse_args()
     key = key or args.plugin
     header = (ROOT / f'plugins/wanderdu-{key}/wanderdu-{key}.php').read_text()
     floor = re.search(r'(?m)^ \* Version: (.+)$',header).group(1)
     number(floor)
     ref = git('rev-parse','HEAD')
-    version, last = plan(key, floor) if not args.version and not args.dev_build else (args.version, None)
-    if args.dev_build:
-        prefix = f'wander-dude-{key}-v'
-        stable_tags = [t for t in git('tag', '--list', prefix+'*').splitlines()
-                       if re.fullmatch(VERSION, t[len(prefix):])]
-        latest = max((t[len(prefix):] for t in stable_tags), key=number, default=floor)
-        stable_base = max(floor, latest, key=number)
-        if stable_base == latest and stable_tags:
-            major, minor, patch = number(stable_base)
-            stable_base = f'{major}.{minor}.{patch+1}'
-        if args.dev_build < 1:
-            raise ValueError('Dev build number must be positive')
-        version = f'{stable_base}-dev.{args.dev_build}'
+    version, last = plan(key, floor) if not args.version else (args.version, None)
     if not version and args.output:
         print(f'{key}: unchanged since {last}')
         return

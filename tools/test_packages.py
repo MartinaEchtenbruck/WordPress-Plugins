@@ -13,6 +13,8 @@ class Packages(TestCase):
         with TemporaryDirectory() as tmp, patch.object(build, 'OUT', Path(tmp)):
             for key, name in build.NAMES.items():
                 target = build.package(key,'1.2.3','test')
+                dev_target = build.package(key,'1.2.3-dev.42','test')
+                self.assertTrue(dev_target.name.endswith('-1.2.3-dev.42.zip'))
                 data = target.read_bytes()
                 self.assertEqual(data, build.package(key,'1.2.3','test').read_bytes())
                 with ZipFile(target) as z:
@@ -68,6 +70,16 @@ class Packages(TestCase):
             git('add','.')
             git('commit','-qm','rename and version updater')
             self.assertEqual(build.plan('updater','1.0.2')[0],'1.0.2')
+
+
+    def test_updater_api_routes(self):
+        source = (build.ROOT / 'plugins/wanderdu-updater/wanderdu-updater.php').read_text()
+        self.assertIn("const API = 'https://api.github.com/repos/MartinaEchtenbruck/WordPress-Plugins';", source)
+        self.assertIn("API.'/releases'.$path", source)
+        self.assertIn("API.'/releases/assets/'.$item['id']", source)
+        self.assertIn("API.'/releases/assets/')!==0", source)
+        self.assertIn("application/octet-stream", source)
+        self.assertIn("release['tag_name']", source)
 
 
 if __name__ == '__main__':

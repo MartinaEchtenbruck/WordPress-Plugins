@@ -16,6 +16,10 @@ Für die erstmalige Installation unter **Plugins → Neues Plugin hinzufügen �
 
 [SEO-Redaktionscheckliste](plugins/wanderdu-seo/README.md#redaktionscheckliste) · [Stats-Prüffälle](plugins/wanderdu-stats/tests.md) · [Archiv bis 1.0.1](plugins/dist/) · [Builds](https://github.com/MartinaEchtenbruck/WordPress-Plugins/actions/workflows/plugins.yml)
 
+## Entwicklungs- und Release-Prozess
+
+Entwicklung erfolgt in Feature-Branches. Ein PR-Merge nach `develop/sweetch` löst ausschließlich für betroffene Plugins separate Dev-Prereleases aus. Die WordPress-Updater-Einstellung wählt je Plugin Stable oder Dev. Erst nach manuellem Blog-Test und ausdrücklicher Freigabe wird nach `main` gemergt; dort entstehen Stable-Releases. CI verändert keine WordPress-Installation.
+
 ## Releases
 
 Bei Pull Requests prüft GitHub Actions die PHP- und JS-Syntax, Paketstruktur, reproduzierbare ZIP-Erstellung, Versionsregeln und Prüfsummen. Nur auf main dürfen die drei getrennten Release-Jobs veröffentlichen. Sie verwenden das integrierte GitHub-Token. Es sind keine Zugangsdaten zur Website nötig.

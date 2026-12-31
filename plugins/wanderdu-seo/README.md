@@ -1,4 +1,4 @@
-# Wander Dude SEO
+# SweetChaos SEO
 
 Kleines Plugin für WordPress ab 6.2 und PHP ab 7.4. Lizenz GPL-2.0-or-later. Es liest die vorhandenen Felder beim Aufruf über `wp_head` und speichert keine eigenen Daten. Kein zusätzliches JavaScript, CSS, Tracking oder externer Dienst.
 

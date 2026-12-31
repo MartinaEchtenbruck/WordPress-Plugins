@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Wander Dude SEO
- * Description: Meta-Beschreibung, Open Graph, X Cards und BlogPosting aus WordPress-Beiträgen.
+ * Description: SEO-Titel, Meta-Beschreibung, Open Graph, X Cards und BlogPosting für WordPress-Beiträge.
  * Version: 1.0.2
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -16,6 +16,24 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/includes/metadata.php';
 require_once __DIR__ . '/includes/social.php';
 require_once __DIR__ . '/includes/schema.php';
+require_once __DIR__ . '/includes/editor.php';
+
+function eligible_post( $post ) {
+    return $post instanceof \WP_Post
+        && 'post' === $post->post_type
+        && 'publish' === $post->post_status
+        && '' === $post->post_password
+        && ! is_preview()
+        && ! is_feed()
+        && ! is_embed()
+        && ! is_paged()
+        && ! defined( 'WPSEO_VERSION' )
+        && ! defined( 'RANK_MATH_VERSION' )
+        && ! defined( 'THE_SEO_FRAMEWORK_VERSION' )
+        && ! defined( 'AIOSEO_VERSION' )
+        && ! defined( 'SEOPRESS_VERSION' )
+        && apply_filters( 'wanderdu_seo_enabled', true, $post );
+}
 
 function render_head() {
     static $done = false;
@@ -24,22 +42,30 @@ function render_head() {
         return;
     }
     $post = get_queried_object();
-    if ( ! ( $post instanceof \WP_Post ) || 'publish' !== $post->post_status || '' !== $post->post_password ) {
+    if ( ! eligible_post( $post ) ) {
         return;
     }
-    if ( defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'THE_SEO_FRAMEWORK_VERSION' )
-        || defined( 'AIOSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' )
-        || ! apply_filters( 'wanderdu_seo_enabled', true, $post ) ) {
-        return;
-    }
-    $done = true;
     $data = metadata( $post );
     if ( ! $data['title'] || ! $data['url'] ) {
         return;
     }
+    $done = true;
     meta_tag( 'description', $data['description'] );
     social( $data );
     schema( $data, $post );
 }
 
+function document_title( $title ) {
+    if ( is_admin() || ! is_singular( 'post' ) ) {
+        return $title;
+    }
+    $post = get_queried_object();
+    if ( ! eligible_post( $post ) ) {
+        return $title;
+    }
+    $custom = trim( (string) get_post_meta( $post->ID, '_wanderdu_seo_title', true ) );
+    return '' !== $custom ? $custom : $title;
+}
+
+add_filter( 'pre_get_document_title', __NAMESPACE__ . '\\document_title', 20 );
 add_action( 'wp_head', __NAMESPACE__ . '\\render_head', 5 );

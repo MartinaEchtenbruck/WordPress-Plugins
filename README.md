@@ -39,3 +39,7 @@ python3 tools/package_plugin.py updater
 ```
 
 Die lokalen Dateien liegen in plugins/dist/. Zum Nachbauen eines Releases dessen Tag auschecken und z. B. `python3 plugins/wanderdu-seo/build.py --version 1.0.2` verwenden. Gleicher Commit, gleicher Versionswert und gleiche Python-/zlib-Umgebung ergeben identische Bytes. Vor Produktionseinsatz die WordPress-Funktionstests in den Plugin-Anleitungen ausführen.
+
+## Unabhängige Dev-/Stable-Kanäle
+
+Der Updater speichert den Kanal für SEO, Stats und Updater getrennt. Standard ist Stable. Entwicklungsversionen werden ausschließlich als GitHub-Prereleases mit `-dev.<Buildnummer>`-Versionssuffix veröffentlicht; nur ein erfolgreich durchgelaufener `check`-Job darf sie erzeugen. Der Workflow auf `develop/sweetch` baut je Plugin und überspringt unveränderte Plugins. Stable-Releases bleiben ausschließlich `main` vorbehalten. Beim Wechsel eines Plugins von Dev zurück auf Stable bietet der Updater dessen letztes Stable-Paket auch dann an, wenn dessen Versionsnummer niedriger ist. Die anderen Plugins behalten ihren jeweils eigenen Kanal.

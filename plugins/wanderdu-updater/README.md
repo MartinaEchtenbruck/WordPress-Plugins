@@ -1,38 +1,32 @@
 # SweetChaos Updater
 
-Der SweetChaos Updater verwaltet die Installation und Aktualisierung aller im Repository freigegebenen SweetChaos-Plugins. Aktuell umfasst der feste Katalog **SweetChaos SEO**, **SweetChaos Stats** und **SweetChaos Updater**. Auf jeder Website kann ausgewählt werden, welche davon installiert werden. Die Installation mehrerer Plugins ist in einem Vorgang möglich; eine automatische Aktivierung findet nicht statt.
+Der SweetChaos Updater bezieht stabile Releases von Wander Dude SEO, Stats und seiner eigenen Komponente aus dem öffentlichen Repository [MartinaEchtenbruck/WordPress-Plugins](https://github.com/MartinaEchtenbruck/WordPress-Plugins). WordPress installiert und aktualisiert die Plugins über seine reguläre Updatefunktion. Solange das Repository öffentlich ist, wird kein GitHub-Token benötigt. Der Updater kann sich selbst aktualisieren; sein GitHub-Lesetoken bleibt bei der von WordPress ausgelösten Deaktivierung während eines Updates erhalten. Keine Veröffentlichung auf WordPress.org und kein öffentlicher Upload-Endpunkt.
 
-## Ersteinrichtung und Plugin-Auswahl
+## Ersteinrichtung
 
 1. Datenbank und Plugins sichern. Schreibrechte für das Plugin-Verzeichnis, ausgehendes HTTPS zu GitHub und funktionierendes WP-Cron prüfen.
-2. Den [SweetChaos Updater aus den Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-updater) unter **Plugins → Plugin hinzufügen → Plugin hochladen** installieren und aktivieren.
-3. **Einstellungen → SweetChaos Updater** öffnen. Unter „Verfügbare Plugins“ die gewünschten Komponenten auswählen. Nicht benötigte Plugins bleiben unangetastet.
-4. **Ausgewählte Plugins installieren** ausführen. Die Installation nutzt WordPress' Plugin-Upgrader, prüft vor dem Entpacken das Release und seine SHA-256-Prüfsumme und akzeptiert ausschließlich die fest im Updater freigegebenen Pakete. Die installierten Plugins werden nicht automatisch aktiviert.
-5. Die benötigten Plugins unter **Plugins → Installierte Plugins** aktivieren. Dort lassen sich außerdem automatische Updates pro Plugin einschalten.
-6. Versionen und Website nach der Einrichtung prüfen.
+2. [SweetChaos Updater-ZIP aus den Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-updater) unter Plugins → Plugin hinzufügen → Plugin hochladen installieren und aktivieren. Wenn bereits Updater 1.0.0 aus dem bisherigen Repository installiert ist, diese ZIP einmal manuell hochladen und das vorhandene Plugin ersetzen: Die alte Version kennt das neue Repository noch nicht und kann ihr erstes Update daher nicht selbst finden.
+3. Unter Einstellungen → SweetChaos Updater **Speichern und prüfen** ausführen. Die aktuelle öffentliche Repository-Konfiguration benötigt keinen Token.
+4. Falls das Repository später auf privat umgestellt wird, einen [Fine-grained Personal Access Token](https://github.com/settings/personal-access-tokens/new) erstellen. Resource owner MartinaEchtenbruck, Only select repositories → WordPress-Plugins, Repository permissions → Contents → Read-only. Metadata bleibt lesbar. Keine Schreib- oder Administrationsrechte. Den Token bevorzugt in wp-config.php als Konstante WANDERDU_GITHUB_TOKEN setzen oder über die Einstellungsseite speichern. Niemals ins Repository oder in den Chat kopieren.
+5. Speichern und prüfen. SEO, Stats und Updater sollten mit ihren verfügbaren stabilen Versionen erscheinen. Unter Plugins → Installierte Plugins für alle drei Plugins automatische Aktualisierungen einschalten. Neue Plugins werden erst unterstützt, wenn sie in einer späteren Updater-Version ausdrücklich freigegeben wurden.
+6. Versionen und Website nach dem ersten Update prüfen. Bis zur nächsten regulären WordPress-Prüfung können mehrere Stunden vergehen. Ohne Seitenabrufe kann WP-Cron später laufen.
 
-Wenn bereits Updater 1.0.0 aus dem früheren Repository installiert ist, muss der aktuelle Updater zunächst einmal manuell hochgeladen und als vorhandenes Plugin ersetzt werden: Die alte Version kennt die neue Quelle nicht und kann ihr erstes Update daher nicht selbst finden.
+## Selbstaktualisierung und Token
 
-## GitHub-Zugang und privates Repository
+Der SweetChaos Updater wird wie SEO und Stats als reguläres Plugin-Update angeboten. WordPress deaktiviert das Plugin während des Austauschs der Dateien und aktiviert es anschließend wieder. Für diesen konkreten Selbstupdate-Vorgang wird kurzzeitig ein Ablauf-Transient gesetzt, damit der Deaktivierungshook den Token nicht löscht. Nach Abschluss des Upgrades wird die Markierung entfernt; bei einem abgebrochenen Update läuft sie nach zehn Minuten aus. Eine normale manuelle Deaktivierung entfernt einen in der Datenbank gespeicherten Token weiterhin. Eine Konstante WANDERDU_GITHUB_TOKEN in wp-config.php muss separat entfernt werden.
 
-Das Repository kann öffentlich oder privat betrieben werden. Bei einem öffentlichen Repository ist kein Token nötig. Für ein privates Repository muss ein Fine-grained Personal Access Token mit Leserechten konfiguriert werden.
+## Freigabe und Grenzen
 
-1. Unter [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens/new) einen Token erstellen.
-2. Resource owner **MartinaEchtenbruck** auswählen.
-3. **Only select repositories** wählen und ausschließlich **WordPress-Plugins** freigeben.
-4. Unter Repository permissions **Contents → Read-only** setzen. Keine Schreib- oder Administrationsrechte vergeben.
-5. Token unter **Einstellungen → SweetChaos Updater → Repository-Zugang** speichern. Alternativ den Token als Konstante `WANDERDU_GITHUB_TOKEN` in `wp-config.php` hinterlegen. Die Konstante hat Vorrang.
+Die Berechtigung, stabile GitHub-Releases zu veröffentlichen oder deren Assets zu ersetzen, ermöglicht faktisch Codeausführung auf der Website. Repository-Zugriff, Branch-Regeln, Tags und Workflow-Rechte entsprechend schützen. Eine Prüfsumme aus derselben Quelle schützt vor Übertragungsfehlern, nicht vor kompromittierten Herausgebern.
 
-Ein in der Datenbank gespeicherter Token kann in Datenbank-Backups enthalten sein. Niemals den Token in das Repository oder in Tickets kopieren. Der Token wird nur an die GitHub-API übermittelt und nicht an die signierte Download-CDN-Adresse weitergegeben.
+Bei der Prüfung erhält GitHub Verbindungsdaten des Servers. Falls ein Token konfiguriert ist, wird er ausschließlich an die GitHub-API übermittelt. Es werden keine Besucherstatistiken übertragen. Beim Download folgt das Plugin nur bekannten HTTPS-Downloadhosts; der Token wird niemals an die signierte CDN-URL weitergegeben. Pro Prüfung werden bis zu 250 Releases durchsucht. Erwartet werden stabile Tags nach dem Muster wander-dude-<plugin>-vX.Y.Z mit passender ZIP und SHA-256-Datei bis 8 MiB je Datei. Unterstützt sind derzeit SEO, Stats und Updater. Keine Entwürfe, Vorabversionen oder Downgrades.
 
-## Updates und Sicherheit
+Der SweetChaos Updater arbeitet nur auf einer WordPress-Einzelinstallation mit HTTPS. Die Repository-Quelle ist im Plugin fest hinterlegt; beliebige Download-URLs oder Repositorys lassen sich nicht über die Oberfläche hinzufügen. Neue Plugins werden erst durch eine geprüfte Aktualisierung des Updaters zugelassen.
 
-WordPress installiert und aktualisiert Plugins über seine reguläre Updatefunktion. Der Updater stellt für installierte unterstützte Plugins Updateinformationen bereit; die automatischen Updates werden weiterhin pro Plugin in WordPress gesteuert. Der Updater kann sich selbst aktualisieren und erhält seinen gespeicherten Token während des eigenen Updates.
+Zum Pausieren die automatischen Updates der drei Plugins in WordPress ausschalten. Zum Entfernen der Zugangsdaten den Token über die Einstellungsseite entfernen oder die Konstante aus wp-config.php löschen. Bei Bedarf den Token auf GitHub widerrufen. Zum Rollback nach Abschalten der Automatik ein bekanntes ZIP manuell hochladen und erforderlichenfalls das Backup zurückspielen.
 
-Die Installation und Aktualisierung akzeptiert ausschließlich stabile Releases aus dem fest hinterlegten Repository. Erwartet werden Tags nach dem Muster `wander-dude-<plugin>-vX.Y.Z`, ein passendes ZIP und eine SHA-256-Datei. Die Prüfsumme schützt vor Übertragungsfehlern, nicht vor einem kompromittierten Repository oder Herausgeber. Repository-Zugriff, Branch-Regeln, Tags und Workflow-Rechte müssen entsprechend geschützt werden.
+## Unabhängige Update-Kanäle
 
-Der Updater arbeitet nur auf einer WordPress-Einzelinstallation über HTTPS. Beliebige Repositorys, Download-URLs oder ZIP-Dateien können nicht über die Oberfläche hinzugefügt werden. Neue Plugins müssen ausdrücklich in den Katalog und die Release-Pipeline aufgenommen werden. Eine normale manuelle Deaktivierung entfernt einen in der Datenbank gespeicherten Token; eine Konstante in `wp-config.php` muss separat entfernt werden.
+Unter **Einstellungen → SweetChaos Updater** lässt sich für jedes verwaltete Plugin separat **Stable** oder **Dev** auswählen. Stable ist der Standard und verwendet ausschließlich reguläre Releases aus `main`. Dev verwendet ausschließlich erfolgreich gebaute GitHub-Prereleases aus `develop/sweetch`, einschließlich ZIP und separater SHA-256-Prüfsumme. Ein Dev-Build wird mit `-dev.<Buildnummer>` gekennzeichnet. Unveränderte Plugins erhalten keinen neuen Dev-Build und keine neue Versionsnummer.
 
-## Technische Grenzen
-
-Der feste Plugin-Katalog enthält aktuell SweetChaos SEO, SweetChaos Stats und SweetChaos Updater. Nicht ausgewählte Plugins werden weder installiert noch aktiviert. Die Oberfläche bietet keine Deinstallation; vorhandene Plugins werden weiterhin über WordPress verwaltet. Vor Updates Datenbank und Plugins sichern. Die Pipeline greift nicht auf die WordPress-Website zu.
+Beim Zurückschalten eines Plugins auf Stable wird das zuletzt veröffentlichte Stable-Paket auch dann als Update angeboten, wenn die installierte Dev-Version eine höhere Versionsnummer trägt. Das ermöglicht den gezielten Rückweg pro Plugin. Die Kanalwahl verändert weder den Kanal noch die Versionsnummern der anderen Plugins. Vor dem Test auf der Live-Website ein Backup erstellen; Dev-Versionen können Fehler enthalten.

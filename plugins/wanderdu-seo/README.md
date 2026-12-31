@@ -25,6 +25,23 @@ Leere Felder verwenden Rückfallwerte: SEO-Titel → WordPress-Beitragstitel; Me
 
 Unterhalb der Felder zeigen zwei Vorschauen eine vereinfachte Google-Suchergebnis- und Social-Media-Karte. Sie aktualisieren sich beim Tippen. Sie sind eine redaktionelle Orientierung und keine pixelgenaue Wiedergabe: Suchmaschinen und soziale Netzwerke können Titel, Beschreibung, Bildausschnitt und Darstellung eigenständig verändern.
 
+## Maschinenlesbare Schnittstelle (WordPress Abilities API)
+
+Ab WordPress 6.9 registriert das Plugin vier eigene Abilities. Sie werden über die WordPress Abilities API bereitgestellt und können von kompatiblen MCP-Servern sowie über die zugehörigen REST-Endpunkte entdeckt und aufgerufen werden. Auf älteren WordPress-Versionen bleibt das übrige SEO-Plugin funktionsfähig; die Abilities werden dort nicht registriert.
+
+| Ability | Berechtigung | Zweck |
+|---|---|---|
+| `wander-dude-seo/get-post-seo` | `edit_posts` und `edit_post` für den konkreten Beitrag | Gespeicherte SEO-Werte und wirksame Fallback-Werte lesen |
+| `wander-dude-seo/update-post-seo` | `edit_posts` und `edit_post` für den konkreten Beitrag | Ausschließlich SEO-Titel, Meta Description und/oder Fokus-Keyword ändern |
+| `wander-dude-seo/list-posts` | `edit_posts`; Ergebnisse zusätzlich je Beitrag auf `edit_post` geprüft | Bearbeitbare Beiträge mit SEO-Werten auflisten |
+| `wander-dude-seo/get-plugin-status` | `manage_options` | Plugin-Version und registrierte Abilities prüfen |
+
+Die Schreib-Ability akzeptiert nur `post_id`, `seo_title`, `meta_description` und `focus_keyword`. Nicht übergebene Felder bleiben unverändert; explizit leere Werte löschen den jeweiligen gespeicherten SEO-Wert und aktivieren damit den normalen Fallback. Beitragstext, WordPress-Titel, Veröffentlichungsstatus und andere Metadaten sind nicht Teil dieser Schnittstelle. Eingaben werden anhand von JSON-Schemas validiert und zusätzlich serverseitig bereinigt. Die Beitragsberechtigung wird beim Aufruf erneut geprüft.
+
+Die Listenfunktion liefert maximal 50 Beiträge pro Seite und keine Beitragstexte. Sie gibt nur Beiträge zurück, für die der aufrufende Benutzer `edit_post` besitzt. Die Plugin-Statusabfrage ist Administratoren vorbehalten.
+
+**MCP-Freigabe:** Die Abilities sind als öffentlich entdeckbare Integrationsfunktionen registriert; das bedeutet keine anonyme Ausführungsberechtigung. Der Secure MCP Server muss die gewünschten Funktionen für die verwendete WordPress-Rolle freigeben. Schreibzugriff sollte nur für eine Rolle aktiviert werden, deren Benutzer die betreffenden Beiträge bearbeiten darf. Die OAuth-/Rollenfreigaben des MCP-Servers bleiben eine zusätzliche Zugriffsebene.
+
 ## Redaktionelle Hinweise
 
 1. **Titel und URL** – Nenne Thema, Ort und konkreten Nutzen, soweit passend. Gleiche Zahlen und Karten mit dem aktuellen Inhalt ab. Bei Überarbeitungen den Permalink erhalten.

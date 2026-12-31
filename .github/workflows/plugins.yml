@@ -68,3 +68,38 @@ jobs:
           set -euo pipefail
           (cd plugins/dist && sha256sum -c "$(basename "$ZIP").sha256")
           gh release create "$TAG" "$ZIP" "$ZIP.sha256" --target "$GITHUB_SHA" --title "$TITLE" --notes-file "$NOTES"
+
+  dev_release:
+    needs: check
+    if: github.ref == 'refs/heads/develop/sweetch' && github.event_name != 'pull_request'
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: [seo, stats, updater]
+    concurrency:
+      group: dev-release-${{ matrix.plugin }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build changed development plugin
+        id: build
+        run: python3 tools/package_plugin.py "${{ matrix.plugin }}" --dev-run "$GITHUB_RUN_NUMBER" --output "$GITHUB_OUTPUT"
+      - name: Publish development prerelease and checksum
+        if: steps.build.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.build.outputs.tag }}
+          TITLE: ${{ steps.build.outputs.title }}
+          ZIP: ${{ steps.build.outputs.zip }}
+          NOTES: ${{ steps.build.outputs.notes }}
+        run: |
+          set -euo pipefail
+          (cd plugins/dist && sha256sum -c "$(basename "$ZIP").sha256")
+          gh release create "$TAG" "$ZIP" "$ZIP.sha256" --target "$GITHUB_SHA" --title "$TITLE" --notes-file "$NOTES" --prerelease

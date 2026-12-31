@@ -58,3 +58,13 @@ Es wird grundsätzlich nur ein Feature bzw. eine inhaltlich zusammenhängende Ä
 - PR #7 wurde am 2026-12-31 per Squash-Merge nach `develop/sweetch` integriert (Merge-Commit `dc38d3e63cf5b2ccd215a21e28ec5230c87149fe`). Der PR-CI-Lauf 52975375939 und der CI-Lauf nach dem Merge 52976595056 waren erfolgreich (PHP-/JavaScript-Syntax, Paket- und Versionsprüfungen sowie Updater-ZIP-Build).
 - Der Push-Workflow `Plugin Dev Releases` (Run 52976594908) lief ebenfalls erfolgreich. Er veröffentlichte getrennte Dev-Prereleases mit ZIP und SHA-256: SEO `wander-dude-seo-v1.0.5-dev.701`, Stats `wander-dude-stats-v1.0.5-dev.701` und Updater `wander-dude-updater-v1.0.6-dev.701`.
 - Offen ist der manuelle Gutenberg-/REST-Test in einer WordPress-Testinstallation: Felder anzeigen, speichern und nach Neuladen prüfen, leere Werte/Fallbacks, Vorschau, Frontend-Metadaten und Konfliktverhalten mit anderen SEO-Plugins. Bis dahin keine Freigabe nach `main`. Die Live-Installation wurde nicht geändert.
+
+
+## Wander Dude SEO – Abilities API (Feature-Branch)
+
+- Feature-Branch: `feature/seo-abilities-api`; Zielbranch: `develop/sweetch`.
+- Ergänzt vier WordPress Abilities: `get-post-seo`, `update-post-seo`, `list-posts` und `get-plugin-status`.
+- Die Schreibfunktion darf ausschließlich SEO-Titel, Meta Description und Fokus-Schlüsselwort bearbeiten. Die Berechtigung `edit_post` wird für den konkreten Beitrag geprüft; Listenresultate werden ebenfalls je Beitrag gefiltert.
+- Die Abilities benötigen WordPress 6.9 oder neuer. Auf älteren Versionen bleibt das Plugin ohne diese Schnittstelle nutzbar.
+- Die Funktionalität muss nach Merge auf `develop/sweetch` und Dev-Release in WordPress geprüft werden: Ability-Entdeckung über den vorhandenen Secure MCP Server, Lesezugriff, Schreibzugriff, leere/fehlende Felder, Benutzer ohne Beitragsberechtigung sowie Ablehnung nicht erlaubter Eingabefelder.
+- Vor der Freigabe müssen PHP-Syntax, Paketmanifest, automatisierte Tests und tatsächliche MCP-Erreichbarkeit geprüft werden. Keine Änderung an der Live-WordPress-Installation durch CI.

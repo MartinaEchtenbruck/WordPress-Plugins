@@ -13,6 +13,7 @@ NAMES = {'seo': 'Wander Dude SEO', 'stats': 'Wander Dude Stats', 'updater': 'Swe
 EXTRA = {'seo': ['includes/metadata.php', 'includes/schema.php', 'includes/social.php', 'CHANGELOG.md'],
          'stats': ['admin.php', 'stats.js'], 'updater': []}
 VERSION = r'(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)'
+PACKAGE_VERSION = VERSION + r'(?:-dev\.[1-9]\d*)?'
 
 
 def git(*args):

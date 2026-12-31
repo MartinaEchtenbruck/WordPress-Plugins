@@ -1,14 +1,15 @@
 # Änderungsverlauf
 
-## Unveröffentlicht – Wander Dude SEO: Editor-Felder und Vorschauen
+## 2026-12-31 – Wander Dude SEO: Editor-Felder und Vorschauen (Dev)
 
-- SEO-Titel, Meta Description und Fokus-Schlüsselwort als Felder im Beitragseditor ergänzt.
-- Google-Suchergebnis- und Social-Media-Vorschau mit Live-Aktualisierung ergänzt.
+- PR #7 per Squash-Merge nach `develop/sweetch` integriert (Commit `dc38d3e63cf5b2ccd215a21e28ec5230c87149fe`).
+- SEO-Titel, Meta Description und Fokus-Schlüsselwort als Felder im Beitragseditor ergänzt; Google-Suchergebnis- und Social-Media-Vorschau mit Live-Aktualisierung.
 - REST-Metadatenregistrierung sowie serverseitige Bereinigung und Berechtigungs-/Nonce-Prüfung ergänzt.
 - Regressionstests für Hook-Registrierung, Speichern, leere Werte, ungültige Nonces und fehlende Bearbeitungsrechte erweitert.
 - Paketmanifest um `includes/editor.php` erweitert; Plugin-README aktualisiert.
-- Feature-Branch auf den aktuellen Integrationsstand `develop/sweetch` (Commit `14b101a`) neu aufgebaut; der PR enthält keine veralteten Pipeline-Änderungen mehr.
-- Noch nicht in `develop/sweetch` integriert und nicht im WordPress-Blog manuell getestet.
+- PR-CI 52975375939 und CI nach Merge 52976595056 erfolgreich.
+- Dev-Workflow 52976594908 erfolgreich; Dev-Prereleases mit ZIP und SHA-256 für SEO (`wander-dude-seo-v1.0.5-dev.701`), Stats (`wander-dude-stats-v1.0.5-dev.701`) und Updater (`wanderdu-updater-v1.0.6-dev.701`) veröffentlicht.
+- Manueller Gutenberg-/REST-Test in WordPress steht noch aus. Keine Freigabe nach `main`; Live-Installation unverändert.
 
 ## 2026-12-31 – Arbeitsregel: Änderungen strikt nacheinander
 

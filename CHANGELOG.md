@@ -9,6 +9,7 @@
 - PR-CI erfolgreich (Syntax, Paket-/Versionsprüfungen, Updater-ZIP); Dev-Workflow selbst noch nicht ausgeführt.
 - Review-Nachbesserungen: gemeinsamer Paketgenerator baut alle Plugins neu; reine Tests/Markdown-Dateien lösen keinen Plugin-Release aus; Updater-Übersicht und Statushinweise berücksichtigen den pro Plugin gewählten Kanal.
 - Kritischen Routingfehler im Updater korrigiert: Release-Abfragen und Asset-Downloads verwenden jetzt die korrekten GitHub-API-Endpunkte. Regressionstest ergänzt; PR-CI-Lauf 52973971120 erfolgreich.
+- PR #8 nach erfolgreicher CI nach `develop/sweetch` integriert. Dev-Workflow Run 52974100222 erfolgreich; SEO, Stats und Updater als getrennte Dev-Prereleases mit ZIP und SHA-256 veröffentlicht. WordPress-Installation und Updater-End-to-End-Test stehen noch aus.
 
 ## 2026-12-30 – SweetChaos Updater 1.0.2 (Entwicklung auf develop/sweetch)
 

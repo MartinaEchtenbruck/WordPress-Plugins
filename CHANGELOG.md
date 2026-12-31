@@ -1,5 +1,11 @@
 # Änderungsverlauf
 
+## 2026-12-31 – Arbeitsregel: Änderungen strikt nacheinander
+
+- Verbindlich festgelegt: Es wird jeweils nur ein Feature bzw. eine zusammenhängende Änderung gleichzeitig bearbeitet; keine parallelen Feature-Branches oder unabhängigen PRs.
+- Der aktuelle Vorgang wird bis zur vereinbarten Prüf-/Freigabestufe abgeschlossen und dokumentiert, bevor der nächste beginnt. Zugehöriger Code, Tests und Dokumentation bleiben Teil desselben Vorgangs.
+- Die Regel ist in `AGENTS.md` und `docs/DEVELOPMENT.md` festgehalten.
+
 ## 2026-12-31 – Plugin-spezifische Dev-Releases (in Prüfung)
 
 - Merge-Trigger für `develop/sweetch` mit Erkennung geänderter Plugin-Verzeichnisse ergänzt.

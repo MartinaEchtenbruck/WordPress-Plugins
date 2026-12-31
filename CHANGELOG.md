@@ -7,6 +7,7 @@
 - REST-Metadatenregistrierung sowie serverseitige Bereinigung und Berechtigungs-/Nonce-Prüfung ergänzt.
 - Regressionstests für Hook-Registrierung, Speichern, leere Werte, ungültige Nonces und fehlende Bearbeitungsrechte erweitert.
 - Paketmanifest um `includes/editor.php` erweitert; Plugin-README aktualisiert.
+- Feature-Branch auf den aktuellen Integrationsstand `develop/sweetch` (Commit `14b101a`) neu aufgebaut; der PR enthält keine veralteten Pipeline-Änderungen mehr.
 - Noch nicht in `develop/sweetch` integriert und nicht im WordPress-Blog manuell getestet.
 
 ## 2026-12-31 – Arbeitsregel: Änderungen strikt nacheinander

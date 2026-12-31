@@ -5,7 +5,7 @@
  * Exposes narrowly scoped read and write operations for this plugin's
  * three SEO metadata fields. No post content or publication controls.
  */
-namespace Wanderdu\\SEO;
+namespace Wanderdu\SEO;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,7 +25,7 @@ function register_ability_category() {
         )
     );
 }
-add_action( 'wp_abilities_api_categories_init', __NAMESPACE__ . '\\register_ability_category' );
+add_action( 'wp_abilities_api_categories_init', __NAMESPACE__ . '\register_ability_category' );
 
 /**
  * Register the SEO abilities when WordPress initializes the Abilities API.
@@ -65,8 +65,8 @@ function register_abilities() {
                 'required'             => array( 'post_id', 'post_title', 'permalink', 'stored', 'effective' ),
                 'additionalProperties' => false,
             ),
-            'execute_callback'      => __NAMESPACE__ . '\\\\get_post_seo_ability',
-            'permission_callback'   => __NAMESPACE__ . '\\\\can_access_post_seo_ability',
+            'execute_callback'      => __NAMESPACE__ . '\\get_post_seo_ability',
+            'permission_callback'   => __NAMESPACE__ . '\\can_access_post_seo_ability',
             'required_capabilities' => array( 'edit_posts' ),
             'meta'                  => array(
                 'public'      => true,
@@ -103,8 +103,8 @@ function register_abilities() {
                 'required'             => array( 'post_id', 'updated', 'seo' ),
                 'additionalProperties' => false,
             ),
-            'execute_callback'      => __NAMESPACE__ . '\\\\update_post_seo_ability',
-            'permission_callback'   => __NAMESPACE__ . '\\\\can_access_post_seo_ability',
+            'execute_callback'      => __NAMESPACE__ . '\\update_post_seo_ability',
+            'permission_callback'   => __NAMESPACE__ . '\\can_access_post_seo_ability',
             'required_capabilities' => array( 'edit_posts' ),
             'meta'                  => array(
                 'public'      => true,
@@ -141,7 +141,7 @@ function register_abilities() {
                 'required'             => array( 'items', 'page', 'per_page', 'total', 'total_pages' ),
                 'additionalProperties' => false,
             ),
-            'execute_callback'      => __NAMESPACE__ . '\\\\list_posts_seo_ability',
+            'execute_callback'      => __NAMESPACE__ . '\\list_posts_seo_ability',
             'required_capabilities' => array( 'edit_posts' ),
             'permission_callback'   => '__return_true',
             'meta'                  => array(
@@ -173,7 +173,7 @@ function register_abilities() {
                 'required'             => array( 'plugin', 'version', 'abilities_api', 'registered_abilities' ),
                 'additionalProperties' => false,
             ),
-            'execute_callback'      => __NAMESPACE__ . '\\\\get_plugin_status_ability',
+            'execute_callback'      => __NAMESPACE__ . '\\get_plugin_status_ability',
             'required_capabilities' => array( 'manage_options' ),
             'permission_callback'   => '__return_true',
             'meta'                  => array(
@@ -183,23 +183,23 @@ function register_abilities() {
         )
     );
 }
-add_action( 'wp_abilities_api_init', __NAMESPACE__ . '\\register_abilities' );
+add_action( 'wp_abilities_api_init', __NAMESPACE__ . '\register_abilities' );
 
 /**
  * Resolve a post and enforce per-post edit permissions.
  *
  * @param array $input Ability input.
- * @return WP_Post|\\WP_Error
+ * @return WP_Post|\WP_Error
  */
 function get_accessible_seo_post( $input ) {
     $post_id = isset( $input['post_id'] ) ? absint( $input['post_id'] ) : 0;
     $post    = $post_id ? get_post( $post_id ) : null;
 
     if ( ! $post || 'post' !== $post->post_type ) {
-        return new \\WP_Error( 'wanderdu_seo_post_not_found', __( 'Standard post not found.', 'wanderdu-seo' ), array( 'status' => 404 ) );
+        return new \WP_Error( 'wanderdu_seo_post_not_found', __( 'Standard post not found.', 'wanderdu-seo' ), array( 'status' => 404 ) );
     }
     if ( ! current_user_can( 'edit_post', $post_id ) ) {
-        return new \\WP_Error( 'wanderdu_seo_forbidden', __( 'You are not allowed to edit this post.', 'wanderdu-seo' ), array( 'status' => 403 ) );
+        return new \WP_Error( 'wanderdu_seo_forbidden', __( 'You are not allowed to edit this post.', 'wanderdu-seo' ), array( 'status' => 403 ) );
     }
     return $post;
 }
@@ -208,7 +208,7 @@ function get_accessible_seo_post( $input ) {
  * Permission callback shared by get and update operations.
  *
  * @param array $input Ability input.
- * @return bool|\\WP_Error
+ * @return bool|\WP_Error
  */
 function can_access_post_seo_ability( $input ) {
     $post = get_accessible_seo_post( $input );
@@ -244,7 +244,7 @@ function get_post_seo_ability( $input ) {
  * Update only explicitly supplied SEO fields.
  *
  * @param array $input Ability input.
- * @return array|\\WP_Error
+ * @return array|\WP_Error
  */
 function update_post_seo_ability( $input ) {
     $post = get_accessible_seo_post( $input );
@@ -296,10 +296,10 @@ function list_posts_seo_ability( $input ) {
     $allowed_statuses = array( 'publish', 'draft', 'pending', 'future', 'private' );
 
     if ( ! in_array( $post_status, $allowed_statuses, true ) ) {
-        return new \\WP_Error( 'wanderdu_seo_invalid_status', __( 'Unsupported post status.', 'wanderdu-seo' ) );
+        return new \WP_Error( 'wanderdu_seo_invalid_status', __( 'Unsupported post status.', 'wanderdu-seo' ) );
     }
 
-    $query = new \\WP_Query(
+    $query = new \WP_Query(
         array(
             'post_type'              => 'post',
             'post_status'            => $post_status,

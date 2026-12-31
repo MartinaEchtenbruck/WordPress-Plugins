@@ -13,6 +13,8 @@ class Packages(TestCase):
         with TemporaryDirectory() as tmp, patch.object(build, 'OUT', Path(tmp)):
             for key, name in build.NAMES.items():
                 target = build.package(key,'1.2.3','test')
+                dev_target = build.package(key,'1.2.3-dev.42','test')
+                self.assertTrue(dev_target.name.endswith('-1.2.3-dev.42.zip'))
                 data = target.read_bytes()
                 self.assertEqual(data, build.package(key,'1.2.3','test').read_bytes())
                 with ZipFile(target) as z:

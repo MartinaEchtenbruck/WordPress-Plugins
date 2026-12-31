@@ -20,9 +20,10 @@ def git(*args):
 
 
 def number(version):
-    if not re.fullmatch(VERSION, version):
+    base, sep, suffix = version.partition('-dev.')
+    if not re.fullmatch(VERSION, base) or (sep and not suffix.isdigit()):
         raise ValueError(f'Invalid version {version}')
-    return tuple(map(int, version.split('.')))
+    return tuple(map(int, base.split('.')))
 
 
 def plan(key, floor):

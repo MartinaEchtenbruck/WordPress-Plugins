@@ -17,6 +17,7 @@ require_once __DIR__ . '/includes/metadata.php';
 require_once __DIR__ . '/includes/social.php';
 require_once __DIR__ . '/includes/schema.php';
 require_once __DIR__ . '/includes/editor.php';
+require_once __DIR__ . '/includes/abilities.php';
 
 function eligible_post( $post ) {
     return $post instanceof \WP_Post

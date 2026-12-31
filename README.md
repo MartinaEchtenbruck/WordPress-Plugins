@@ -4,7 +4,7 @@ WordPress-Plugins für den SweetChaos-Blog und die zugehörigen Website-Funktion
 
 | Plugin | Funktion | Download |
 | --- | --- | --- |
-| [Wander Dude SEO](plugins/wanderdu-seo/README.md) | Metadaten aus WordPress-Feldern | [SEO-Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-seo) |
+| [SweetChaos SEO](plugins/wanderdu-seo/README.md) | Metadaten aus WordPress-Feldern | [SEO-Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-seo) |
 | [Wander Dude Stats](plugins/wanderdu-stats/README.md) | Lokale Aufrufstatistik und Dashboard | [Stats-Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-stats) |
 | [SweetChaos Updater](plugins/wanderdu-updater/README.md) | Updates für SEO, Stats und sich selbst | [Updater-Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-updater) |
 

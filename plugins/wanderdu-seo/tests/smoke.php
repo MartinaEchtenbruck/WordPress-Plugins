@@ -40,6 +40,14 @@ if ( 'hooks' === $case ) {
         'document_title is not registered on pre_get_document_title.'
     );
     wanderdu_seo_test_assert(
+        false !== has_filter( 'get_canonical_url', 'Wanderdu\\SEO\\filter_canonical_url' ),
+        'Canonical URL filter is not registered.'
+    );
+    wanderdu_seo_test_assert(
+        false !== has_filter( 'wp_robots', 'Wanderdu\\SEO\\filter_robots' ),
+        'Robots filter is not registered.'
+    );
+    wanderdu_seo_test_assert(
         false !== has_action( 'init', 'Wanderdu\\SEO\\register_editor_meta' ),
         'register_editor_meta is not registered on init.'
     );
@@ -53,7 +61,7 @@ if ( 'hooks' === $case ) {
 
 if ( in_array( $case, array( 'editor-save', 'editor-invalid-nonce', 'editor-no-capability' ), true ) ) {
     $post_id = 1;
-    $keys = array( '_wanderdu_seo_title', '_wanderdu_seo_description', '_wanderdu_seo_focus_keyword' );
+    $keys = array( '_wanderdu_seo_title', '_wanderdu_seo_description', '_wanderdu_seo_focus_keyword', '_wanderdu_seo_canonical_url', '_wanderdu_seo_noindex' );
     $snapshot = wanderdu_seo_test_meta_snapshot( $post_id, $keys );
     $old_user = get_current_user_id();
     $post = get_post( $post_id );
@@ -68,17 +76,23 @@ if ( in_array( $case, array( 'editor-save', 'editor-invalid-nonce', 'editor-no-c
                 'wanderdu_seo_title' => '  SEO <b>Titel</b>  ',
                 'wanderdu_seo_description' => "  Beschreibung\nmit <b>HTML</b>  ",
                 'wanderdu_seo_focus_keyword' => '  Fokus <i>Wort</i>  ',
+                'wanderdu_seo_canonical_url' => 'https://example.com/kanonische-seite/',
+                'wanderdu_seo_noindex' => '1',
             );
             call_user_func( 'Wanderdu\\SEO\\save_editor_meta', $post_id );
             wanderdu_seo_test_assert( 'SEO Titel' === get_post_meta( $post_id, '_wanderdu_seo_title', true ), 'SEO title was not sanitized and saved.' );
             wanderdu_seo_test_assert( "Beschreibung\nmit HTML" === get_post_meta( $post_id, '_wanderdu_seo_description', true ), 'SEO description was not sanitized and saved.' );
             wanderdu_seo_test_assert( 'Fokus Wort' === get_post_meta( $post_id, '_wanderdu_seo_focus_keyword', true ), 'Focus keyword was not sanitized and saved.' );
+            wanderdu_seo_test_assert( 'https://example.com/kanonische-seite/' === get_post_meta( $post_id, '_wanderdu_seo_canonical_url', true ), 'Canonical URL was not saved.' );
+            wanderdu_seo_test_assert( '1' === (string) get_post_meta( $post_id, '_wanderdu_seo_noindex', true ), 'Noindex flag was not saved.' );
 
             $_POST = array(
                 'wanderdu_seo_nonce' => wp_create_nonce( 'wanderdu_seo_save' ),
                 'wanderdu_seo_title' => '',
                 'wanderdu_seo_description' => '',
                 'wanderdu_seo_focus_keyword' => '',
+                'wanderdu_seo_canonical_url' => '',
+                'wanderdu_seo_noindex' => '',
             );
             call_user_func( 'Wanderdu\\SEO\\save_editor_meta', $post_id );
             foreach ( $keys as $key ) {

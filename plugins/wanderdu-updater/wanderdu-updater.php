@@ -19,6 +19,7 @@ const TARGETS = [
     'wanderdu-updater/wanderdu-updater.php' => 'updater',
 ];
 const SECRET = 'wanderdu_updater_token';
+const CHANNELS = 'wanderdu_updater_channels';
 const SELF_FILE = 'wanderdu-updater/wanderdu-updater.php';
 
 function token() {
@@ -47,7 +48,11 @@ function api_request($path, $accept) {
     }
     return $response;
 }
-function releases() {
+function channel($key) {
+    $channels = (array)get_option(CHANNELS, []);
+    return isset($channels[$key]) && $channels[$key] === 'dev' ? 'dev' : 'stable';
+}
+function releases($key, $selected='stable') {
     $items = [];
     for ($page=1; $page<=5; $page++) {
         $response = api_request('?per_page=50&page='.$page, 'application/vnd.github+json');
@@ -57,9 +62,12 @@ function releases() {
             return error_message('GitHub nicht erreichbar oder Leserecht fehlt. HTTP '.(int)$status);
         }
         foreach ($list as $release) {
-            if (!empty($release['draft']) || !empty($release['prerelease'])) continue;
-            if (!preg_match('/^wander-dude-(seo|stats|updater)-v([0-9]+\\.[0-9]+\\.[0-9]+)$/D', $release['tag_name']??'', $m)) continue;
-            [, $key, $version] = $m;
+            if (!empty($release['draft'])) continue;
+            $is_dev = !empty($release['prerelease']);
+            if (($selected === 'dev') !== $is_dev) continue;
+            if (!preg_match('/^wander-dude-(seo|stats|updater)-v([0-9]+\\.[0-9]+\\.[0-9]+(?:-dev\\.[0-9]+)?)$/D', $release['tag_name']??'', $m)) continue;
+            [, $release_key, $version] = $m;
+            if ($key !== $release_key) continue;
             if (isset($items[$key]) && version_compare($version, $items[$key]['version'], '<=')) continue;
             $name = "wander-dude-$key-$version.zip";
             $assets = [];
@@ -72,22 +80,24 @@ function releases() {
                 'checksum'=>$assets[$name.'.sha256'], 'tag'=>$m[0],
             ];
         }
-        if (count($list)<50 || count($items)===count(TARGETS)) break;
+        if (count($list)<50 || count($items)>0) break;
     }
-    return $items ?: error_message('Keine passenden GitHub-Releases gefunden.');
+    return $items[$key] ?? error_message('Für diesen Plugin-Kanal ist noch kein passendes GitHub-Release verfügbar.');
 }
 function package_url($item) {
     return API.'/assets/'.$item['id'].'#'.$item['name'];
 }
 function offer($state) {
     if (!supported() || !is_object($state) || empty($state->checked)) return $state;
-    $items = releases();
     foreach (TARGETS as $file=>$key) {
         if (!isset($state->checked[$file])) continue;
         unset($state->response[$file]);
-        if (is_wp_error($items) || !isset($items[$key])) continue;
-        $item = $items[$key];
-        if (!version_compare($item['version'], $state->checked[$file], '>')) continue;
+        $selected = channel($key);
+        $item = releases($key, $selected);
+        if (is_wp_error($item)) continue;
+        $installed = (string)$state->checked[$file];
+        $rollback = $selected === 'stable' && strpos($installed, '-dev.') !== false;
+        if (!version_compare($item['version'], $installed, '>') && !$rollback) continue;
         unset($state->no_update[$file]);
         $state->response[$file] = (object)[
             'id'=>REPO.'/tree/main/plugins/'.dirname($file),
@@ -119,12 +129,13 @@ function download($reply, $url, $upgrader, $extra=[]) {
     if (!is_string($url) || strpos($url,API.'/assets/')!==0) return $reply;
     $file = $extra['plugin']??'';
     if (!supported() || !isset(TARGETS[$file])) return error_message('Unbekanntes Updateziel.');
-    $items = releases();
-    if (is_wp_error($items)) return $items;
-    $item = $items[TARGETS[$file]]??null;
-    if (!$item || package_url($item)!==$url) return error_message('Release geändert. Erneut nach Updates suchen.');
+    $key = TARGETS[$file];
+    $selected = channel($key);
+    $item = releases($key, $selected);
+    if (is_wp_error($item) || package_url($item)!==$url) return error_message('Release geändert. Erneut nach Updates suchen.');
     $installed = get_file_data(WP_PLUGIN_DIR.'/'.$file,['v'=>'Version']);
-    if (!$installed['v'] || !version_compare($item['version'],$installed['v'],'>')) return error_message('Kein neueres Paket.');
+    $rollback = $selected === 'stable' && strpos((string)$installed['v'], '-dev.') !== false;
+    if (!$installed['v'] || (!version_compare($item['version'],$installed['v'],'>') && !$rollback)) return error_message('Kein neueres Paket oder kein erlaubter Stable-Rollback.');
     $sum = asset_bytes($item['checksum']);
     if (is_wp_error($sum)) return $sum;
     $zip = asset_bytes($item['id']);
@@ -152,6 +163,14 @@ function settings() {
     }
     if (isset($_POST['wd_action'])) {
         check_admin_referer('wd_updater');
+        if ($_POST['wd_action'] === 'channels' && isset($_POST['wd_channels']) && is_array($_POST['wd_channels'])) {
+            $saved = [];
+            foreach (TARGETS as $key_file=>$plugin_key) {
+                $value = isset($_POST['wd_channels'][$plugin_key]) ? sanitize_key(wp_unslash($_POST['wd_channels'][$plugin_key])) : 'stable';
+                $saved[$plugin_key] = $value === 'dev' ? 'dev' : 'stable';
+            }
+            update_option(CHANNELS, $saved, false);
+        }
         if ($_POST['wd_action']==='remove') {
             delete_option(SECRET);
         } elseif (!defined('WANDERDU_GITHUB_TOKEN') && !empty($_POST['wd_token']) && is_string($_POST['wd_token'])) {
@@ -162,20 +181,24 @@ function settings() {
         delete_site_transient('update_plugins');
         wp_update_plugins();
     }
-    echo '<p>Quelle <strong>MartinaEchtenbruck/WordPress-Plugins</strong> · SEO, Stats und Updater · stabile Releases</p>';
+    echo '<p>Quelle <strong>MartinaEchtenbruck/WordPress-Plugins</strong>. Jeder Plugin-Kanal wird unabhängig verwaltet.</p>';
     if (token()) echo '<p>Optionaler GitHub-Lesetoken ist konfiguriert.</p>';
     else echo '<p>Das Repository ist öffentlich; ein GitHub-Token ist derzeit nicht erforderlich.</p>';
-    {
-        $items = releases();
-        if (is_wp_error($items)) echo '<p>'.esc_html($items->get_error_message()).'</p>';
-        else {
-            $enabled=(array)get_site_option('auto_update_plugins',[]);
-            foreach (TARGETS as $file=>$key) {
-                echo '<p>'.esc_html(strtoupper($key).' · GitHub '.($items[$key]['version']??'–').' · Auto-Update '.(in_array($file,$enabled,true)?'angewählt':'nicht angewählt')).'</p>';
-            }
-        }
+    echo '<h2>Update-Kanäle</h2><form method="post">';
+    wp_nonce_field('wd_updater');
+    $enabled=(array)get_site_option('auto_update_plugins',[]);
+    foreach (TARGETS as $file=>$key) {
+        $selected = channel($key);
+        $item = releases($key, $selected);
+        $version = is_wp_error($item) ? 'kein Build verfügbar' : $item['version'];
+        echo '<div style="background:#fff;border:1px solid #c3c4c7;padding:14px 18px;margin:12px 0;max-width:760px">';
+        echo '<h3 style="margin-top:0">'.esc_html(ucfirst($key==='seo'?'SEO':($key==='stats'?'Stats':'Updater'))).'</h3>';
+        echo '<p>Installierte Update-Quelle: <strong>'.esc_html(strtoupper($selected)).'</strong> · Verfügbare Version: '.esc_html($version).' · Auto-Update: '.(in_array($file,$enabled,true)?'aktiv':'inaktiv').'</p>';
+        echo '<label>Update-Kanal <select name="wd_channels['.esc_attr($key).']"><option value="stable" '.selected($selected,'stable',false).'>Stable – veröffentlichte Versionen aus main</option><option value="dev" '.selected($selected,'dev',false).'>Dev – geprüfte Entwicklungsversionen</option></select></label>';
+        echo '</div>';
     }
-    echo '<form method="post">';
+    echo '<p><button class="button button-primary" name="wd_action" value="channels">Kanäle speichern und Updates prüfen</button></p></form>';
+    echo '<h2>Repository-Zugang</h2><form method="post">';
     wp_nonce_field('wd_updater');
     if (defined('WANDERDU_GITHUB_TOKEN')) echo '<p>Token über wp-config.php konfiguriert.</p>';
     else {

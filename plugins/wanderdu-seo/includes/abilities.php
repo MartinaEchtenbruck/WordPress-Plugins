@@ -279,7 +279,7 @@ function update_post_seo_ability( $input ) {
         if ( 'canonical_url' === $input_key && '' !== $value ) {
             $parts = wp_parse_url( $value );
             if ( ! $parts || empty( $parts['scheme'] ) || empty( $parts['host'] ) || ! in_array( strtolower( $parts['scheme'] ), array( 'http', 'https' ), true ) ) {
-                return new \\WP_Error( 'wanderdu_seo_invalid_canonical', __( 'Canonical URL must be an absolute HTTP or HTTPS URL.', 'wanderdu-seo' ) );
+                return new \WP_Error( 'wanderdu_seo_invalid_canonical', __( 'Canonical URL must be an absolute HTTP or HTTPS URL.', 'wanderdu-seo' ) );
             }
         }
         if ( '' === trim( $value ) ) {

@@ -6,7 +6,7 @@ defined( 'ABSPATH' ) || exit;
 function register_editor_meta() {
     foreach ( array( '_wanderdu_seo_title', '_wanderdu_seo_description', '_wanderdu_seo_focus_keyword', '_wanderdu_seo_canonical_url', '_wanderdu_seo_noindex' ) as $key ) {
         register_post_meta( 'post', $key, array(
-            'type'              => 'string',
+            'type'              => '_wanderdu_seo_noindex' === $key ? 'boolean' : 'string',
             'single'            => true,
             'show_in_rest'      => true,
             'sanitize_callback' => '_wanderdu_seo_description' === $key ? 'sanitize_textarea_field' : ( '_wanderdu_seo_noindex' === $key ? 'rest_sanitize_boolean' : 'sanitize_text_field' ),

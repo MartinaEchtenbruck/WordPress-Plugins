@@ -23,8 +23,15 @@ Auf `feature/plugin-dev-release-pipeline` implementiert:
 
 ## Noch erforderliche Prüfung
 
-Der Feature-Branch ist noch nicht integriert. Daher ist der GitHub-Actions-Lauf noch nicht erfolgt. Nach PR-Merge nach `develop/sweetch` müssen Changed-plugin-Erkennung, GitHub-Prerelease-Assets, WordPress-Updateangebot, Installation, Prüfsummenprüfung und Wechsel Dev → Stable praktisch geprüft werden.
+Der Feature-Branch ist noch nicht integriert. Der PR-CI-Lauf (Run 52970303422) war erfolgreich: PHP-/JS-Syntax, Paket- und Versionsprüfungen sowie Updater-ZIP-Build und Upload. Der eigentliche Dev-Workflow ist noch nicht ausgeführt. Nach PR-Merge nach `develop/sweetch` müssen Changed-plugin-Erkennung, GitHub-Prerelease-Assets, WordPress-Updateangebot, Installation, Prüfsummenprüfung und Wechsel Dev → Stable praktisch geprüft werden.
 
 GitHub stellt `workflow_dispatch` erst bereit, wenn die Workflow-Datei im Default-Branch vorhanden ist. Die manuelle Auswahl wird daher erst nach einer späteren Freigabe und Integration nach `main` über die Actions-Oberfläche startbar sein. Der automatische Merge-Trigger auf `develop/sweetch` ist davon unabhängig.
 
 Keine Änderung an der Live-WordPress-Installation. Kein Merge nach `main` und kein Stable-Release ohne ausdrückliche Freigabe.
+
+
+## Review-Nachbesserungen
+
+- Der Dev-Workflow behandelt Änderungen am gemeinsamen Paketgenerator als Änderung aller drei Plugin-Pakete. Reine Markdown- und Teständerungen innerhalb eines Plugins lösen keinen Release-Build aus.
+- Die Updater-Übersicht zeigt die jeweils pro Plugin ausgewählte Stable- oder Dev-Version statt pauschal Stable-Versionen.
+- Updater-Dokumentation beschreibt beide Kanäle, Dev-Prerelease-Tags und den erlaubten Rückwechsel Dev → Stable.

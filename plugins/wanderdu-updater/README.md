@@ -24,3 +24,9 @@ Bei der Prüfung erhält GitHub Verbindungsdaten des Servers. Falls ein Token ko
 Der SweetChaos Updater arbeitet nur auf einer WordPress-Einzelinstallation mit HTTPS. Die Repository-Quelle ist im Plugin fest hinterlegt; beliebige Download-URLs oder Repositorys lassen sich nicht über die Oberfläche hinzufügen. Neue Plugins werden erst durch eine geprüfte Aktualisierung des Updaters zugelassen.
 
 Zum Pausieren die automatischen Updates der drei Plugins in WordPress ausschalten. Zum Entfernen der Zugangsdaten den Token über die Einstellungsseite entfernen oder die Konstante aus wp-config.php löschen. Bei Bedarf den Token auf GitHub widerrufen. Zum Rollback nach Abschalten der Automatik ein bekanntes ZIP manuell hochladen und erforderlichenfalls das Backup zurückspielen.
+
+## Unabhängige Update-Kanäle
+
+Unter **Einstellungen → SweetChaos Updater** lässt sich für jedes verwaltete Plugin separat **Stable** oder **Dev** auswählen. Stable ist der Standard und verwendet ausschließlich reguläre Releases aus `main`. Dev verwendet ausschließlich erfolgreich gebaute GitHub-Prereleases aus `develop/sweetch`, einschließlich ZIP und separater SHA-256-Prüfsumme. Ein Dev-Build wird mit `-dev.<Buildnummer>` gekennzeichnet. Unveränderte Plugins erhalten keinen neuen Dev-Build und keine neue Versionsnummer.
+
+Beim Zurückschalten eines Plugins auf Stable wird das zuletzt veröffentlichte Stable-Paket auch dann als Update angeboten, wenn die installierte Dev-Version eine höhere Versionsnummer trägt. Das ermöglicht den gezielten Rückweg pro Plugin. Die Kanalwahl verändert weder den Kanal noch die Versionsnummern der anderen Plugins. Vor dem Test auf der Live-Website ein Backup erstellen; Dev-Versionen können Fehler enthalten.

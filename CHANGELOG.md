@@ -1,3 +1,13 @@
+
+## 2026-12-31 – Unabhängige Dev-/Stable-Kanäle (Entwicklung)
+
+- Pro Plugin gespeicherte Kanalwahl; Stable bleibt Standard.
+- Updater liest stabile Releases und Entwicklungsversionen getrennt aus.
+- `develop/sweetch` baut pro geändertem Plugin ein gekennzeichnetes GitHub-Prerelease mit ZIP und SHA-256.
+- `main` bleibt alleinige Quelle regulärer Stable-Releases.
+- Rückwechsel auf Stable erlaubt gezielt das Zurücksetzen einer installierten Dev-Version.
+- Noch nicht gemergt oder auf der Live-Website getestet.
+
 # Änderungsverlauf
 
 ## 2026-12-30 – SweetChaos Updater 1.0.2 (Entwicklung auf develop/sweetch)

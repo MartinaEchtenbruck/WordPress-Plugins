@@ -29,6 +29,18 @@ class Packages(TestCase):
                         self.assertIn('?v=1.2.3',header)
                 subprocess.run(['sha256sum','-c',target.name+'.sha256'],cwd=tmp,check=True)
 
+    def test_dev_package_versions(self):
+        with TemporaryDirectory() as tmp, patch.object(build, 'OUT', Path(tmp)):
+            for key in build.NAMES:
+                version = '1.2.4-dev.17'
+                target = build.package(key, version, 'develop-test')
+                with ZipFile(target) as z:
+                    header = z.read('wanderdu-'+key+'/wanderdu-'+key+'.php').decode()
+                    self.assertIn('Version: '+version, header)
+                    if key == 'stats':
+                        self.assertIn('?v='+version, header)
+                self.assertTrue(Path(str(target)+'.sha256').exists())
+
     def test_tags(self):
         with TemporaryDirectory() as tmp, patch.object(build,'ROOT',Path(tmp)):
             git = build.git

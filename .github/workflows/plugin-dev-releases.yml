@@ -32,16 +32,16 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: ${{ github.sha }}
+          ref: \${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
       - name: Determine affected plugins
         id: selection
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          SELECTED_PLUGIN: ${{ inputs.plugin }}
-          BEFORE_SHA: ${{ github.event.before }}
+          EVENT_NAME: \${{ github.event_name }}
+          SELECTED_PLUGIN: \${{ inputs.plugin }}
+          BEFORE_SHA: \${{ github.event.before }}
         run: |
           set -euo pipefail
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
@@ -53,63 +53,22 @@ jobs:
           fi
           CHANGED="$(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA")"
           SELECTED=()
-          # A shared packager change can alter every plugin ZIP; rebuild all.
+          # Shared package-generation logic can affect every plugin package.
           if grep -Fxq 'tools/package_plugin.py' <<< "$CHANGED"; then
             SELECTED=(seo stats updater)
           else
             for plugin in seo stats updater; do
-              PLUGIN_CHANGES="$(grep -E "^plugins/wanderdu-${plugin}/" <<< "$CHANGED" | grep -Ev '(^|/)tests/|\\.md
-          if (("${#SELECTED[@]}" == 0)); then
-            echo "Keine Plugin-Laufzeitdateien geändert; kein Dev-Release nötig."
-            printf 'plugins=\n' >> "$GITHUB_OUTPUT"
-          else
-            printf 'plugins=%s\n' "$(IFS=,; echo "${SELECTED[*]}")" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Validate source and package manifests
-        if: steps.selection.outputs.plugins != ''
-        run: |
-          set -euo pipefail
-          find plugins -type f -name '*.php' -print0 | xargs -0 -n1 php -l
-          node --check plugins/wanderdu-stats/stats.js
-          python3 tools/test_packages.py
-
-      - name: Build and publish each selected plugin separately
-        if: steps.selection.outputs.plugins != ''
-        env:
-          PLUGINS: ${{ steps.selection.outputs.plugins }}
-          GH_TOKEN: ${{ github.token }}
-          RUN_NUMBER: ${{ github.run_number }}
-          RUN_ATTEMPT: ${{ github.run_attempt }}
-        run: |
-          set -euo pipefail
-          BUILD_NUMBER=$((RUN_NUMBER * 100 + RUN_ATTEMPT))
-          IFS=',' read -r -a SELECTED <<< "$PLUGINS"
-          for plugin in "${SELECTED[@]}"; do
-            python3 tools/package_plugin.py "$plugin" --dev-build "$BUILD_NUMBER"
-            ZIP="$(find plugins/dist -maxdepth 1 -type f -name "wander-dude-$plugin-*-dev.$BUILD_NUMBER.zip" -print -quit)"
-            test -n "$ZIP"
-            (cd plugins/dist && sha256sum -c "$(basename "$ZIP").sha256")
-            VERSION="${ZIP##*wander-dude-$plugin-}"
-            VERSION="${VERSION%.zip}"
-            TAG="wander-dude-$plugin-v$VERSION"
-            gh release create "$TAG" "$ZIP" "$ZIP.sha256" \
-              --target "$GITHUB_SHA" \
-              --title "$plugin Dev $VERSION" \
-              --notes "Automatisches Dev-Release aus develop/sweetch. Quellcommit: $GITHUB_SHA. Dieses Prerelease ist ausschließlich für den WordPress-Dev-Kanal bestimmt." \
-              --prerelease
-          done
- || true)"
+              PLUGIN_CHANGES="$(grep -E "^plugins/wanderdu-\${plugin}/" <<< "$CHANGED" | grep -Ev '(^|/)tests/|[.]md$' || true)"
               if [[ -n "$PLUGIN_CHANGES" ]]; then
                 SELECTED+=("$plugin")
               fi
             done
           fi
-          if (("${#SELECTED[@]}" == 0)); then
+          if (("\${#SELECTED[@]}" == 0)); then
             echo "Keine Plugin-Laufzeitdateien geändert; kein Dev-Release nötig."
             printf 'plugins=\n' >> "$GITHUB_OUTPUT"
           else
-            printf 'plugins=%s\n' "$(IFS=,; echo "${SELECTED[*]}")" >> "$GITHUB_OUTPUT"
+            printf 'plugins=%s\n' "$(IFS=,; echo "\${SELECTED[*]}")" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Validate source and package manifests
@@ -123,21 +82,21 @@ jobs:
       - name: Build and publish each selected plugin separately
         if: steps.selection.outputs.plugins != ''
         env:
-          PLUGINS: ${{ steps.selection.outputs.plugins }}
-          GH_TOKEN: ${{ github.token }}
-          RUN_NUMBER: ${{ github.run_number }}
-          RUN_ATTEMPT: ${{ github.run_attempt }}
+          PLUGINS: \${{ steps.selection.outputs.plugins }}
+          GH_TOKEN: \${{ github.token }}
+          RUN_NUMBER: \${{ github.run_number }}
+          RUN_ATTEMPT: \${{ github.run_attempt }}
         run: |
           set -euo pipefail
           BUILD_NUMBER=$((RUN_NUMBER * 100 + RUN_ATTEMPT))
           IFS=',' read -r -a SELECTED <<< "$PLUGINS"
-          for plugin in "${SELECTED[@]}"; do
+          for plugin in "\${SELECTED[@]}"; do
             python3 tools/package_plugin.py "$plugin" --dev-build "$BUILD_NUMBER"
             ZIP="$(find plugins/dist -maxdepth 1 -type f -name "wander-dude-$plugin-*-dev.$BUILD_NUMBER.zip" -print -quit)"
             test -n "$ZIP"
             (cd plugins/dist && sha256sum -c "$(basename "$ZIP").sha256")
-            VERSION="${ZIP##*wander-dude-$plugin-}"
-            VERSION="${VERSION%.zip}"
+            VERSION="\${ZIP##*wander-dude-$plugin-}"
+            VERSION="\${VERSION%.zip}"
             TAG="wander-dude-$plugin-v$VERSION"
             gh release create "$TAG" "$ZIP" "$ZIP.sha256" \
               --target "$GITHUB_SHA" \

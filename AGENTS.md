@@ -10,7 +10,9 @@
 - Keine Releases, Merges in `main` oder irreversiblen Löschungen ohne ausdrücklichen Auftrag.
 - Plugin-Änderungen in diesem Repository pflegen. Die [SEO-Redaktionscheckliste](plugins/wanderdu-seo/README.md#redaktionscheckliste) beachten. Bei Releases Version, Paket, Anleitung und Tests zusammen prüfen. Keine echten Besucherdaten einchecken.
 - Neue Pakete über GitHub Actions veröffentlichen. Keine neuen ZIP-Dateien einchecken. Versionsuntergrenze, Manifest und Build-Tests gemäß README beachten.
-- Änderungen zunächst auf develop/sweetch prüfen. main bleibt der stabile Release-Zweig; Releases werden ausschließlich von main erzeugt.
+- Änderungen zunächst auf `develop/sweetch` prüfen. `main` bleibt der stabile Release-Zweig.
+- Feature-Branches werden per PR nach `develop/sweetch` integriert. Der Merge löst plugin-spezifische Dev-Prereleases aus; Stable-Releases entstehen ausschließlich nach freigegebenem Merge nach `main`.
+- Dev-Tags enden auf `-dev.N` und werden als GitHub-Prereleases veröffentlicht. Der Updater trennt Stable und Dev pro Plugin.
 
 ## Neue Plugins und Releases
 
@@ -24,4 +26,4 @@ Jedes neue Plugin muss mit der ersten Codeänderung vollständig in die gemeinsa
 
 ## Updater und Auslieferung
 
-Der Updater bezieht stabile Releases ausschließlich aus `MartinaEchtenbruck/WordPress-Plugins`. Er verwaltet SEO, Stats und seine eigene Aktualisierung. Bei einer von WordPress ausgelösten Deaktivierung während des Selbstupdates darf er den Lesetoken nicht löschen. Neue Plugins werden erst nach ausdrücklicher Freigabe im Updater-Katalog aufgenommen. Der Updater ist für Einzelinstallationen mit HTTPS vorgesehen. Keine Veröffentlichung auf WordPress.org.
+Der Updater bezieht kanalgetrennte Stable- und Dev-Releases aus `MartinaEchtenbruck/WordPress-Plugins`; Stable ist Standard. Die Kanalauswahl erfolgt unabhängig je Plugin. Er verwaltet SEO, Stats und seine eigene Aktualisierung. Bei einer von WordPress ausgelösten Deaktivierung während des Selbstupdates darf er den Lesetoken nicht löschen. Neue Plugins werden erst nach ausdrücklicher Freigabe im Updater-Katalog aufgenommen. Der Updater ist für Einzelinstallationen mit HTTPS vorgesehen. Keine Veröffentlichung auf WordPress.org.

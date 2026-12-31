@@ -277,6 +277,7 @@ function settings() {
     }
     echo '</div><p><button class="button button-primary" name="wd_action" value="install">Ausgewählte Plugins installieren</button> <span class="scu-muted">Die Installation aktiviert Plugins nicht automatisch.</span></p></section>';
     echo '</form>';
+    echo '<form method="post">'; wp_nonce_field('wd_updater');
     echo '<section class="scu-section"><h2>Repository-Zugang</h2>';
     if (defined('WANDERDU_GITHUB_TOKEN')) {
         echo '<p>Ein Token ist über <code>WANDERDU_GITHUB_TOKEN</code> in der <code>wp-config.php</code> konfiguriert. Diese Einstellung hat Vorrang.</p>';
@@ -290,7 +291,7 @@ function settings() {
     }
     echo '<p class="scu-muted">Repository: <a href="'.esc_url(REPO).'" target="_blank" rel="noopener noreferrer">MartinaEchtenbruck/WordPress-Plugins</a> · Nur stabile, signierte per SHA-256 geprüfte Release-Pakete aus dem fest hinterlegten Repository werden akzeptiert.</p></section>';
     echo '<section class="scu-section"><h2>Updater-Status</h2><p>Version '.esc_html(get_file_data(__FILE__,['Version'=>'Version'])['Version']).' · Letzte Prüfung: '.esc_html(get_option('_transient_timeout_update_plugins')?'WordPress-Prüfung vorgemerkt':'wird durch WordPress verwaltet').'</p><p><a class="button" href="'.esc_url(wp_nonce_url(self_admin_url('update-core.php?force-check=1'),'upgrade-core')).'">WordPress-Updates jetzt prüfen</a></p><p class="scu-muted">Automatische Updates für jedes installierte Plugin steuerst du unter <a href="'.esc_url(admin_url('plugins.php')).'">Plugins → Installierte Plugins</a>.</p></section>';
-    echo '</div>';
+    echo '</div></form>';
 }
 // Preserve the token only across this plugin's own upgrade. A normal manual deactivation removes a database-stored token.
 register_deactivation_hook(__FILE__,function(){

@@ -8,7 +8,7 @@
 - Regressionstests für Hook-Registrierung, Speichern, leere Werte, ungültige Nonces und fehlende Bearbeitungsrechte erweitert.
 - Paketmanifest um `includes/editor.php` erweitert; Plugin-README aktualisiert.
 - PR-CI 52975375939 und CI nach Merge 52976595056 erfolgreich.
-- Dev-Workflow 52976594908 erfolgreich; Dev-Prereleases mit ZIP und SHA-256 für SEO (`wander-dude-seo-v1.0.5-dev.701`), Stats (`wander-dude-stats-v1.0.5-dev.701`) und Updater (`wanderdu-updater-v1.0.6-dev.701`) veröffentlicht.
+- Dev-Workflow 52976594908 erfolgreich; Dev-Prereleases mit ZIP und SHA-256 für SEO (`wander-dude-seo-v1.0.5-dev.701`), Stats (`wander-dude-stats-v1.0.5-dev.701`) und Updater (`wander-dude-updater-v1.0.6-dev.701`) veröffentlicht.
 - Manueller Gutenberg-/REST-Test in WordPress steht noch aus. Keine Freigabe nach `main`; Live-Installation unverändert.
 
 ## 2026-12-31 – Arbeitsregel: Änderungen strikt nacheinander

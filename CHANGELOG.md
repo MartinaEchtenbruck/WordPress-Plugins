@@ -1,52 +1,11 @@
 # Änderungsverlauf
 
-## 2026-12-31 – Wander Dude SEO: Editor-Felder und Vorschauen (Dev)
+## 2026-12-31 – Wander Dude SEO: WordPress Abilities API (in Prüfung)
 
-- PR #7 per Squash-Merge nach `develop/sweetch` integriert (Commit `dc38d3e63cf5b2ccd215a21e28ec5230c87149fe`).
-- SEO-Titel, Meta Description und Fokus-Schlüsselwort als Felder im Beitragseditor ergänzt; Google-Suchergebnis- und Social-Media-Vorschau mit Live-Aktualisierung.
-- REST-Metadatenregistrierung sowie serverseitige Bereinigung und Berechtigungs-/Nonce-Prüfung ergänzt.
-- Regressionstests für Hook-Registrierung, Speichern, leere Werte, ungültige Nonces und fehlende Bearbeitungsrechte erweitert.
-- Paketmanifest um `includes/editor.php` erweitert; Plugin-README aktualisiert.
-- PR-CI 52975375939 und CI nach Merge 52976595056 erfolgreich.
-- Dev-Workflow 52976594908 erfolgreich; Dev-Prereleases mit ZIP und SHA-256 für SEO (`wander-dude-seo-v1.0.5-dev.701`), Stats (`wander-dude-stats-v1.0.5-dev.701`) und Updater (`wander-dude-updater-v1.0.6-dev.701`) veröffentlicht.
-- Manueller Gutenberg-/REST-Test in WordPress steht noch aus. Keine Freigabe nach `main`; Live-Installation unverändert.
+- Eigene Abilities für SEO-Daten lesen, SEO-Felder aktualisieren, Beiträge mit SEO-Daten auflisten und Plugin-Status prüfen ergänzt.
+- Schreibzugriff auf SEO-Titel, Meta Description und Fokus-Schlüsselwort begrenzt; ausgelassene Felder bleiben unverändert, leere Werte löschen nur den jeweiligen SEO-Metawert.
+- JSON-Schemas, serverseitige Bereinigung und Berechtigungsprüfung je Beitrag ergänzt. Keine Schnittstelle für Beitragstexte, Veröffentlichung oder sonstige Metadaten.
+- Listenfunktion auf maximal 50 Beiträge pro Seite begrenzt und auf Beiträge mit tatsächlicher Bearbeitungsberechtigung beschränkt.
+- Paketmanifest, Paketregressionstest und SEO-README aktualisiert.
+- Noch nicht auf WordPress ausgeführt. PHP-/Paket-CI und MCP-Entdeckung nach Dev-Release stehen aus. Keine Änderung an der Live-WordPress-Installation und kein Merge nach `main`.
 
-## 2026-12-31 – Arbeitsregel: Änderungen strikt nacheinander
-
-- Verbindlich festgelegt: Es wird jeweils nur ein Feature bzw. eine zusammenhängende Änderung gleichzeitig bearbeitet; keine parallelen Feature-Branches oder unabhängigen PRs.
-- Der aktuelle Vorgang wird bis zur vereinbarten Prüf-/Freigabestufe abgeschlossen und dokumentiert, bevor der nächste beginnt. Zugehöriger Code, Tests und Dokumentation bleiben Teil desselben Vorgangs.
-- Die Regel ist in `AGENTS.md` und `docs/DEVELOPMENT.md` festgehalten.
-
-## 2026-12-31 – Plugin-spezifische Dev-Releases (in Prüfung)
-
-- Merge-Trigger für `develop/sweetch` mit Erkennung geänderter Plugin-Verzeichnisse ergänzt.
-- Pro betroffenem Plugin separates WordPress-installierbares GitHub-Prerelease mit ZIP und SHA-256.
-- Manuelle Wiederholung mit Plugin-Auswahl vorgesehen; GitHub macht `workflow_dispatch` erst verfügbar, wenn die Workflow-Datei im Default-Branch liegt.
-- Dev-Versionierung `X.Y.Z-dev.N` und kanalgetrennte Updater-Auslieferung je Plugin.
-- PR-CI erfolgreich (Syntax, Paket-/Versionsprüfungen, Updater-ZIP); Dev-Workflow selbst noch nicht ausgeführt.
-- Review-Nachbesserungen: gemeinsamer Paketgenerator baut alle Plugins neu; reine Tests/Markdown-Dateien lösen keinen Plugin-Release aus; Updater-Übersicht und Statushinweise berücksichtigen den pro Plugin gewählten Kanal.
-- Kritischen Routingfehler im Updater korrigiert: Release-Abfragen und Asset-Downloads verwenden jetzt die korrekten GitHub-API-Endpunkte. Regressionstest ergänzt; PR-CI-Lauf 52973971120 erfolgreich.
-- PR #8 nach erfolgreicher CI nach `develop/sweetch` integriert. Dev-Workflow Run 52974100222 erfolgreich; SEO, Stats und Updater als getrennte Dev-Prereleases mit ZIP und SHA-256 veröffentlicht. WordPress-Installation und Updater-End-to-End-Test stehen noch aus.
-
-## 2026-12-30 – SweetChaos Updater 1.0.2 (Entwicklung auf develop/sweetch)
-
-- Updatequelle auf MartinaEchtenbruck/WordPress-Plugins umgestellt.
-- Anzeigename in SweetChaos Updater geändert und Version auf 1.0.2 erhöht; technischer Plugin-Pfad bleibt aus Kompatibilitätsgründen unverändert.
-- Selbstaktualisierung als drittes verwaltetes Plugin aufgenommen.
-- Token bleibt bei der Deaktivierung während eines WordPress-Pluginupdates erhalten; explizites Entfernen bleibt über die Einstellungsseite möglich.
-- Domainbindung an wanderdu.de entfernt; weiterhin nur Einzelinstallationen mit HTTPS.
-- Paketgenerator, Plugin-Anleitungen und Repository-Übersicht auf das Zielrepository umgestellt.
-- Paketregressionstest um die Updater-Selbstaktualisierung und Repository-Links ergänzt.
-- Noch nicht veröffentlicht. Die Änderungen müssen auf WordPress-Testinstallation und im GitHub-Actions-Lauf geprüft werden.
-
-## 2026-12-29 – Wander Dude Updater 1.0.0
-
-Separater Release für die einmalige Einrichtung privater Updates auf wanderdu.de. WordPress lädt stabile SEO- und Stats-Releases aus dem privaten GitHub-Repository und prüft die SHA-256-Datei. Keine Veröffentlichung auf WordPress.org. Live-Einrichtung und Test mit dem persönlichen Lesetoken stehen aus.
-
-## 2026-12-29 – Automatische Plugin-Releases
-
-GitHub Actions prüft beide Plugins und veröffentlicht pro geändertem Plugin eine versionierte ZIP, SHA-256 und Release-Hinweise. Startversion 1.0.2. Alte Downloads bleiben im Archiv.
-
-## 2026-12-29 – Migration
-
-Wander Dude SEO und Wander Dude Stats unverändert aus [wanderdude](https://github.com/mfriese/wanderdude/tree/7bee135c970fcc635738e474b0829c665306e8b7/plugins) übernommen. Der verlinkte Stand enthält die bisherige Historie. Aktuelle Version jeweils 1.0.1, zusätzlich sind die Pakete 1.0.0 archiviert. Keine Änderung an der WordPress-Installation.

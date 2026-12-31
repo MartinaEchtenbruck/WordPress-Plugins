@@ -80,4 +80,4 @@ Der vollständige Zielumfang und die Reihenfolge stehen in [SEO-Plugin-Zielbild 
 - Ein Beitrag kann ausdrücklich auf `noindex` gesetzt werden. Standard bleibt Indexierung; Links bleiben `follow`.
 - Es gibt bewusst keinen `nofollow`-Schalter. Er ist für normale Blogbeiträge nicht erforderlich und wird bei Bedarf anhand eines konkreten Anwendungsfalls neu bewertet.
 - Canonical und Noindex werden im Beitragseditor, über REST-Metadaten und über die eng begrenzten SEO-Abilities angeboten.
-- Umsetzung erfolgt auf `feature/seo-canonical-indexing`; noch nicht nach `develop/sweetch` integriert und nicht auf der WordPress-Seite getestet.
+- Umsetzung erfolgt auf `feature/seo-canonical-indexing`. PR #10: CI-Lauf 53058260709 erfolgreich (PHP-/JavaScript-Syntax, Paket-/Versionsprüfungen und Updater-ZIP-Build). Noch nicht nach `develop/sweetch` integriert und nicht auf der WordPress-Seite getestet.

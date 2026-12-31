@@ -4,15 +4,15 @@ WordPress-Plugins für den SweetChaos-Blog und die zugehörigen Website-Funktion
 
 | Plugin | Funktion | Download |
 | --- | --- | --- |
-| [SweetChaos SEO](plugins/wanderdu-seo/README.md) | Metadaten aus WordPress-Feldern | [SEO-Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-seo) |
-| [SweetChaos Stats](plugins/wanderdu-stats/README.md) | Lokale Aufrufstatistik und Dashboard | [Stats-Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-stats) |
-| [SweetChaos Updater](plugins/wanderdu-updater/README.md) | Installation und Updates für SweetChaos SEO, SweetChaos Stats und sich selbst | [Updater-Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-updater) |
+| [Wander Dude SEO](plugins/wanderdu-seo/README.md) | Metadaten aus WordPress-Feldern | [SEO-Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-seo) |
+| [Wander Dude Stats](plugins/wanderdu-stats/README.md) | Lokale Aufrufstatistik und Dashboard | [Stats-Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-stats) |
+| [SweetChaos Updater](plugins/wanderdu-updater/README.md) | Updates für SEO, Stats und sich selbst | [Updater-Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-updater) |
 
 ## Installation und Updates
 
-Der [Updater](plugins/wanderdu-updater/README.md) bezieht Releases aus diesem Repository. Da es derzeit öffentlich ist, ist kein GitHub-Lesetoken erforderlich; bei einer späteren Umstellung auf privat kann ein eng begrenzter Lesetoken konfiguriert werden. Der Updater erlaubt die Auswahl der gewünschten Plugins und installiert sie über WordPress. Updates laufen anschließend über die reguläre Updatefunktion. Der Updater kann sich selbst aktualisieren; neue Plugins werden nach einer ausdrücklichen Freigabe durch eine Updater-Version ergänzt. Es erfolgt keine Veröffentlichung auf WordPress.org.
+Der [Updater](plugins/wanderdu-updater/README.md) bezieht Releases aus diesem Repository. Da es derzeit öffentlich ist, ist kein GitHub-Lesetoken erforderlich; bei einer späteren Umstellung auf privat kann ein eng begrenzter Lesetoken konfiguriert werden. WordPress übernimmt die Installation und Aktualisierung der unterstützten Plugins über seine reguläre Updatefunktion. Der Updater kann sich selbst aktualisieren; neue Plugins werden nach einer ausdrücklichen Freigabe durch eine Updater-Version ergänzt. Es erfolgt keine Veröffentlichung auf WordPress.org.
 
-Für eine Neuinstallation den SweetChaos Updater einmal manuell hochladen. Danach lassen sich die gewünschten Plugins unter Einstellungen → SweetChaos Updater auswählen und installieren. **Wichtig bei einer bestehenden Installation:** Der bisherige Updater 1.0.0 fragt noch das alte Repository ab und kann den Wechsel nicht selbst erkennen. SweetChaos Updater muss deshalb einmal manuell hochgeladen und als vorhandenes Plugin ersetzt werden. Erst danach funktionieren die Selbstupdates aus diesem Repository. Vor Updates Datenbank und Plugins sichern. Die Pipeline greift nicht auf WordPress zu.
+Für die erstmalige Installation unter **Plugins → Neues Plugin hinzufügen → Plugin hochladen** das jeweilige Release-ZIP auswählen. **Wichtig bei einer bestehenden Installation:** Der bisherige Updater 1.0.0 fragt noch das alte Repository ab und kann den Wechsel nicht selbst erkennen. SweetChaos Updater 1.0.2 muss deshalb einmal manuell hochgeladen und als vorhandenes Plugin ersetzt werden. Erst danach funktionieren die Selbstupdates aus diesem Repository. Vor Updates Datenbank und Plugins sichern. Die Pipeline greift nicht auf WordPress zu.
 
 [SEO-Redaktionscheckliste](plugins/wanderdu-seo/README.md#redaktionscheckliste) · [Stats-Prüffälle](plugins/wanderdu-stats/tests.md) · [Archiv bis 1.0.1](plugins/dist/) · [Builds](https://github.com/MartinaEchtenbruck/WordPress-Plugins/actions/workflows/plugins.yml)
 
@@ -39,3 +39,7 @@ python3 tools/package_plugin.py updater
 ```
 
 Die lokalen Dateien liegen in plugins/dist/. Zum Nachbauen eines Releases dessen Tag auschecken und z. B. `python3 plugins/wanderdu-seo/build.py --version 1.0.2` verwenden. Gleicher Commit, gleicher Versionswert und gleiche Python-/zlib-Umgebung ergeben identische Bytes. Vor Produktionseinsatz die WordPress-Funktionstests in den Plugin-Anleitungen ausführen.
+
+## Unabhängige Dev-/Stable-Kanäle
+
+Der Updater speichert den Kanal für SEO, Stats und Updater getrennt. Standard ist Stable. Entwicklungsversionen werden ausschließlich als GitHub-Prereleases mit `-dev.<Buildnummer>`-Versionssuffix veröffentlicht; nur ein erfolgreich durchgelaufener `check`-Job darf sie erzeugen. Der Workflow auf `develop/sweetch` baut je Plugin und überspringt unveränderte Plugins. Stable-Releases bleiben ausschließlich `main` vorbehalten. Beim Wechsel eines Plugins von Dev zurück auf Stable bietet der Updater dessen letztes Stable-Paket auch dann an, wenn dessen Versionsnummer niedriger ist. Die anderen Plugins behalten ihren jeweils eigenen Kanal.

@@ -1,7 +1,124 @@
 <?php
-// Run only in a disposable WordPress site. No changes to stored posts.
+// Run only in a disposable WordPress site. Editor cases temporarily change metadata on post 1 and restore it.
 defined( 'ABSPATH' ) || exit;
+
 $case = $args[0] ?? $_GET['case'] ?? 'regular';
+
+function wanderdu_seo_test_assert( $condition, $message ) {
+    if ( ! $condition ) {
+        throw new RuntimeException( $message );
+    }
+}
+
+function wanderdu_seo_test_meta_snapshot( $post_id, $keys ) {
+    $snapshot = array();
+    foreach ( $keys as $key ) {
+        $snapshot[ $key ] = metadata_exists( 'post', $post_id, $key )
+            ? array( true, get_post_meta( $post_id, $key, true ) )
+            : array( false, null );
+    }
+    return $snapshot;
+}
+
+function wanderdu_seo_test_restore_meta( $post_id, $snapshot ) {
+    foreach ( $snapshot as $key => $entry ) {
+        if ( $entry[0] ) {
+            update_post_meta( $post_id, $key, $entry[1] );
+        } else {
+            delete_post_meta( $post_id, $key );
+        }
+    }
+}
+
+if ( 'hooks' === $case ) {
+    wanderdu_seo_test_assert(
+        false !== has_action( 'wp_head', 'Wanderdu\\SEO\\render_head' ),
+        'render_head is not registered on wp_head.'
+    );
+    wanderdu_seo_test_assert(
+        false !== has_filter( 'pre_get_document_title', 'Wanderdu\\SEO\\document_title' ),
+        'document_title is not registered on pre_get_document_title.'
+    );
+    wanderdu_seo_test_assert(
+        false !== has_action( 'init', 'Wanderdu\\SEO\\register_editor_meta' ),
+        'register_editor_meta is not registered on init.'
+    );
+    wanderdu_seo_test_assert(
+        false !== has_action( 'save_post_post', 'Wanderdu\\SEO\\save_editor_meta' ),
+        'save_editor_meta is not registered on save_post_post.'
+    );
+    echo "OK\n";
+    return;
+}
+
+if ( in_array( $case, array( 'editor-save', 'editor-invalid-nonce', 'editor-no-capability' ), true ) ) {
+    $post_id = 1;
+    $keys = array( '_wanderdu_seo_title', '_wanderdu_seo_description', '_wanderdu_seo_focus_keyword' );
+    $snapshot = wanderdu_seo_test_meta_snapshot( $post_id, $keys );
+    $old_user = get_current_user_id();
+    $post = get_post( $post_id );
+    wanderdu_seo_test_assert( $post && 'post' === $post->post_type, 'Test post ID 1 must be a standard post.' );
+
+    try {
+        wp_set_current_user( (int) $post->post_author );
+        if ( 'editor-save' === $case ) {
+            wanderdu_seo_test_assert( current_user_can( 'edit_post', $post_id ), 'Test user cannot edit post 1.' );
+            $_POST = array(
+                'wanderdu_seo_nonce' => wp_create_nonce( 'wanderdu_seo_save' ),
+                'wanderdu_seo_title' => '  SEO <b>Titel</b>  ',
+                'wanderdu_seo_description' => "  Beschreibung\nmit <b>HTML</b>  ",
+                'wanderdu_seo_focus_keyword' => '  Fokus <i>Wort</i>  ',
+            );
+            call_user_func( 'Wanderdu\\SEO\\save_editor_meta', $post_id );
+            wanderdu_seo_test_assert( 'SEO Titel' === get_post_meta( $post_id, '_wanderdu_seo_title', true ), 'SEO title was not sanitized and saved.' );
+            wanderdu_seo_test_assert( "Beschreibung\nmit HTML" === get_post_meta( $post_id, '_wanderdu_seo_description', true ), 'SEO description was not sanitized and saved.' );
+            wanderdu_seo_test_assert( 'Fokus Wort' === get_post_meta( $post_id, '_wanderdu_seo_focus_keyword', true ), 'Focus keyword was not sanitized and saved.' );
+
+            $_POST = array(
+                'wanderdu_seo_nonce' => wp_create_nonce( 'wanderdu_seo_save' ),
+                'wanderdu_seo_title' => '',
+                'wanderdu_seo_description' => '',
+                'wanderdu_seo_focus_keyword' => '',
+            );
+            call_user_func( 'Wanderdu\\SEO\\save_editor_meta', $post_id );
+            foreach ( $keys as $key ) {
+                wanderdu_seo_test_assert( ! metadata_exists( 'post', $post_id, $key ), 'Empty editor field did not delete ' . $key . '.' );
+            }
+        } elseif ( 'editor-invalid-nonce' === $case ) {
+            $_POST = array(
+                'wanderdu_seo_nonce' => 'invalid',
+                'wanderdu_seo_title' => 'Must not be saved',
+            );
+            call_user_func( 'Wanderdu\\SEO\\save_editor_meta', $post_id );
+            wanderdu_seo_test_assert(
+                $snapshot['_wanderdu_seo_title'] === ( metadata_exists( 'post', $post_id, '_wanderdu_seo_title' )
+                    ? array( true, get_post_meta( $post_id, '_wanderdu_seo_title', true ) )
+                    : array( false, null ) ),
+                'Invalid nonce changed the SEO title.'
+            );
+        } else {
+            wp_set_current_user( 0 );
+            $_POST = array(
+                'wanderdu_seo_nonce' => wp_create_nonce( 'wanderdu_seo_save' ),
+                'wanderdu_seo_title' => 'Must not be saved',
+            );
+            call_user_func( 'Wanderdu\\SEO\\save_editor_meta', $post_id );
+            wanderdu_seo_test_assert(
+                $snapshot['_wanderdu_seo_title'] === ( metadata_exists( 'post', $post_id, '_wanderdu_seo_title' )
+                    ? array( true, get_post_meta( $post_id, '_wanderdu_seo_title', true ) )
+                    : array( false, null ) ),
+                'User without edit capability changed the SEO title.'
+            );
+        }
+    } finally {
+        wanderdu_seo_test_restore_meta( $post_id, $snapshot );
+        $_POST = array();
+        wp_set_current_user( $old_user );
+    }
+    echo "OK\n";
+    return;
+}
+
 global $wp_query;
 $wp_query = new WP_Query( array( 'p' => 1, 'post_type' => 'post' ) );
 $sample = clone $wp_query->get_queried_object();
@@ -17,25 +134,24 @@ if ( 'password' === $case ) {
     $sample->post_content = '<!-- wp:paragraph --><p>Dieser Absatz enthält eine längere Beschreibung und sollte automatisch als Vorschau dienen.</p><!-- /wp:paragraph -->';
 }
 ob_start();
-Wanderdu\SEO\render_head();
-Wanderdu\SEO\render_head();
+call_user_func( 'Wanderdu\\SEO\\render_head' );
+call_user_func( 'Wanderdu\\SEO\\render_head' );
 $html = ob_get_clean();
 if ( in_array( $case, array( 'password', 'conflict' ), true ) ) {
-    if ( '' !== $html ) {
-        throw new RuntimeException( 'Unexpected metadata.' );
-    }
+    wanderdu_seo_test_assert( '' === $html, 'Unexpected metadata.' );
 } else {
     preg_match( '~<script type="application/ld\\+json">(.*?)</script>~s', $html, $matches );
     $schema = json_decode( $matches[1] ?? '', true );
     $expected = 'fallback' === $case ? 'Dieser Absatz' : 'Ein Test & </script>';
-    if ( 1 !== substr_count( $html, 'name="description"' )
-        || 1 !== substr_count( $html, '</script>' )
-        || false === strpos( $html, 'property="og:title"' )
-        || false === strpos( $html, 'name="twitter:card"' )
-        || 'BlogPosting' !== ( $schema['@type'] ?? '' )
-        || 'Tokio & „Angkor“' !== ( $schema['headline'] ?? '' )
-        || 0 !== strpos( $schema['description'] ?? '', $expected ) ) {
-        throw new RuntimeException( 'Invalid metadata.' );
-    }
+    wanderdu_seo_test_assert(
+        1 === substr_count( $html, 'name="description"' )
+        && 1 === substr_count( $html, '</script>' )
+        && false !== strpos( $html, 'property="og:title"' )
+        && false !== strpos( $html, 'name="twitter:card"' )
+        && 'BlogPosting' === ( $schema['@type'] ?? '' )
+        && 'Tokio & „Angkor“' === ( $schema['headline'] ?? '' )
+        && 0 === strpos( $schema['description'] ?? '', $expected ),
+        'Invalid metadata.'
+    );
 }
 echo "OK\n";

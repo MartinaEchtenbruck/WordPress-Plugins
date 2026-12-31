@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'plugins/dist'
 REPO = 'https://github.com/MartinaEchtenbruck/WordPress-Plugins'
 NAMES = {'seo': 'Wander Dude SEO', 'stats': 'Wander Dude Stats', 'updater': 'SweetChaos Updater'}
-EXTRA = {'seo': ['includes/metadata.php', 'includes/schema.php', 'includes/social.php', 'CHANGELOG.md'],
+EXTRA = {'seo': ['includes/editor.php', 'includes/metadata.php', 'includes/schema.php', 'includes/social.php', 'CHANGELOG.md'],
          'stats': ['admin.php', 'stats.js'], 'updater': []}
 VERSION = r'(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)'
 PACKAGE_VERSION = VERSION + r'(?:-dev\.[1-9]\d*)?'

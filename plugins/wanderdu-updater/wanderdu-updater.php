@@ -202,13 +202,12 @@ function install_plugin($key) {
         return error_message('Keine Berechtigung oder unbekanntes Plugin.');
     }
     if (installed_version(CATALOG[$key]['file'])) return error_message('Dieses Plugin ist bereits installiert.');
-    $items = releases();
-    if (is_wp_error($items)) return $items;
-    if (!isset($items[$key])) return error_message('Für dieses Plugin wurde kein stabiles Release gefunden.');
+    $item = releases($key, channel($key));
+    if (is_wp_error($item)) return $item;
     require_once ABSPATH.'wp-admin/includes/class-wp-upgrader.php';
     $skin = new \Automatic_Upgrader_Skin();
     $upgrader = new \Plugin_Upgrader($skin);
-    $result = $upgrader->install(package_url($items[$key]));
+    $result = $upgrader->install(package_url($item));
     if (is_wp_error($result)) return $result;
     if (!$result) return error_message('WordPress konnte das Plugin nicht installieren. Prüfe Dateirechte und verfügbaren Speicherplatz.');
     delete_site_transient('update_plugins');

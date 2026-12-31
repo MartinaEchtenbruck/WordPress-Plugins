@@ -14,6 +14,7 @@ defined('ABSPATH') || exit;
 const API = 'https://api.github.com/repos/MartinaEchtenbruck/WordPress-Plugins/releases';
 const REPO = 'https://github.com/MartinaEchtenbruck/WordPress-Plugins';
 const SECRET = 'wanderdu_updater_token';
+const CHANNELS = 'wanderdu_updater_channels';
 const SELF_FILE = 'wanderdu-updater/wanderdu-updater.php';
 const CATALOG = [
     'seo' => [
@@ -59,7 +60,11 @@ function api_request($path, $accept) {
     }
     return $response;
 }
-function releases() {
+function channel($key) {
+    $channels = (array)get_option(CHANNELS, []);
+    return isset($channels[$key]) && $channels[$key] === 'dev' ? 'dev' : 'stable';
+}
+function releases($only_key=null, $selected='stable') {
     $items = [];
     for ($page=1; $page<=5; $page++) {
         $response = api_request('?per_page=50&page='.$page, 'application/vnd.github+json');
@@ -70,10 +75,13 @@ function releases() {
             return error_message('GitHub-Repository nicht erreichbar oder Leserecht fehlt (HTTP '.(int)$status.'). Prüfe Repository-Zugriff und Token.');
         }
         foreach ($list as $release) {
-            if (!empty($release['draft']) || !empty($release['prerelease'])) continue;
-            if (!preg_match('/^wander-dude-(seo|stats|updater)-v([0-9]+\\.[0-9]+\\.[0-9]+)$/D', $release['tag_name']??'', $m)) continue;
+            if (!empty($release['draft'])) continue;
+            $is_dev = !empty($release['prerelease']);
+            if (($selected === 'dev') !== $is_dev) continue;
+            if (!preg_match('/^wander-dude-(seo|stats|updater)-v([0-9]+\\.[0-9]+\\.[0-9]+(?:-dev\\.[0-9]+)?)$/D', $release['tag_name']??'', $m)) continue;
             [, $key, $version] = $m;
-            if (!isset(CATALOG[$key]) || (isset($items[$key]) && version_compare($version, $items[$key]['version'], '<='))) continue;
+            if (!isset(CATALOG[$key]) || ($only_key !== null && $only_key !== $key)) continue;
+            if (isset($items[$key]) && version_compare($version, $items[$key]['version'], '<=')) continue;
             $name = "wander-dude-$key-$version.zip";
             $assets = [];
             foreach ($release['assets']??[] as $asset) {
@@ -85,9 +93,11 @@ function releases() {
                 'checksum'=>$assets[$name.'.sha256'], 'tag'=>$m[0],
             ];
         }
-        if (count($list)<50 || count($items)===count(CATALOG)) break;
+        if (count($list)<50 || ($only_key !== null && isset($items[$only_key]))) break;
+        if ($only_key === null && count($items)===count(CATALOG)) break;
     }
-    return $items ?: error_message('Keine passenden stabilen Plugin-Releases gefunden.');
+    if ($only_key !== null) return $items[$only_key] ?? error_message('Für diesen Plugin-Kanal ist noch kein passendes GitHub-Release verfügbar.');
+    return $items ?: error_message('Keine passenden Plugin-Releases gefunden.');
 }
 function package_url($item) {
     return API.'/assets/'.$item['id'].'#'.$item['name'];
@@ -104,13 +114,15 @@ function offer($state) {
     if (!supported() || !is_object($state) || empty($state->checked)) return $state;
     if (!isset($state->response) || !is_array($state->response)) $state->response = [];
     if (!isset($state->no_update) || !is_array($state->no_update)) $state->no_update = [];
-    $items = releases();
     foreach (CATALOG as $key=>$plugin) {
         $file = $plugin['file'];
         if (!isset($state->checked[$file])) continue;
         unset($state->response[$file], $state->no_update[$file]);
-        if (is_wp_error($items) || !isset($items[$key])) continue;
-        $item = $items[$key];
+        $selected = channel($key);
+        $item = releases($key, $selected);
+        if (is_wp_error($item)) continue;
+        $installed = (string)$state->checked[$file];
+        $rollback = $selected === 'stable' && strpos($installed, '-dev.') !== false;
         $details = [
             'id'=>REPO.'/tree/main/plugins/'.$plugin['slug'], 'slug'=>$plugin['slug'],
             'plugin'=>$file, 'new_version'=>$item['version'],
@@ -118,7 +130,7 @@ function offer($state) {
             'icons'=>[], 'banners'=>[], 'banners_rtl'=>[], 'tested'=>'',
             'requires_php'=>'', 'compatibility'=>new \stdClass(),
         ];
-        if (version_compare($item['version'], $state->checked[$file], '>')) {
+        if (version_compare($item['version'], $installed, '>') || $rollback) {
             $state->response[$file] = (object)$details;
         } else {
             $state->no_update[$file] = (object)$details;
@@ -151,23 +163,31 @@ function download($reply, $url, $upgrader, $extra=[]) {
     foreach (CATALOG as $candidate=>$plugin) {
         if (!empty($extra['plugin']) && $extra['plugin']===$plugin['file']) $key=$candidate;
     }
-    $items = releases();
-    if (is_wp_error($items)) return $items;
     if (!$key) {
-        foreach ($items as $candidate=>$item) if (package_url($item)===$url) $key=$candidate;
+        foreach (CATALOG as $candidate=>$plugin_data) {
+            $candidate_item = releases($candidate, channel($candidate));
+            if (!is_wp_error($candidate_item) && package_url($candidate_item)===$url) {
+                $key=$candidate;
+                break;
+            }
+        }
     }
-    if (!$key || !isset($items[$key]) || package_url($items[$key])!==$url) return error_message('Das Paket ist nicht im freigegebenen Plugin-Katalog enthalten.');
+    if (!$key) return error_message('Das Paket ist nicht im freigegebenen Plugin-Katalog enthalten.');
+    $selected = channel($key);
+    $item = releases($key, $selected);
+    if (is_wp_error($item) || package_url($item)!==$url) return error_message('Release geändert. Erneut nach Updates suchen.');
     $plugin = CATALOG[$key];
     $current = installed_version($plugin['file']);
     $is_install = (($extra['action']??'')==='install' || empty($extra['plugin']));
     if ($is_install && $current) return error_message('Plugin ist bereits installiert. Verwende stattdessen die Updatefunktion.');
-    if (!$is_install && (!$current || !version_compare($items[$key]['version'],$current,'>'))) return error_message('Kein neueres Paket verfügbar.');
-    $sum = asset_bytes($items[$key]['checksum']);
+    $rollback = $selected === 'stable' && strpos($current, '-dev.') !== false;
+    if (!$is_install && (!$current || (!version_compare($item['version'],$current,'>') && !$rollback))) return error_message('Kein neueres Paket oder kein erlaubter Stable-Rollback.');
+    $sum = asset_bytes($item['checksum']);
     if (is_wp_error($sum)) return $sum;
-    $zip = asset_bytes($items[$key]['id']);
+    $zip = asset_bytes($item['id']);
     if (is_wp_error($zip)) return $zip;
-    if (!hash_equals(hash('sha256',$zip).'  '.$items[$key]['name'],trim($sum))) return error_message('SHA-256 stimmt nicht überein.');
-    $tmp = wp_tempnam($items[$key]['name']);
+    if (!hash_equals(hash('sha256',$zip).'  '.$item['name'],trim($sum))) return error_message('SHA-256 stimmt nicht überein.');
+    $tmp = wp_tempnam($item['name']);
     if (!$tmp || file_put_contents($tmp,$zip)!==strlen($zip)) {
         if ($tmp) wp_delete_file($tmp);
         return error_message('Temporäre Datei konnte nicht geschrieben werden.');
@@ -182,13 +202,12 @@ function install_plugin($key) {
         return error_message('Keine Berechtigung oder unbekanntes Plugin.');
     }
     if (installed_version(CATALOG[$key]['file'])) return error_message('Dieses Plugin ist bereits installiert.');
-    $items = releases();
-    if (is_wp_error($items)) return $items;
-    if (!isset($items[$key])) return error_message('Für dieses Plugin wurde kein stabiles Release gefunden.');
+    $item = releases($key, channel($key));
+    if (is_wp_error($item)) return $item;
     require_once ABSPATH.'wp-admin/includes/class-wp-upgrader.php';
     $skin = new \Automatic_Upgrader_Skin();
     $upgrader = new \Plugin_Upgrader($skin);
-    $result = $upgrader->install(package_url($items[$key]));
+    $result = $upgrader->install(package_url($item));
     if (is_wp_error($result)) return $result;
     if (!$result) return error_message('WordPress konnte das Plugin nicht installieren. Prüfe Dateirechte und verfügbaren Speicherplatz.');
     delete_site_transient('update_plugins');
@@ -210,6 +229,15 @@ function settings() {
     if (isset($_POST['wd_action'])) {
         check_admin_referer('wd_updater');
         $action = sanitize_key(wp_unslash($_POST['wd_action']));
+        if ($action==='channels' && isset($_POST['wd_channels']) && is_array($_POST['wd_channels'])) {
+            $saved=[];
+            foreach (CATALOG as $plugin_key=>$plugin_data) {
+                $value=isset($_POST['wd_channels'][$plugin_key]) ? sanitize_key(wp_unslash($_POST['wd_channels'][$plugin_key])) : 'stable';
+                $saved[$plugin_key]=$value==='dev'?'dev':'stable';
+            }
+            update_option(CHANNELS,$saved,false);
+            $notice='Update-Kanäle gespeichert.';
+        }
         if ($action==='remove') {
             delete_option(SECRET);
             $notice='Gespeicherter Token wurde entfernt.';
@@ -251,6 +279,15 @@ function settings() {
     .scu-actions{margin-top:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
     .scu-token{width:min(100%,560px)}.scu-muted{color:#646970}.scu-badge{font-size:12px;font-weight:600}
     </style>';
+    echo '<section class="scu-section"><h2>Update-Kanäle</h2><p class="scu-muted">Jedes Plugin wird unabhängig aktualisiert. Stable ist die sichere Standardeinstellung; Dev verwendet erfolgreiche Entwicklungspakete.</p><form method="post">';
+    wp_nonce_field('wd_updater');
+    foreach (CATALOG as $key=>$plugin) {
+        $selected=channel($key);
+        $item=releases($key,$selected);
+        $version=is_wp_error($item)?'kein Build verfügbar':$item['version'];
+        echo '<p><strong>'.esc_html($plugin['name']).'</strong> · '.esc_html(strtoupper($selected)).' · Verfügbar: '.esc_html($version).' &nbsp; <label>Kanal <select name="wd_channels['.esc_attr($key).']"><option value="stable" '.selected($selected,'stable',false).'>Stable (main)</option><option value="dev" '.selected($selected,'dev',false).'>Dev (develop/sweetch)</option></select></label></p>';
+    }
+    echo '<p><button class="button button-primary" name="wd_action" value="channels">Kanäle speichern und Updates prüfen</button></p></form></section>';
     echo '<p class="scu-intro">Installiere nur die Plugins, die du auf dieser Website verwenden möchtest. Updates laufen anschließend wie gewohnt über WordPress. Die Auswahl ist jederzeit änderbar.</p>';
     echo '<form method="post">';
     wp_nonce_field('wd_updater');

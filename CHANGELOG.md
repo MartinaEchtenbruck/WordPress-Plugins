@@ -1,3 +1,12 @@
+## 2026-12-31 – Updater 1.0.5: unabhängige Dev-/Stable-Kanäle (Bootstrap)
+
+- SweetChaos Updater erhält pro Plugin eine gespeicherte Kanalwahl; Stable bleibt Standard.
+- Stable-Releases und Dev-Prereleases werden getrennt ausgewertet.
+- Dev-Pakete werden ausschließlich nach erfolgreichem CI-Check aus `develop/sweetch` gebaut und mit SHA-256 veröffentlicht.
+- Der Rückwechsel eines Plugins auf Stable erlaubt den gezielten Rollback einer Dev-Version.
+- SEO und Stats werden nicht geändert und erhalten keine neuen Stable-Releases.
+- Live-WordPress-Test steht nach dem Bootstrap-Update noch aus.
+
 # Änderungsverlauf
 
 ## 2026-12-30 – SweetChaos Updater 1.0.2 (Entwicklung auf develop/sweetch)

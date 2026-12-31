@@ -1,0 +1,30 @@
+# Entwicklungs- und Release-Prozess
+
+## Verbindlicher Ablauf
+
+Feature-Branch → Pull Request/Merge nach `develop/sweetch` → plugin-spezifischer Dev-Build und GitHub-Prerelease → Installation und manueller Test im Blog → ausdrückliche Freigabe → Pull Request/Merge nach `main` → plugin-spezifischer Stable-Release.
+
+- Nur betroffene Plugins werden bei einem Merge nach `develop/sweetch` verarbeitet.
+- Bei mehreren geänderten Plugins entstehen voneinander unabhängige Dev-Releases.
+- Dev-Tags: `wander-dude-<plugin>-vX.Y.Z-dev.N`; Stable-Tags: `wander-dude-<plugin>-vX.Y.Z`.
+- Dev-Releases werden als GitHub-Prereleases markiert und enthalten ZIP plus SHA-256.
+- Der WordPress-Updater wählt Stable oder Dev unabhängig pro Plugin. Stable ist Standard.
+- Ein Stable-Merge nach `main` veröffentlicht nur geänderte Plugins.
+- CI greift nicht auf die WordPress-Installation zu. Keine Stable-Freigabe ohne manuellen Test und ausdrückliche Freigabe.
+
+## Implementierungsstand 2026-12-31
+
+Auf `feature/plugin-dev-release-pipeline` implementiert:
+- `.github/workflows/plugin-dev-releases.yml`: Push-Trigger auf `develop/sweetch`, Changed-plugin-Erkennung, getrennte Prerelease-Veröffentlichung und manueller Plugin-Selector.
+- `tools/package_plugin.py`: erzeugt reproduzierbare ZIPs mit Dev-SemVer-Version und SHA-256.
+- `plugins/wanderdu-updater/wanderdu-updater.php`: kanalgetrennte Release-Suche und Updateauslieferung, übernommen aus dem bereits auf `main` vorhandenen Updater-Stand.
+- Regressionstest für Dev-ZIP-Erstellung.
+- README und CHANGELOG aktualisiert.
+
+## Noch erforderliche Prüfung
+
+Der Feature-Branch ist noch nicht integriert. Daher ist der GitHub-Actions-Lauf noch nicht erfolgt. Nach PR-Merge nach `develop/sweetch` müssen Changed-plugin-Erkennung, GitHub-Prerelease-Assets, WordPress-Updateangebot, Installation, Prüfsummenprüfung und Wechsel Dev → Stable praktisch geprüft werden.
+
+GitHub stellt `workflow_dispatch` erst bereit, wenn die Workflow-Datei im Default-Branch vorhanden ist. Die manuelle Auswahl wird daher erst nach einer späteren Freigabe und Integration nach `main` über die Actions-Oberfläche startbar sein. Der automatische Merge-Trigger auf `develop/sweetch` ist davon unabhängig.
+
+Keine Änderung an der Live-WordPress-Installation. Kein Merge nach `main` und kein Stable-Release ohne ausdrückliche Freigabe.

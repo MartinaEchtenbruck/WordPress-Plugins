@@ -11,7 +11,7 @@
 namespace WanderDude\Updater;
 defined('ABSPATH') || exit;
 
-const API = 'https://api.github.com/repos/MartinaEchtenbruck/WordPress-Plugins/releases';
+const API = 'https://api.github.com/repos/MartinaEchtenbruck/WordPress-Plugins';
 const REPO = 'https://github.com/MartinaEchtenbruck/WordPress-Plugins';
 const SECRET = 'wanderdu_updater_token';
 const CHANNELS = 'wanderdu_updater_channels';
@@ -45,7 +45,7 @@ function error_message($message) {
 function api_request($path, $accept) {
     $headers = ['Accept'=>$accept, 'User-Agent'=>'SweetChaos-Updater'];
     if (token()) $headers['Authorization'] = 'Bearer '.token();
-    $response = wp_safe_remote_get(API.$path, [
+    $response = wp_safe_remote_get(API.'/releases'.$path, [
         'headers'=>$headers, 'timeout'=>25, 'redirection'=>0,
         'limit_response_size'=>8388608,
     ]);
@@ -53,7 +53,7 @@ function api_request($path, $accept) {
     if (token() && !is_wp_error($response) &&
         in_array(wp_remote_retrieve_response_code($response), [401,403,404], true)) {
         unset($headers['Authorization']);
-        $response = wp_safe_remote_get(API.$path, [
+        $response = wp_safe_remote_get(API.'/releases'.$path, [
             'headers'=>$headers, 'timeout'=>25, 'redirection'=>0,
             'limit_response_size'=>8388608,
         ]);
@@ -100,7 +100,7 @@ function releases($only_key=null, $selected='stable') {
     return $items ?: error_message('Keine passenden Plugin-Releases gefunden.');
 }
 function package_url($item) {
-    return API.'/assets/'.$item['id'].'#'.$item['name'];
+    return API.'/releases/assets/'.$item['id'].'#'.$item['name'];
 }
 function installed_plugins() {
     if (!function_exists('get_plugins')) require_once ABSPATH.'wp-admin/includes/plugin.php';
@@ -157,7 +157,7 @@ function asset_bytes($id) {
     return wp_remote_retrieve_body($response);
 }
 function download($reply, $url, $upgrader, $extra=[]) {
-    if (!is_string($url) || strpos($url,API.'/assets/')!==0) return $reply;
+    if (!is_string($url) || strpos($url,API.'/releases/assets/')!==0) return $reply;
     if (!supported()) return error_message('Installation nur auf einer WordPress-Einzelinstallation über HTTPS.');
     $key = '';
     foreach (CATALOG as $candidate=>$plugin) {

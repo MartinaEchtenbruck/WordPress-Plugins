@@ -9,7 +9,7 @@ function schema( $d, $post ) {
         '@type'            => 'BlogPosting',
         '@id'              => $d['url'] . '#article',
         'mainEntityOfPage' => $d['url'],
-        'headline'         => $d['title'],
+        'headline'         => plain( $post->post_title ),
         'description'      => $d['description'],
         'datePublished'    => $d['published'],
         'dateModified'     => $d['modified'],

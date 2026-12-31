@@ -104,7 +104,7 @@ function link_to($id=-1,$days=30){
     return add_query_arg(['page'=>'wd-stats','article'=>$id,'days'=>$days],admin_url('index.php'));
 }
 add_action('wp_dashboard_setup',function(){
-    if (allowed()) wp_add_dashboard_widget('wd_stats','Wander Dude · Gefilterte Aufrufe',function(){
+    if (allowed()) wp_add_dashboard_widget('wd_stats','SweetChaos · Gefilterte Aufrufe',function(){
         global $wpdb;
         $all=(int)$wpdb->get_var('SELECT SUM(hits)-SUM(bots) FROM '.table());
         $r=report(30);

@@ -237,8 +237,6 @@ function get_post_seo_ability( $input ) {
             'seo_title'        => (string) get_post_meta( $post->ID, '_wanderdu_seo_title', true ),
             'meta_description' => (string) get_post_meta( $post->ID, '_wanderdu_seo_description', true ),
             'focus_keyword'    => (string) get_post_meta( $post->ID, '_wanderdu_seo_focus_keyword', true ),
-                'canonical_url'    => (string) get_post_meta( $post->ID, '_wanderdu_seo_canonical_url', true ),
-                'noindex'          => is_noindex( $post ),
             'canonical_url'    => (string) get_post_meta( $post->ID, '_wanderdu_seo_canonical_url', true ),
             'noindex'          => is_noindex( $post ),
         ),
@@ -347,6 +345,8 @@ function list_posts_seo_ability( $input ) {
                 'seo_title'        => (string) get_post_meta( $post->ID, '_wanderdu_seo_title', true ),
                 'meta_description' => (string) get_post_meta( $post->ID, '_wanderdu_seo_description', true ),
                 'focus_keyword'    => (string) get_post_meta( $post->ID, '_wanderdu_seo_focus_keyword', true ),
+                'canonical_url'    => (string) get_post_meta( $post->ID, '_wanderdu_seo_canonical_url', true ),
+                'noindex'          => is_noindex( $post ),
             ),
         );
     }

@@ -4,7 +4,7 @@
 - Pro Beitrag optionale Canonical-URL ergänzt; ohne gültige Angabe bleibt der WordPress-Permalink maßgeblich.
 - Explizite Noindex-Einstellung ergänzt. Standard bleibt indexierbar; Links bleiben follow. Kein nofollow-Schalter und keine Sitemap-Funktion.
 - Editor-, REST-Metadaten- und Abilities-API-Felder ergänzt; Schreibzugriff bleibt auf SEO-Metadaten begrenzt.
-- Änderungen liegen auf `feature/seo-canonical-indexing`. CI, WordPress-/Gutenberg- und Frontend-Tests stehen noch aus. Nicht nach `develop/sweetch` oder `main` gemergt; keine Änderung an der Live-WordPress-Installation.
+- Änderungen liegen auf `feature/seo-canonical-indexing`. CI-Lauf 53058260709 erfolgreich (PHP-/JavaScript-Syntax, Paket- und Versionsprüfungen, Updater-ZIP-Build). WordPress-/Gutenberg- und Frontend-Tests stehen noch aus. Nicht nach `develop/sweetch` oder `main` gemergt; keine Änderung an der Live-WordPress-Installation.
 
 # Änderungsverlauf
 

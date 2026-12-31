@@ -1,5 +1,13 @@
 # Änderungsverlauf
 
+## 2026-12-31 – Plugin-spezifische Dev-Releases (in Prüfung)
+
+- Merge-Trigger für `develop/sweetch` mit Erkennung geänderter Plugin-Verzeichnisse ergänzt.
+- Pro betroffenem Plugin separates WordPress-installierbares GitHub-Prerelease mit ZIP und SHA-256.
+- Manuelle Wiederholung mit Plugin-Auswahl vorgesehen; GitHub macht `workflow_dispatch` erst verfügbar, wenn die Workflow-Datei im Default-Branch liegt.
+- Dev-Versionierung `X.Y.Z-dev.N` und kanalgetrennte Updater-Auslieferung je Plugin.
+- Umsetzung liegt auf Feature-Branch und ist noch nicht gemergt oder in GitHub Actions ausgeführt.
+
 ## 2026-12-30 – SweetChaos Updater 1.0.2 (Entwicklung auf develop/sweetch)
 
 - Updatequelle auf MartinaEchtenbruck/WordPress-Plugins umgestellt.

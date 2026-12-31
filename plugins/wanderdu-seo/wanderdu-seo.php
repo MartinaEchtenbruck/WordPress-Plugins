@@ -102,4 +102,6 @@ function document_title( $title ) {
 }
 
 add_filter( 'pre_get_document_title', __NAMESPACE__ . '\\document_title', 20 );
+add_filter( 'get_canonical_url', __NAMESPACE__ . '\\filter_canonical_url', 10, 2 );
+add_filter( 'wp_robots', __NAMESPACE__ . '\\filter_robots', 20 );
 add_action( 'wp_head', __NAMESPACE__ . '\\render_head', 5 );

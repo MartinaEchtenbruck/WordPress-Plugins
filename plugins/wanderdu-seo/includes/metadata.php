@@ -10,6 +10,10 @@ function plain( $html ) {
 }
 
 function description( $post ) {
+    $custom = plain( get_post_meta( $post->ID, '_wanderdu_seo_description', true ) );
+    if ( '' !== $custom ) {
+        return wp_html_excerpt( $custom, 300, '…' );
+    }
     $manual = plain( $post->post_excerpt );
     if ( '' !== $manual ) {
         return $manual;
@@ -29,9 +33,11 @@ function description( $post ) {
 
 function metadata( $post ) {
     $id = get_post_thumbnail_id( $post );
+    $custom_title = plain( get_post_meta( $post->ID, '_wanderdu_seo_title', true ) );
     return array(
-        'title'       => plain( $post->post_title ),
+        'title'       => '' !== $custom_title ? $custom_title : plain( $post->post_title ),
         'description' => description( $post ),
+        'focus_keyword' => plain( get_post_meta( $post->ID, '_wanderdu_seo_focus_keyword', true ) ),
         'url'         => esc_url_raw( get_permalink( $post ) ),
         'site'        => plain( get_bloginfo( 'name' ) ),
         'language'    => get_bloginfo( 'language' ),

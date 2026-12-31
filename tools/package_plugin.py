@@ -106,8 +106,14 @@ def main(key=None):
     ref = git('rev-parse','HEAD')
     version, last = plan(key, floor) if not args.version and not args.dev_build else (args.version, None)
     if args.dev_build:
-        stable_next, last = plan(key, floor)
-        stable_base = stable_next or (last[len(f'wander-dude-{key}-v'):] if last else floor)
+        prefix = f'wander-dude-{key}-v'
+        stable_tags = [t for t in git('tag', '--list', prefix+'*').splitlines()
+                       if re.fullmatch(VERSION, t[len(prefix):])]
+        latest = max((t[len(prefix):] for t in stable_tags), key=number, default=floor)
+        stable_base = max(floor, latest, key=number)
+        if stable_base == latest and stable_tags:
+            major, minor, patch = number(stable_base)
+            stable_base = f'{major}.{minor}.{patch+1}'
         if args.dev_build < 1:
             raise ValueError('Dev build number must be positive')
         version = f'{stable_base}-dev.{args.dev_build}'

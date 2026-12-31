@@ -45,7 +45,8 @@ def plan(key, floor):
 
 
 def package(key, version, ref):
-    number(version)
+    if not re.fullmatch(PACKAGE_VERSION, version):
+        raise ValueError(f'Invalid package version {version}')
     slug = 'wanderdu-'+key
     base = ROOT / 'plugins' / slug
     files = [slug+'.php', 'README.md', *EXTRA[key]]
@@ -94,7 +95,7 @@ def main(key=None):
     parser = argparse.ArgumentParser()
     if not key:
         parser.add_argument('plugin', choices=NAMES)
-    parser.add_argument('--version')
+    parser.add_argument('--version', help='Explizite Paketversion, auch mit -dev.N-Suffix')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     key = key or args.plugin

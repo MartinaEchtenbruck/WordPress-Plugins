@@ -68,7 +68,7 @@ def package(key, version, ref):
             if n != 1:
                 raise ValueError('Expected exactly one version header')
             if key == 'stats':
-                content, n = re.subn(r'\\?v='+VERSION+r'(?:-dev\\.\\d+)?', '?v='+version, content)
+                content, n = re.subn(r'\?v='+VERSION+r'(?:-dev\.\d+)?', '?v='+version, content)
                 if n != 1:
                     raise ValueError('Missing stats.js cache version')
         if rel == 'README.md':

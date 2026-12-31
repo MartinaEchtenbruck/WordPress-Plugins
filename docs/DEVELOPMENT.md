@@ -21,9 +21,18 @@ Auf `feature/plugin-dev-release-pipeline` implementiert:
 - Regressionstest für Dev-ZIP-Erstellung.
 - README und CHANGELOG aktualisiert.
 
-## Noch erforderliche Prüfung
+## Prüfung nach Integration am 2026-12-31
 
-Der Feature-Branch ist noch nicht integriert. Der aktuelle PR-CI-Lauf (Run 52973971120, Commit `1feafc6111a680e5e406c30b8673a2f9b6fca056`) war erfolgreich: PHP-/JS-Syntax, Paket- und Versionsprüfungen sowie Updater-ZIP-Build und Upload. Der eigentliche Dev-Workflow ist noch nicht ausgeführt. Die Regressionstests prüfen zusätzlich die korrekten GitHub-API-Routen für Release-Liste und Release-Assets. Nach PR-Merge nach `develop/sweetch` müssen Changed-plugin-Erkennung, GitHub-Prerelease-Assets, WordPress-Updateangebot, Installation, Prüfsummenprüfung und Wechsel Dev → Stable praktisch geprüft werden.
+PR #8 wurde nach erfolgreicher CI (Run 52974039495) per Squash-Merge nach `develop/sweetch` integriert. Der Push-Workflow `Plugin Dev Releases` (Run 52974100222) lief erfolgreich durch: Changed-plugin-Erkennung, PHP-/JS- und Paketprüfungen sowie Veröffentlichung der drei getrennten Dev-Prereleases inklusive ZIP und SHA-256 waren erfolgreich.
+
+Veröffentlichte Dev-Releases für den Merge-Commit `67c99efa756034efa0d30edfabb3405a907a075c`:
+- SEO: `wander-dude-seo-v1.0.5-dev.601`
+- Stats: `wander-dude-stats-v1.0.5-dev.601`
+- Updater: `wander-dude-updater-v1.0.6-dev.601`
+
+Die GitHub-API-Routen für Release-Liste und Release-Assets wurden korrigiert und mit Regressionstests abgesichert. Noch offen ist der praktische WordPress-Test: Der Updater muss die Dev-Prereleases abrufen, ZIP und SHA-256 prüfen, ein Plugin installieren/aktualisieren und den Rückwechsel Dev → Stable korrekt behandeln. Dieser Test wurde nicht auf der Live-Seite ausgeführt.
+
+`workflow_dispatch` wird von GitHub erst angeboten, wenn die Workflow-Datei im Default-Branch liegt. Die automatische Auslösung auf `develop/sweetch` funktioniert bereits. Die manuelle Plugin-Auswahl in Actions bleibt bis zu einer späteren Freigabe und Integration nach `main` eingeschränkt.
 
 GitHub stellt `workflow_dispatch` erst bereit, wenn die Workflow-Datei im Default-Branch vorhanden ist. Die manuelle Auswahl wird daher erst nach einer späteren Freigabe und Integration nach `main` über die Actions-Oberfläche startbar sein. Der automatische Merge-Trigger auf `develop/sweetch` ist davon unabhängig.
 

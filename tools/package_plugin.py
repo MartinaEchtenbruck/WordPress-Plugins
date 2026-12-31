@@ -95,6 +95,7 @@ def main(key=None):
     if not key:
         parser.add_argument('plugin', choices=NAMES)
     parser.add_argument('--version')
+    parser.add_argument('--dev-run', type=int)
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     key = key or args.plugin
@@ -103,6 +104,13 @@ def main(key=None):
     number(floor)
     ref = git('rev-parse','HEAD')
     version, last = plan(key, floor) if not args.version else (args.version, None)
+    if args.dev_run is not None:
+        if args.dev_run < 1:
+            raise ValueError('Dev build number must be positive')
+        if not version:
+            print(f'{key}: unchanged; no development package')
+            return
+        version = f'{version}-dev.{args.dev_run}'
     if not version and args.output:
         print(f'{key}: unchanged since {last}')
         return

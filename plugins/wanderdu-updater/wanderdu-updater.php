@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SweetChaos Updater
  * Description: Verwaltet Updates für SweetChaos SEO, Stats und den Updater selbst.
- * Version: 1.0.2
+ * Version: 1.0.3
  * Requires PHP: 7.4
  * Requires at least: 6.2
  * License: GPL-2.0-or-later
@@ -81,19 +81,35 @@ function package_url($item) {
 }
 function offer($state) {
     if (!supported() || !is_object($state) || empty($state->checked)) return $state;
+    if (!isset($state->response) || !is_array($state->response)) $state->response = [];
+    if (!isset($state->no_update) || !is_array($state->no_update)) $state->no_update = [];
     $items = releases();
     foreach (TARGETS as $file=>$key) {
         if (!isset($state->checked[$file])) continue;
-        unset($state->response[$file]);
+        unset($state->response[$file], $state->no_update[$file]);
         if (is_wp_error($items) || !isset($items[$key])) continue;
         $item = $items[$key];
-        if (!version_compare($item['version'], $state->checked[$file], '>')) continue;
-        unset($state->no_update[$file]);
-        $state->response[$file] = (object)[
+        $details = [
             'id'=>REPO.'/tree/main/plugins/'.dirname($file),
-            'slug'=>dirname($file), 'plugin'=>$file, 'new_version'=>$item['version'],
-            'url'=>REPO.'/releases/tag/'.$item['tag'], 'package'=>package_url($item),
+            'slug'=>dirname($file),
+            'plugin'=>$file,
+            'new_version'=>$item['version'],
+            'url'=>REPO.'/releases/tag/'.$item['tag'],
+            'package'=>package_url($item),
+            'icons'=>[],
+            'banners'=>[],
+            'banners_rtl'=>[],
+            'tested'=>'',
+            'requires_php'=>'',
+            'compatibility'=>new \stdClass(),
         ];
+        if (version_compare($item['version'], $state->checked[$file], '>')) {
+            $state->response[$file] = (object)$details;
+        } else {
+            // WordPress requires a no_update entry for externally hosted
+            // plugins to expose the automatic-update toggle in the plugin list.
+            $state->no_update[$file] = (object)$details;
+        }
     }
     return $state;
 }

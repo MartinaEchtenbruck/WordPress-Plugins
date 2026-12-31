@@ -128,7 +128,7 @@ function offer($state) {
             'plugin'=>$file, 'new_version'=>$item['version'],
             'url'=>REPO.'/releases/tag/'.$item['tag'], 'package'=>package_url($item),
             'icons'=>[], 'banners'=>[], 'banners_rtl'=>[], 'tested'=>'',
-            'requires_php'=>'', 'compatibility'=>new \\stdClass(),
+            'requires_php'=>'', 'compatibility'=>new \stdClass(),
         ];
         if (version_compare($item['version'], $installed, '>') || $rollback) {
             $state->response[$file] = (object)$details;

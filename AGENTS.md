@@ -27,3 +27,11 @@ Jedes neue Plugin muss mit der ersten Codeänderung vollständig in die gemeinsa
 ## Updater und Auslieferung
 
 Der Updater bezieht kanalgetrennte Stable- und Dev-Releases aus `MartinaEchtenbruck/WordPress-Plugins`; Stable ist Standard. Die Kanalauswahl erfolgt unabhängig je Plugin. Er verwaltet SEO, Stats und seine eigene Aktualisierung. Bei einer von WordPress ausgelösten Deaktivierung während des Selbstupdates darf er den Lesetoken nicht löschen. Neue Plugins werden erst nach ausdrücklicher Freigabe im Updater-Katalog aufgenommen. Der Updater ist für Einzelinstallationen mit HTTPS vorgesehen. Keine Veröffentlichung auf WordPress.org.
+
+## Arbeitsregel: immer nur eine Änderung gleichzeitig
+
+- Es wird immer nur **eine inhaltlich zusammenhängende Änderung bzw. ein Feature** zur selben Zeit bearbeitet. Keine parallelen Feature-Branches, Pull Requests oder unabhängigen Implementierungen.
+- Der aktuelle Vorgang wird vollständig abgeschlossen, geprüft und dokumentiert, bevor die nächste Änderung begonnen wird.
+- Konkret: erst einen Feature-Branch und dessen PR bis zur vereinbarten Test-/Freigabestufe führen; danach den nächsten Auftrag beginnen. Offene, noch nicht abgeschlossene Änderungen werden nicht durch neue parallele Arbeiten überlagert.
+- Abhängige Anpassungen, die zwingend zum selben Feature gehören (Code, Tests und zugehörige Dokumentation), bleiben in diesem einen Vorgang und werden gemeinsam geprüft.
+- Vor Beginn einer neuen Änderung prüfen, dass der vorherige Vorgang abgeschlossen oder ausdrücklich pausiert wurde. Bei einer ausdrücklichen Pause den Arbeitsstand dokumentieren und keine zweite Änderung parallel starten, sofern die Nutzerin dies nicht ausdrücklich anordnet.

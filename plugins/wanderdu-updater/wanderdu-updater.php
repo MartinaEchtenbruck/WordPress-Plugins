@@ -164,8 +164,13 @@ function download($reply, $url, $upgrader, $extra=[]) {
         if (!empty($extra['plugin']) && $extra['plugin']===$plugin['file']) $key=$candidate;
     }
     if (!$key) {
-        $stable = releases();
-        if (is_array($stable)) foreach ($stable as $candidate=>$item) if (package_url($item)===$url) $key=$candidate;
+        foreach (CATALOG as $candidate=>$plugin_data) {
+            $candidate_item = releases($candidate, channel($candidate));
+            if (!is_wp_error($candidate_item) && package_url($candidate_item)===$url) {
+                $key=$candidate;
+                break;
+            }
+        }
     }
     if (!$key) return error_message('Das Paket ist nicht im freigegebenen Plugin-Katalog enthalten.');
     $selected = channel($key);

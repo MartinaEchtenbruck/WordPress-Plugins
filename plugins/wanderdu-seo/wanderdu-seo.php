@@ -56,6 +56,39 @@ function render_head() {
     schema( $data, $post );
 }
 
+/**
+ * Use the optional editorial canonical URL on eligible single posts.
+ *
+ * @param string  $canonical_url Core canonical URL.
+ * @param WP_Post $post Post object.
+ * @return string
+ */
+function filter_canonical_url( $canonical_url, $post ) {
+    if ( ! eligible_post( $post ) ) {
+        return $canonical_url;
+    }
+    return canonical_url( $post );
+}
+
+/**
+ * Add noindex only when a post has been explicitly marked by an editor.
+ * The default remains WordPress' normal index/follow behavior.
+ *
+ * @param array $robots Robots directives.
+ * @return array
+ */
+function filter_robots( $robots ) {
+    if ( ! is_singular( 'post' ) ) {
+        return $robots;
+    }
+    $post = get_queried_object();
+    if ( eligible_post( $post ) && is_noindex( $post ) ) {
+        $robots['noindex'] = true;
+        unset( $robots['index'] );
+    }
+    return $robots;
+}
+
 function document_title( $title ) {
     if ( is_admin() || ! is_singular( 'post' ) ) {
         return $title;

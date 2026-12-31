@@ -97,13 +97,20 @@ def main(key=None):
         parser.add_argument('plugin', choices=NAMES)
     parser.add_argument('--version', help='Explizite Paketversion, auch mit -dev.N-Suffix')
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--dev-build', type=int, help='Buildnummer für ein getrenntes Dev-Prerelease')
     args = parser.parse_args()
     key = key or args.plugin
     header = (ROOT / f'plugins/wanderdu-{key}/wanderdu-{key}.php').read_text()
     floor = re.search(r'(?m)^ \* Version: (.+)$',header).group(1)
     number(floor)
     ref = git('rev-parse','HEAD')
-    version, last = plan(key, floor) if not args.version else (args.version, None)
+    version, last = plan(key, floor) if not args.version and not args.dev_build else (args.version, None)
+    if args.dev_build:
+        stable_next, last = plan(key, floor)
+        stable_base = stable_next or (last[len(f'wander-dude-{key}-v'):] if last else floor)
+        if args.dev_build < 1:
+            raise ValueError('Dev build number must be positive')
+        version = f'{stable_base}-dev.{args.dev_build}'
     if not version and args.output:
         print(f'{key}: unchanged since {last}')
         return

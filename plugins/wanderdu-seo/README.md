@@ -36,11 +36,11 @@ Ab WordPress 6.9 registriert das Plugin vier eigene Abilities. Sie werden über 
 | Ability | Berechtigung | Zweck |
 |---|---|---|
 | `wander-dude-seo/get-post-seo` | `edit_posts` und `edit_post` für den konkreten Beitrag | Gespeicherte SEO-Werte und wirksame Fallback-Werte lesen |
-| `wander-dude-seo/update-post-seo` | `edit_posts` und `edit_post` für den konkreten Beitrag | Ausschließlich SEO-Titel, Meta Description und/oder Fokus-Keyword ändern |
+| `wander-dude-seo/update-post-seo` | `edit_posts` und `edit_post` für den konkreten Beitrag | Ausschließlich SEO-Titel, Meta Description, Fokus-Keyword, Canonical-URL und Noindex-Einstellung ändern |
 | `wander-dude-seo/list-posts` | `edit_posts`; Ergebnisse zusätzlich je Beitrag auf `edit_post` geprüft | Bearbeitbare Beiträge mit SEO-Werten auflisten |
 | `wander-dude-seo/get-plugin-status` | `manage_options` | Plugin-Version und registrierte Abilities prüfen |
 
-Die Schreib-Ability akzeptiert nur `post_id`, `seo_title`, `meta_description` und `focus_keyword`. Nicht übergebene Felder bleiben unverändert; explizit leere Werte löschen den jeweiligen gespeicherten SEO-Wert und aktivieren damit den normalen Fallback. Beitragstext, WordPress-Titel, Veröffentlichungsstatus und andere Metadaten sind nicht Teil dieser Schnittstelle. Eingaben werden anhand von JSON-Schemas validiert und zusätzlich serverseitig bereinigt. Die Beitragsberechtigung wird beim Aufruf erneut geprüft.
+Die Schreib-Ability akzeptiert nur `post_id`, `seo_title`, `meta_description`, `focus_keyword`, `canonical_url` und `noindex`. Nicht übergebene Felder bleiben unverändert; explizit leere Werte löschen den jeweiligen gespeicherten SEO-Wert und aktivieren damit den normalen Fallback. Beitragstext, WordPress-Titel, Veröffentlichungsstatus und andere Metadaten sind nicht Teil dieser Schnittstelle. Eingaben werden anhand von JSON-Schemas validiert und zusätzlich serverseitig bereinigt. Die Beitragsberechtigung wird beim Aufruf erneut geprüft.
 
 Die Listenfunktion liefert maximal 50 Beiträge pro Seite und keine Beitragstexte. Sie gibt nur Beiträge zurück, für die der aufrufende Benutzer `edit_post` besitzt. Die Plugin-Statusabfrage ist Administratoren vorbehalten.
 
@@ -72,7 +72,7 @@ Ohne manuellen Textauszug wird der erste geeignete Absatz ab 60 Zeichen verwende
 
 ## Abgrenzung
 
-Nur die erste Seite eines veröffentlichten, nicht passwortgeschützten Standardbeitrags. Seiten, Archive, eigene Inhaltstypen, Feeds, Vorschauen und Einbettungen bleiben außen vor. Keine Canonical-, Robots- oder Sitemap-Steuerung und keine Rankinggarantie.
+Nur die erste Seite eines veröffentlichten, nicht passwortgeschützten Standardbeitrags. Seiten, Archive, eigene Inhaltstypen, Feeds, Vorschauen und Einbettungen bleiben außen vor. Keine Sitemap-Erstellung und keine Rankinggarantie. Canonical und Noindex gelten ausschließlich für geeignete veröffentlichte Standardbeiträge, wenn kein anderes erkanntes SEO-Plugin die Ausgabe übernimmt.
 
 Die Ausgabe pausiert bei erkannten Versionskonstanten von Yoast SEO, Rank Math, The SEO Framework, AIOSEO und SEOPress. Prüfe auf doppelte Angaben aus Themes oder weiteren Plugins. Bei Bedarf lässt sich die Ausgabe über den Filter `wanderdu_seo_enabled` abschalten. Er erhält einen Wahrheitswert und das WP_Post-Objekt.
 
@@ -87,4 +87,4 @@ do
 done
 ```
 
-Die Fälle `hooks`, `editor-save`, `editor-invalid-nonce` und `editor-no-capability` prüfen die registrierten Hooks, das Speichern und Bereinigen der drei Metafelder, das Entfernen leerer Werte sowie das Abweisen ungültiger Nonces und fehlender Bearbeitungsrechte. Die Editor-Fälle verändern Metadaten von Beitrag ID 1 nur vorübergehend und stellen den Ausgangszustand anschließend wieder her. Deshalb ausschließlich in einer entbehrlichen Testinstallation ausführen. Die Tests ersetzen nicht den manuellen Gutenberg-/REST-Test. Vor einem Release außerdem je einen Beitrag mit und ohne Beitragsbild sowie die Startseite prüfen.
+Die Fälle `hooks`, `editor-save`, `editor-invalid-nonce` und `editor-no-capability` prüfen die registrierten Hooks, das Speichern und Bereinigen der SEO-Metafelder einschließlich Canonical und Noindex, das Entfernen leerer Werte sowie das Abweisen ungültiger Nonces und fehlender Bearbeitungsrechte. Die Editor-Fälle verändern Metadaten von Beitrag ID 1 nur vorübergehend und stellen den Ausgangszustand anschließend wieder her. Deshalb ausschließlich in einer entbehrlichen Testinstallation ausführen. Die Tests ersetzen nicht den manuellen Gutenberg-/REST-Test. Vor einem Release außerdem je einen Beitrag mit und ohne Beitragsbild sowie die Startseite prüfen.

@@ -1,0 +1,102 @@
+<?php
+namespace Wanderdu\SEO;
+
+defined( 'ABSPATH' ) || exit;
+
+function register_editor_meta() {
+    foreach ( array( '_wanderdu_seo_title', '_wanderdu_seo_description', '_wanderdu_seo_focus_keyword' ) as $key ) {
+        register_post_meta( 'post', $key, array(
+            'type'              => 'string',
+            'single'            => true,
+            'show_in_rest'      => true,
+            'sanitize_callback' => '_wanderdu_seo_description' === $key ? 'sanitize_textarea_field' : 'sanitize_text_field',
+            'auth_callback'     => function( $allowed, $meta_key, $post_id ) {
+                return current_user_can( 'edit_post', $post_id );
+            },
+        ) );
+    }
+}
+add_action( 'init', __NAMESPACE__ . '\\register_editor_meta' );
+
+function add_editor_box() {
+    add_meta_box( 'wanderdu-seo', __( 'SweetChaos SEO', 'wanderdu-seo' ), __NAMESPACE__ . '\\render_editor_box', 'post', 'normal', 'high' );
+}
+add_action( 'add_meta_boxes_post', __NAMESPACE__ . '\\add_editor_box' );
+
+function render_editor_box( $post ) {
+    wp_nonce_field( 'wanderdu_seo_save', 'wanderdu_seo_nonce' );
+    $title = get_post_meta( $post->ID, '_wanderdu_seo_title', true );
+    $description = get_post_meta( $post->ID, '_wanderdu_seo_description', true );
+    $keyword = get_post_meta( $post->ID, '_wanderdu_seo_focus_keyword', true );
+    $fallback_title = get_the_title( $post );
+    $fallback_description = description( $post );
+    $url = get_permalink( $post );
+    $image = get_the_post_thumbnail_url( $post, 'medium' );
+    ?>
+    <div class="wanderdu-seo-editor">
+        <p><label for="wanderdu-seo-title"><strong><?php esc_html_e( 'SEO-Titel', 'wanderdu-seo' ); ?></strong></label><br>
+        <input class="widefat" type="text" id="wanderdu-seo-title" name="wanderdu_seo_title" maxlength="200" value="<?php echo esc_attr( $title ); ?>">
+        <span class="description"><?php esc_html_e( 'Leer lassen, um den WordPress-Beitragstitel zu verwenden.', 'wanderdu-seo' ); ?></span></p>
+        <p><label for="wanderdu-seo-description"><strong><?php esc_html_e( 'Meta Description', 'wanderdu-seo' ); ?></strong></label><br>
+        <textarea class="widefat" rows="3" id="wanderdu-seo-description" name="wanderdu_seo_description" maxlength="300"><?php echo esc_textarea( $description ); ?></textarea>
+        <span class="description"><?php esc_html_e( 'Leer lassen, um Textauszug oder automatische Rückfallbeschreibung zu verwenden.', 'wanderdu-seo' ); ?></span></p>
+        <p><label for="wanderdu-seo-keyword"><strong><?php esc_html_e( 'Fokus-Schlüsselwort', 'wanderdu-seo' ); ?></strong></label><br>
+        <input class="widefat" type="text" id="wanderdu-seo-keyword" name="wanderdu_seo_focus_keyword" maxlength="100" value="<?php echo esc_attr( $keyword ); ?>">
+        <span class="description"><?php esc_html_e( 'Nur redaktionelle Orientierung; wird nicht als Meta-Keyword ausgegeben.', 'wanderdu-seo' ); ?></span></p>
+        <hr>
+        <h3><?php esc_html_e( 'Google-Suchergebnis (Vorschau)', 'wanderdu-seo' ); ?></h3>
+        <div class="wanderdu-seo-serp" style="max-width:620px;padding:12px;border:1px solid #dcdcde;border-radius:4px">
+            <div style="font-size:13px;color:#202124;overflow-wrap:anywhere"><?php echo esc_html( wp_parse_url( $url, PHP_URL_HOST ) . ( wp_parse_url( $url, PHP_URL_PATH ) ?: '/' ) ); ?></div>
+            <div id="wanderdu-seo-serp-title" style="font-size:20px;color:#1a0dab;margin:4px 0"><?php echo esc_html( $title ?: $fallback_title ); ?></div>
+            <div id="wanderdu-seo-serp-description" style="font-size:14px;color:#4d5156"><?php echo esc_html( $description ?: $fallback_description ); ?></div>
+        </div>
+        <h3><?php esc_html_e( 'Social-Media-Vorschau', 'wanderdu-seo' ); ?></h3>
+        <div style="max-width:620px;border:1px solid #dcdcde;border-radius:4px;overflow:hidden">
+            <?php if ( $image ) : ?><img src="<?php echo esc_url( $image ); ?>" alt="" style="display:block;width:100%;height:180px;object-fit:cover"><?php endif; ?>
+            <div style="padding:12px">
+                <strong id="wanderdu-seo-social-title"><?php echo esc_html( $title ?: $fallback_title ); ?></strong>
+                <p id="wanderdu-seo-social-description" style="margin:5px 0 0"><?php echo esc_html( $description ?: $fallback_description ); ?></p>
+            </div>
+        </div>
+    </div>
+    <script>
+    (function(){
+        const title=document.getElementById('wanderdu-seo-title');
+        const desc=document.getElementById('wanderdu-seo-description');
+        const fallbackTitle=<?php echo wp_json_encode( $fallback_title, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
+        const fallbackDesc=<?php echo wp_json_encode( $fallback_description, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
+        function update(){
+            const t=title.value.trim()||fallbackTitle, d=desc.value.trim()||fallbackDesc;
+            ['wanderdu-seo-serp-title','wanderdu-seo-social-title'].forEach(id=>{document.getElementById(id).textContent=t;});
+            ['wanderdu-seo-serp-description','wanderdu-seo-social-description'].forEach(id=>{document.getElementById(id).textContent=d;});
+        }
+        title.addEventListener('input',update); desc.addEventListener('input',update);
+    }());
+    </script>
+    <?php
+}
+
+function save_editor_meta( $post_id ) {
+    if ( ! isset( $_POST['wanderdu_seo_nonce'] )
+        || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wanderdu_seo_nonce'] ) ), 'wanderdu_seo_save' )
+        || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE )
+        || wp_is_post_revision( $post_id )
+        || 'post' !== get_post_type( $post_id )
+        || ! current_user_can( 'edit_post', $post_id ) ) {
+        return;
+    }
+    $fields = array(
+        'wanderdu_seo_title' => array( '_wanderdu_seo_title', 'sanitize_text_field' ),
+        'wanderdu_seo_description' => array( '_wanderdu_seo_description', 'sanitize_textarea_field' ),
+        'wanderdu_seo_focus_keyword' => array( '_wanderdu_seo_focus_keyword', 'sanitize_text_field' ),
+    );
+    foreach ( $fields as $input => $config ) {
+        $value = isset( $_POST[ $input ] ) ? call_user_func( $config[1], wp_unslash( $_POST[ $input ] ) ) : '';
+        if ( '' === trim( $value ) ) {
+            delete_post_meta( $post_id, $config[0] );
+        } else {
+            update_post_meta( $post_id, $config[0], $value );
+        }
+    }
+}
+add_action( 'save_post_post', __NAMESPACE__ . '\\save_editor_meta' );

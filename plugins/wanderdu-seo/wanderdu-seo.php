@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Wander Dude SEO
+ * Plugin Name: SweetChaos SEO
  * Description: SEO-Titel, Meta-Beschreibung, Open Graph, X Cards und BlogPosting für WordPress-Beiträge.
  * Version: 1.0.2
  * Requires at least: 6.2

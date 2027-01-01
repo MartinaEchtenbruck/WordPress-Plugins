@@ -1,10 +1,13 @@
-## 2027-01-01 – Wander Dude SEO: Canonical und Indexierungssteuerung (in Prüfung)
+## 2027-01-01 – Wander Dude SEO: Canonical und Indexierungssteuerung (Dev 1.0.5-dev.901 veröffentlicht)
 
 - Zielumfang und Umsetzungsreihenfolge in `docs/SEO-PLUGIN-ROADMAP.md` festgehalten.
 - Pro Beitrag optionale Canonical-URL ergänzt; ohne gültige Angabe bleibt der WordPress-Permalink maßgeblich.
 - Explizite Noindex-Einstellung ergänzt. Standard bleibt indexierbar; Links bleiben follow. Kein nofollow-Schalter und keine Sitemap-Funktion.
 - Editor-, REST-Metadaten- und Abilities-API-Felder ergänzt; Schreibzugriff bleibt auf SEO-Metadaten begrenzt.
-- Änderungen liegen auf `feature/seo-canonical-indexing`. CI-Lauf 53058260709 erfolgreich (PHP-/JavaScript-Syntax, Paket- und Versionsprüfungen, Updater-ZIP-Build). WordPress-/Gutenberg- und Frontend-Tests stehen noch aus. Nicht nach `develop/sweetch` oder `main` gemergt; keine Änderung an der Live-WordPress-Installation.
+- PR #10 wurde nach erfolgreicher CI per Squash-Merge in `develop/sweetch` integriert. CI nach dem Merge erfolgreich; Dev-Release `wander-dude-seo-v1.0.5-dev.901` mit ZIP und SHA-256 veröffentlicht.
+- Zentralisierte Canonical-Validierung ergänzt; Abilities-Updates validieren alle Felder vor dem Schreiben und verhindern Teiländerungen bei ungültiger Canonical-URL.
+- Zusätzliche Regressionstests für REST-Metadaten, Core-Canonical, Open Graph, BlogPosting, Robots-Direktiven und atomare Abilities-Updates ergänzt.
+- Gutenberg-/REST-/Frontend-Praxistests auf WordPress stehen noch aus. Live-Installation ist weiterhin auf `1.0.5-dev.801`; kein Merge nach `main` und kein Stable-Release.
 
 # Änderungsverlauf
 

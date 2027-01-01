@@ -38,8 +38,8 @@ Dieses Dokument beschreibt den angestrebten Funktionsumfang des Plugins. Es tren
 
 1. **Canonical und Indexierungssteuerung**: Canonical-Fallback auf Permalink, optionales Canonical-Feld, explizites Noindex pro Beitrag, Editor-/REST-/Abilities-API-Unterstützung, Tests und Dokumentation.
 2. **Social-Bild und Vorschauen**: optionales Social-Bild pro Beitrag, klare Open-Graph-/X-Vorschau und Fallback auf Beitragsbild. Abgeschlossen auf `develop/sweetch` mit PR #13 und PR #14; Dev-Release `1.0.5-dev.1301` manuell in WordPress geprüft.
-3. **Strukturierte Daten**: BlogPosting-Ausgabe vervollständigen und validieren; Recipe-Schema separat entscheiden. In Umsetzung: Canonical-URL als `url` und `mainEntityOfPage`, Autorprofil-URL, Publisher-Identität, normalisierte Sprachkennung und Regressionstests ergänzen.
-4. **Editor-Qualität**: Zeichenhinweise und Fallback-Status für SEO-Titel und Meta Description sowie verständlichere Vorschauen. In Umsetzung: Live-Zeichenzähler und sichtbarer Hinweis auf den aktuell verwendeten Eigenwert oder Fallback.
+3. **Strukturierte Daten**: BlogPosting-Ausgabe vervollständigen und validieren; Recipe-Schema separat entscheiden. Auf `develop/sweetch` umgesetzt (PR #16, Dev-Release `1.0.5-dev.1401`); automatisierte Regressionstests erfolgreich. Die öffentliche JSON-LD-Ausgabe bleibt bis zur manuellen Frontend-Prüfung offen.
+4. **Editor-Qualität**: Zeichenhinweise und Fallback-Status für SEO-Titel und Meta Description sowie verständlichere Vorschauen. Auf `develop/sweetch` umgesetzt (PR #17, Dev-Release `1.0.5-dev.1501`); Live-Zeichenzähler und dynamische Hinweise auf Eigenwert/Fallback. Richtwerte sind keine harten Grenzen.
 5. **Konfiguration**: nur falls nach den Kernfunktionen tatsächlich globale Einstellungen erforderlich sind.
 6. **Abschluss-QA**: Gutenberg-/REST-Speichern, Frontend-Quelltext, strukturierte Daten, Konflikte mit anderen Plugins/Themes und Verhalten bei fehlenden Daten.
 
@@ -49,6 +49,8 @@ Dieses Dokument beschreibt den angestrebten Funktionsumfang des Plugins. Es tren
 - Schritt 1 (Canonical und Indexierungssteuerung): auf `develop/sweetch` implementiert; Dev-Release `1.0.5-dev.1101`. API-Tests für gültige/ungültige Canonicals, atomare Ability-Updates und Noindex erfolgreich. Canonical-Editor zeigt die effektive URL und ein optionales Override. Die visuelle Editor-Darstellung wurde in Gutenberg bestätigt. Live-HTML-Quelltext konnte nicht unabhängig geprüft werden.
 - Schritt 2 (Social-Bild und Vorschauen): auf `develop/sweetch` implementiert; PR #13 und Korrektur PR #14. Dev-Release `1.0.5-dev.1301` installiert und geprüft. API-Tests für eigenes Bild setzen/entfernen, Auflösung der Bild-URL und Fallback auf Beitragsbild erfolgreich. Die Gutenberg-Vorschau wurde manuell geprüft: Nach Entfernen des eigenen Social-Bildes springt sie korrekt auf das Beitragsbild zurück. Die tatsächliche Ausgabe der OG-/X-Tags im öffentlichen HTML ist noch nicht unabhängig verifiziert.
 - Schritt 3 (strukturierte Daten / BlogPosting): auf `develop/sweetch` umgesetzt; Dev-Release `1.0.5-dev.1401`. CI und automatisierte Regressionstests erfolgreich. Die WordPress-Metadaten des veröffentlichten Beitrags wurden geprüft; die tatsächliche JSON-LD-Ausgabe im öffentlichen HTML konnte nicht unabhängig gelesen werden und wird bis zur Abschluss-QA als ungeprüft geführt.
-- Schritt 4 (Editor-Qualität): Live-Zeichenzähler für SEO-Titel und Meta Description sowie dynamische Hinweise auf eigene Werte oder automatische Fallbacks werden auf einem Feature-Branch umgesetzt. Richtwerte werden ausdrücklich nicht als harte SEO-Grenzen dargestellt.
-- Geplant danach: Schritte 5 und 6.
+- Schritt 4 (Editor-Qualität): auf `develop/sweetch` abgeschlossen; PR #17 gemergt (Merge-Commit `acf4b52cfc1687a9ba98d473de51392e8e05669a`). CI und Dev-Release-Workflow erfolgreich; Release `1.0.5-dev.1501` mit ZIP- und SHA-256-Asset veröffentlicht.
+- Aktueller Schwerpunkt: Abschluss-QA gemäß `docs/SEO-PLUGIN-QA.md`. Die dokumentierten Fälle sind Prüfvorgaben, keine Behauptung bereits bestandener manueller Frontend-Tests.
+- Konfiguration (Schritt 5) wird nur begonnen, wenn die QA einen konkreten globalen Konfigurationsbedarf belegt. Ansonsten bleibt sie bewusst außerhalb des Umfangs.
+- Recipe-Schema bleibt eine spätere, eigenständige Erweiterung.
 - Sitemap: ausdrücklich nicht Bestandteil des Zielumfangs.

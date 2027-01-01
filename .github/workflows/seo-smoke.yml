@@ -54,7 +54,7 @@ jobs:
           cd "$WP_PATH"
           wp core download --version=latest
           wp config create --dbname=wordpress --dbuser=wp --dbpass=wp --dbhost=127.0.0.1:3306 --skip-check
-          wp core install --url=http://localhost --title="Wander Dude SEO Smoke Test" --admin_user=qa --admin_password=qa-password --admin_email=qa@example.test --skip-email
+          wp core install --url=http://127.0.0.1:8080 --title="Wander Dude SEO Smoke Test" --admin_user=qa --admin_password=qa-password --admin_email=qa@example.test --skip-email
           mkdir -p wp-content/plugins
           cp -R "$GITHUB_WORKSPACE/plugins/wanderdu-seo" wp-content/plugins/wanderdu-seo
           wp plugin activate wanderdu-seo

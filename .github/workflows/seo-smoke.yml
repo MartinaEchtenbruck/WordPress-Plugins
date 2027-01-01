@@ -6,7 +6,7 @@ on:
       - 'plugins/wanderdu-seo/**'
       - '.github/workflows/seo-smoke.yml'
   push:
-    branches: [develop/sweetch, main]
+    branches: [develop/sweetch, main, 'qa/**']
     paths:
       - 'plugins/wanderdu-seo/**'
       - '.github/workflows/seo-smoke.yml'

@@ -32,13 +32,13 @@ Mehrere Fälle verändern vorübergehend Metadaten des fest codierten Beitrags I
 
 ### REVIEW-03 – Positiver Social-Image-Test hängt vom Beitragsbild des Testbeitrags ab
 **Priorität:** Niedrig  
-**Status:** Für spätere Testverbesserung vorgemerkt.
+**Status:** Im Testfall `ability-update` deterministisch umgesetzt; Laufzeitnachweis steht noch aus.
 
-Der Fall `social-image` prüft das Setzen eines gültigen Bild-Overrides nur dann, wenn Beitrag ID 1 bereits ein Beitragsbild besitzt. Ohne Beitragsbild werden nur das Leeren des Overrides und der Fallback auf den Wert 0 geprüft. Ein vollständig deterministischer Test sollte in einer isolierten Installation einen eigenen Bild-Attachment-Datensatz anlegen und ihn anschließend bereinigen oder einen garantierten Test-Attachment verwenden.
+Der Fall `social-image` prüft das Setzen eines gültigen Bild-Overrides nur dann, wenn Beitrag ID 1 bereits ein Beitragsbild besitzt. Ohne Beitragsbild werden nur das Leeren des Overrides und der Fallback auf den Wert 0 geprüft. Der Fall `ability-update` legt in der isolierten Testinstallation ein temporäres Bild-Attachment mit Bild-MIME-Type an und entfernt es im `finally`-Block. Der Laufzeitnachweis steht noch aus.
 
 ### REVIEW-04 – Abilities benötigen gezieltere Berechtigungs- und Erfolgsfalltests
 **Priorität:** Mittel  
-**Status:** Offen.
+**Status:** Durch zusätzliche Smoke-Testfälle ergänzt; Laufzeitnachweis steht noch aus.
 
 Der vorhandene Smoke-Test prüft die atomare Zurückweisung einer ungültigen Canonical-URL. Die sichtbaren Fälle decken jedoch nicht vollständig ab:
 - erfolgreichen Ability-Update-Aufruf mit mehreren Feldern,
@@ -49,7 +49,7 @@ Der vorhandene Smoke-Test prüft die atomare Zurückweisung einer ungültigen Ca
 - Listen-Ergebnisse ausschließlich für tatsächlich bearbeitbare Beiträge,
 - Status-Abfrage nur mit `manage_options`.
 
-Diese Fälle sollten als zusätzliche Tests ergänzt werden, bevor die Abilities als vollständig abgesichert gelten.
+Die Fälle `ability-update`, `ability-invalid-social-image` und `ability-forbidden` ergänzen diese Abdeckung. Der Test für `get-plugin-status` mit `manage_options` bleibt separat zu verifizieren, da die Berechtigung durch die Abilities-Registrierung/API-Schicht und nicht durch den direkten Callback erzwungen wird. Die neuen Smoke-Fälle sind noch nicht als Laufzeitergebnis zu werten.
 
 ### REVIEW-05 – Frontend-Duplikate lassen sich nicht allein über Plugin-Konstanten ausschließen
 **Priorität:** Mittel  

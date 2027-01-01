@@ -67,6 +67,6 @@ function schema( $d, $post ) {
 
     $encoded = wp_json_encode( array_filter( $json ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
     if ( false !== $encoded ) {
-        echo '<script type="application/ld+json">' . $encoded . "</script>\\n";
+        echo '<script type="application/ld+json">' . $encoded . "</script>\n";
     }
 }

@@ -89,9 +89,11 @@ Die Live-Tests belegen damit einen Teil der Abilities-/Metadatenlogik, nicht die
 
 
 **Ergänzende Google-Search-Console-Prüfung (2027-01-01):**
-- Ginger Bug, Gästebaum, Hermannteig, Stockbrot und Windeltorte: alle fünf URL-Prüfungen mit Status PASS, „Submitted and indexed“, robots.txt ALLOWED, erfolgreichem Seitenabruf und übereinstimmendem Google-/User-Canonical.
+- Ginger Bug, Gästebaum, Hermannteig, Stockbrot, Windeltorte, Silvester mit Kindern und Family Date Night: alle sieben URL-Prüfungen mit Status PASS, „Submitted and indexed“, robots.txt ALLOWED, erfolgreichem Seitenabruf und übereinstimmendem Google-/User-Canonical.
 - Für diese URLs meldet die URL-Prüfung keine Rich Results. Das ist keine Aussage gegen das vorhandene `BlogPosting`-Markup, da damit nicht automatisch ein Rich-Result-Typ nachgewiesen wird.
-- Search-Analytics-Abfrage `last_28d` lieferte tatsächlich nur Daten für 2026-12-30 (33 Query-/Page-Zeilen, 0 Klicks); daraus lässt sich kein belastbarer 28-Tage-Trend ableiten. Die Windsor-Testversion erlaubt nur die letzten 30 Tage.
+- Search-Analytics-Abfragen `last_28d` lieferten tatsächlich nur Daten für 2026-12-30: 17 Seiten mit zusammen 93 Impressionen und 0 Klicks; 32 sichtbare Suchanfragen mit zusammen 50 Impressionen und 0 Klicks. Daraus lässt sich kein belastbarer 28-Tage-Trend ableiten; anonymisierte Suchanfragen können fehlen. Die Windsor-Testversion erlaubt nur die letzten 30 Tage.
+- Zusatzcheck der beiden neueren/inhaltlich relevanten Beiträge: Silvester mit Kindern (Post 2912) und Family Date Night (Post 2870) sind ebenfalls indexiert; Canonicals stimmen. Beim Silvester-Beitrag liegt der letzte Google-Crawl am 2026-12-30, die letzte WordPress-Änderung ist jedoch vom 2027-01-01 – Google hat die jüngste Fassung damit nach diesem Prüfstand noch nicht erneut abgerufen.
+- Beide Beiträge nutzen die SEO-Titel-Fallbacks statt eigener SEO-Titel. Die WordPress-Titel sind mit 90 bzw. 101 Zeichen lang; die Beschreibungen liegen bei 156 bzw. 169 Zeichen. Das ist kein technischer Fehler, aber ein redaktioneller Optimierungspunkt für die SERP-Darstellung. Die geprüften Featured Images haben leere Alt-Texte.
 - Sitemap-Übersicht: `https://sweetchaos.de/sitemap.xml` zuletzt am 2025-04-08 heruntergeladen, 0 Fehler/0 Warnungen. Zusätzlich ist eine alte `http://www.sweetchaos.de/sitemap.xml`-Einreichung vorhanden (letzter Download 2018-05-27, 1 Fehler/6 Warnungen). Das ist ein Website-/Search-Console-Wartungspunkt, kein Plugin-QA-Fehler.
 
 ## Ergebnisprotokoll

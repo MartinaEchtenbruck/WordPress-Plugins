@@ -21,18 +21,18 @@ Dieses Dokument definiert die Abschlussprüfung für den SEO-Plugin-Umfang auf `
 | QA-04 | Editor | Titel und Beschreibung ober-/unterhalb der Richtwerte testen | Richtwerte 50–60 bzw. 120–160 Zeichen sind Hinweise, keine Eingabegrenzen. | Offen |
 | QA-05 | Fallback | SEO-Titel nicht setzen | WordPress-Beitragstitel wird verwendet. | Offen |
 | QA-06 | Fallback | Meta Description nicht setzen | WordPress-Auszug, andernfalls erster geeigneter Absatz; ohne geeignete Quelle keine erfundene Beschreibung. | Offen |
-| QA-07 | Canonical | Kein eigener Canonical-Wert | Aktueller WordPress-Permalink wird wirksam. | Offen |
+| QA-07 | Canonical | Kein eigener Canonical-Wert | Aktueller WordPress-Permalink wird wirksam. | Bestanden – Live-Beitrag 2817 |
 | QA-08 | Canonical | Gültige absolute HTTP-/HTTPS-Canonical-URL setzen | Eigener Wert wird als effektive Canonical-URL verwendet. | Offen |
 | QA-09 | Canonical | Ungültige URL eingeben bzw. Override löschen | Ungültiger Wert wird nicht ausgegeben; nach Löschen greift wieder der Permalink-Fallback. | Offen |
-| QA-10 | Robots | Noindex nicht aktivieren | Robots-Direktive bleibt `index,follow`. | Offen |
+| QA-10 | Robots | Noindex nicht aktivieren | Robots-Direktive bleibt `index,follow`. | Bestanden – Live-Beitrag 2817 |
 | QA-11 | Robots | Noindex explizit aktivieren | Robots-Direktive lautet `noindex,follow`; Beitrag bleibt öffentlich erreichbar. | Offen |
 | QA-12 | Social Image | Eigenes Social-Bild setzen | Ausgewähltes Bild wird in Vorschau und Social-Metadaten wirksam. | Offen |
-| QA-13 | Social Image | Eigenes Social-Bild entfernen | Beitragsbild wird wieder als Fallback verwendet. | Offen |
+| QA-13 | Social Image | Eigenes Social-Bild entfernen | Beitragsbild wird wieder als Fallback verwendet. | Bestanden – Live-Beitrag 2817 |
 | QA-14 | Social Image | Weder eigenes Social-Bild noch Beitragsbild vorhanden | Es wird kein nicht vorhandenes Bild erfunden oder ausgegeben. | Offen |
-| QA-15 | Social Metadata | Frontend-Quelltext eines geeigneten Beitrags prüfen | Open-Graph- und X-Metadaten verwenden dieselben wirksamen Titel-, Beschreibungs-, URL- und Bildwerte; keine widersprüchlichen Duplikate. | Offen |
-| QA-16 | HTML | Frontend-Quelltext prüfen | Genau ein wirksamer Seitentitel und eine Meta Description; Canonical und Robots-Direktive entsprechen den gespeicherten Einstellungen. | Offen |
-| QA-17 | Structured Data | JSON-LD im Frontend-Quelltext prüfen | Valides `BlogPosting`; URL und `mainEntityOfPage` entsprechen der effektiven Canonical-URL. | Offen |
-| QA-18 | Structured Data | BlogPosting-Felder prüfen | Headline, Beschreibung, Veröffentlichungs-/Änderungsdatum, Sprache, Autor, Publisher sowie verfügbare Bild-, Kategorie- und Schlagwortwerte sind konsistent. Nicht verfügbare optionale Werte fehlen statt Platzhalter zu verwenden. | Offen |
+| QA-15 | Social Metadata | Frontend-Quelltext eines geeigneten Beitrags prüfen | Open-Graph- und X-Metadaten verwenden dieselben wirksamen Titel-, Beschreibungs-, URL- und Bildwerte; keine widersprüchlichen Duplikate. | Bestanden – Live-Quelltext Ginger Bug |
+| QA-16 | HTML | Frontend-Quelltext prüfen | Genau ein wirksamer Seitentitel und eine Meta Description; Canonical und Robots-Direktive entsprechen den gespeicherten Einstellungen. | Bestanden – Live-Quelltext Ginger Bug |
+| QA-17 | Structured Data | JSON-LD im Frontend-Quelltext prüfen | Valides `BlogPosting`; URL und `mainEntityOfPage` entsprechen der effektiven Canonical-URL. | Teilweise – JSON-LD vorhanden; Validator-Prüfung offen |
+| QA-18 | Structured Data | BlogPosting-Felder prüfen | Headline, Beschreibung, Veröffentlichungs-/Änderungsdatum, Sprache, Autor, Publisher sowie verfügbare Bild-, Kategorie- und Schlagwortwerte sind konsistent. Nicht verfügbare optionale Werte fehlen statt Platzhalter zu verwenden. | Teilweise – Quelltext geprüft; vollständige Feldvalidierung offen |
 | QA-19 | Gutenberg | Entwurf speichern, Editor schließen und erneut öffnen | SEO-Metadaten, Canonical-, Noindex- und Bildauswahl bleiben korrekt erhalten; Vorschauen zeigen die wirksamen Werte. | Offen |
 | QA-20 | REST | Berechtigte REST-Lese-/Schreibvorgänge am QA-Entwurf prüfen | Registrierte Metadaten sind lesbar/schreibbar; ungültige Canonicals werden abgewiesen bzw. bereinigt. | Offen |
 | QA-21 | Abilities API | Berechtigungen und Eingabevalidierung prüfen | Objektbezogene `edit_post`-Prüfung greift; unberechtigte Benutzer können weder lesen noch schreiben; ungültige atomare Updates speichern keine Teiländerungen. | Offen |
@@ -49,6 +49,25 @@ Die Plugin-Dokumentation beschreibt zusätzlich Smoke-Testfälle für Hooks, Edi
 ## Konfliktbehandlung – aktueller Implementierungsstand
 
 Die Plugin-Dokumentation nennt Erkennung über Versionskonstanten von Yoast SEO, Rank Math, The SEO Framework, AIOSEO und SEOPress. Bei erkannter Kollision soll die eigene Ausgabe pausieren. Das ist der dokumentierte Soll-/Implementierungsstand; QA-22 und QA-23 müssen das Verhalten in der tatsächlich installierten Plugin- und Theme-Kombination noch bestätigen. Eine Erkennung kann nicht jede manuelle Theme-Ausgabe oder jedes andere SEO-Plugin abdecken.
+
+## Ausführungsprotokoll – 2027-01-01
+
+Die folgenden Prüfungen wurden am 2027-01-01 mit dem produktiven SweetChaos-System bzw. dessen öffentlichem HTML durchgeführt. Es wurden keine schreibenden Tests auf veröffentlichten Beiträgen ausgeführt.
+
+**Umgebung:** WordPress 7.2; PHP-Version in dieser Prüfung nicht verlässlich ausgelesen; Theme Flexblog Child 1.5.1 (Parent Flexblog); Plugin Wander Dude SEO `1.0.5-dev.1501`; WordPress Abilities API verfügbar, alle vier SEO-Abilities registriert. Geprüfter Beitrag: ID 2817 („Ginger Bug selber machen: Ingwerstarter für fermentierte Limonade“).
+
+**Direkt verifiziert:**
+- Plugin-Status-Ability liefert Version `1.0.5-dev.1501` und die vier erwarteten registrierten Abilities.
+- Read-Ability für Beitrag 2817 liefert die gespeicherten und effektiven SEO-Werte. Der Canonical-Override ist leer; die effektive Canonical-URL entspricht dem Permalink. `noindex` ist deaktiviert. `social_image_id` ist 0; das Beitragsbild wird als wirksames Bild geliefert.
+- Der aktuelle öffentliche Quelltext des Ginger-Bug-Beitrags enthält genau einen Open-Graph-Metadatenblock, eine Meta Description und einen Canonical-Verweis. Die X-Metadaten verwenden die wirksamen SEO-Werte. Der zuvor doppelte Flexblog-Open-Graph-Block ist nach Entfernung der Theme-Callback-Registrierung nicht mehr vorhanden.
+- Der öffentliche Quelltext enthält BlogPosting-JSON-LD. Die strukturierte Ausgabe wurde gesichtet, aber in diesem Durchlauf nicht mit einem externen Schema-/Rich-Results-Validator validiert.
+- Der Child-Theme-Fix wurde separat live veröffentlicht; der temporäre Diagnosecode ist entfernt. Frontend-Aufrufe nach Veröffentlichung waren erfolgreich.
+
+**Automatisierte CI:** Workflow-Lauf `#119` (Run `53159401532`) auf Commit `ebae06c183f7b68fbbf64da4b44ea67dbd921f4c` war erfolgreich. Der Job `check` bestand PHP-/JavaScript-Syntax sowie Paket- und Versionsprüfungen. Der SEO-Release-Schritt wurde übersprungen. Dieser Workflow-Lauf belegt weder die Ausführung der WordPress-Smoke-Tests noch die manuelle Gutenberg-/REST-QA.
+
+**Bewusst nicht auf Produktion ausgeführt:** Editor-Speicher-/Nonce-/Berechtigungstests, REST-Schreibtests, Ability-Schreibtests, ungültige Eingaben, Noindex-Aktivierung, Änderung von Social-Bildern und Testfälle, die Metadaten oder Anhänge verändern. Das Smoke-Skript arbeitet mit dem fest codierten Beitrag ID 1 und ist laut Plugin-Dokumentation ausschließlich für eine entbehrliche WordPress-Installation vorgesehen. Eine solche isolierte WordPress-Umgebung steht in diesem Durchlauf nicht zur Verfügung.
+
+**Verbleibend:** QA-01 bis QA-06, QA-08 bis QA-09, QA-11 bis QA-12, QA-14, QA-19 bis QA-24 sowie die vollständige Validator-Prüfung zu QA-17/QA-18. Insbesondere sind REST-/Abilities-Schreibrechte und atomare Fehlerbehandlung noch nicht als Laufzeitergebnis nachgewiesen. Die Abschluss-QA ist daher ausdrücklich nicht bestanden/freigegeben; ein Stable-Release ist aus diesen Ergebnissen nicht abzuleiten.
 
 ## Ergebnisprotokoll
 

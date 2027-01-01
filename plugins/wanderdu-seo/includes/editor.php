@@ -157,6 +157,7 @@ function save_editor_meta( $post_id ) {
         $value = isset( $_POST[ $input ] ) ? call_user_func( $config[1], wp_unslash( $_POST[ $input ] ) ) : '';
         if ( 'wanderdu_seo_social_image_id' === $input ) {
             $value = sanitize_social_image_id( $value );
+            $value = $value ? (string) $value : '';
         }
         if ( 'wanderdu_seo_noindex' === $input ) {
             $value = $value ? '1' : '';

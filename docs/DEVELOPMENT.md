@@ -10,6 +10,10 @@ Feature-Branch → Pull Request/Merge nach `develop/sweetch` → plugin-spezifis
 - Dev-Releases werden als GitHub-Prereleases markiert und enthalten ZIP plus SHA-256.
 - Der WordPress-Updater wählt Stable oder Dev unabhängig pro Plugin. Stable ist Standard.
 - Ein Stable-Merge nach `main` veröffentlicht nur geänderte Plugins.
+- Jedes Dev- und Stable-Release erhält einen Git-Tag auf dem exakten Commit, aus dem die ZIP gebaut wurde. Tag, Release, Quellcommit, ZIP und SHA-256 müssen zusammenpassen; Tags werden nicht verschoben oder wiederverwendet.
+- Der Dev-Tag ist die Referenz für den Live-Test und die spätere Promotion. Nicht den aktuellen Kopf von `develop/sweetch` pauschal nach `main` mergen.
+- Für die Stable-Promotion einen PR-Branch auf Basis von `main` erstellen und ausschließlich die im getesteten Release enthaltenen, freigegebenen Änderungen übernehmen. Wenn der Release-Commit auch nicht freigegebene Änderungen anderer Plugins/Features enthält, diese isolieren (z. B. gezielt cherry-picken) und vor dem Merge die relevanten Plugin-Dateien bzw. das Paketmanifest mit dem getesteten Dev-Release vergleichen.
+- Erst nach erfolgreicher Prüfung und ausdrücklicher Freigabe den Promotion-PR nach `main` mergen. Der Stable-Workflow erstellt dann einen eigenen Stable-Tag sowie ZIP und SHA-256.
 - CI greift nicht auf die WordPress-Installation zu. Keine Stable-Freigabe ohne manuellen Test und ausdrückliche Freigabe.
 
 ## Implementierungsstand 2026-12-31

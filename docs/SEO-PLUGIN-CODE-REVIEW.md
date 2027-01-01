@@ -73,9 +73,18 @@ Diese Beobachtungen ersetzen keine Laufzeit-, Berechtigungs- oder Frontend-Prüf
 
 1. Zusätzliche Ability-Tests aus REVIEW-04 ergänzen.
 2. Social-Image-Test deterministisch machen (REVIEW-03).
-3. CI-Workflow und Paket-Build prüfen; Testläufe und ZIP-Inhalt mit konkreten Workflow-Artefakten belegen.
-4. Danach manuelle QA auf der WordPress-Seite mit einem eigens angelegten Entwurf durchführen.
-5. Erst nach dokumentierter QA über einen Merge nach `main` entscheiden.
+3. Manuelle QA auf der WordPress-Seite mit einem eigens angelegten Entwurf durchführen.
+4. Erst nach dokumentierter QA über einen Merge nach `main` entscheiden.
+
+### Paket-/Release-Audit (Code-Ebene)
+
+- `plugins/wanderdu-seo/build.py` delegiert an den gemeinsamen Paketgenerator `tools/package_plugin.py`.
+- Das SEO-Paket verwendet eine explizite Allowlist: Plugin-Hauptdatei, README, `CHANGELOG.md` sowie die sechs erforderlichen PHP-Dateien unter `includes/`.
+- Das Manifest lehnt unerwartete Dateien und Symlinks im Plugin-Verzeichnis ab. `tests/`, `build.py` und Smoke-Testdateien werden nicht in das Installationspaket aufgenommen.
+- Der Generator erstellt ZIP-Dateien mit reproduzierbaren Zeitstempeln und prüft nach dem Schreiben ZIP-Integrität, Dateiliste und Dateiinhalt. Anschließend wird eine SHA-256-Prüfsumme erzeugt.
+- Die GitHub-Workflows führen PHP-Syntaxprüfungen und `tools/test_packages.py` aus. Vor der Veröffentlichung prüft der Release-Workflow die Prüfsumme mit `sha256sum -c`.
+- PR #21 ergänzt die Paketregression um die drei neuen Ability-Smoke-Fälle; CI war erfolgreich. PR #20 wurde gemergt; der Push-CI-Lauf war erfolgreich. Der Dev-Release-Workflow wurde erfolgreich ausgeführt, hat aber erwartungsgemäß keinen neuen Release gebaut, weil ausschließlich Tests/Dokumentation geändert wurden.
+- Die konkrete ZIP-Datei eines neuen SEO-Releases wurde in diesem Audit nicht heruntergeladen oder binär inspiziert. Der Code-/Workflow-Audit ist daher kein Nachweis einer konkreten neuen ZIP-Auslieferung oder WordPress-Installation.
 
 ## Release-Entscheidung
 

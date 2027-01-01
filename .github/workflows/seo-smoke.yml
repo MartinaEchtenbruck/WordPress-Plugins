@@ -118,7 +118,7 @@ jobs:
             sleep 1
           done
           test -s "$WP_PATH/frontend.html"
-          robots="$(grep -ioE '<meta name="robots"[^>]*>' "$WP_PATH/frontend.html" | head -n 1 || true)"
+          robots="$(grep -ioE "<meta name=.robots.[^>]*>" "$WP_PATH/frontend.html" | head -n 1 || true)"
           echo "Robots tag: $robots"
           if [ -z "$robots" ]; then
             echo "No robots meta tag found. Frontend head excerpt:"
@@ -130,8 +130,9 @@ jobs:
             exit 1
           fi
           [[ "$robots" == *noindex* ]]
-          [[ "$robots" == *follow* ]]
-          test "$(grep -ioE '<meta name="robots"' "$WP_PATH/frontend.html" | wc -l)" -eq 1
+          # WordPress omits the default "follow" directive; absence of nofollow means links remain followable.
+          [[ "$robots" != *nofollow* ]]
+          test "$(grep -ioE '<meta name=.robots.' "$WP_PATH/frontend.html" | wc -l)" -eq 1
           grep -Fq "property=\"og:image\" content=\"$image_url\"" "$WP_PATH/frontend.html"
           grep -Fq "name=\"twitter:image\" content=\"$image_url\"" "$WP_PATH/frontend.html"
           test "$(grep -Fo 'property="og:image"' "$WP_PATH/frontend.html" | wc -l)" -eq 1

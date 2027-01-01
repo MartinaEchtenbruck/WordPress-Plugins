@@ -43,7 +43,7 @@ class Packages(TestCase):
                         self.assertIn('Prepare and validate every supplied value before writing anything.', abilities)
                         self.assertIn('wanderdu_seo_invalid_canonical', abilities)
                         smoke = (build.ROOT / 'plugins/wanderdu-seo/tests/smoke.php').read_text()
-                        for case in ['rest-canonical-sanitizer', 'canonical', 'ability-invalid-canonical']:
+                        for case in ['rest-canonical-sanitizer', 'canonical', 'robots-noindex', 'ability-invalid-canonical']:
                             self.assertIn("'" + case + "'", smoke)
                         plugin = z.read(folder+'wanderdu-seo.php').decode()
                         self.assertIn("'get_canonical_url'", plugin)

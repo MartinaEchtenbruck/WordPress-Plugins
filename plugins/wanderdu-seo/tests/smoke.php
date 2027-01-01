@@ -139,15 +139,21 @@ if ( in_array( $case, array( 'editor-save', 'editor-invalid-nonce', 'editor-no-c
 if ( 'social-image' === $case ) {
     $post = get_post( 1 );
     wanderdu_seo_test_assert( $post instanceof WP_Post, 'Test post ID 1 must be a standard post.' );
+    $key = '_wanderdu_seo_social_image_id';
+    $snapshot = wanderdu_seo_test_meta_snapshot( $post->ID, array( $key ) );
     $featured = (int) get_post_thumbnail_id( $post );
-    wanderdu_seo_test_assert( 0 === sanitize_social_image_id( 0 ), 'Empty social image ID should clear the override.' );
-    if ( $featured ) {
-        wanderdu_seo_test_assert( $featured === sanitize_social_image_id( $featured ), 'A valid image attachment was rejected.' );
-        update_post_meta( $post->ID, '_wanderdu_seo_social_image_id', $featured );
-        wanderdu_seo_test_assert( $featured === social_image_id( $post ), 'Custom social image was not selected.' );
+    try {
+        wanderdu_seo_test_assert( 0 === sanitize_social_image_id( 0 ), 'Empty social image ID should clear the override.' );
+        if ( $featured ) {
+            wanderdu_seo_test_assert( $featured === sanitize_social_image_id( $featured ), 'A valid image attachment was rejected.' );
+            update_post_meta( $post->ID, $key, $featured );
+            wanderdu_seo_test_assert( $featured === social_image_id( $post ), 'Custom social image was not selected.' );
+        }
+        delete_post_meta( $post->ID, $key );
+        wanderdu_seo_test_assert( $featured === social_image_id( $post ), 'Featured-image fallback was not restored.' );
+    } finally {
+        wanderdu_seo_test_restore_meta( $post->ID, $snapshot );
     }
-    delete_post_meta( $post->ID, '_wanderdu_seo_social_image_id' );
-    wanderdu_seo_test_assert( $featured === social_image_id( $post ), 'Featured-image fallback was not restored.' );
     echo "OK\\n";
     return;
 }

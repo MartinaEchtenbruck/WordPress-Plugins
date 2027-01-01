@@ -9,7 +9,7 @@ function register_editor_meta() {
             'type'              => '_wanderdu_seo_noindex' === $key ? 'boolean' : 'string',
             'single'            => true,
             'show_in_rest'      => true,
-            'sanitize_callback' => '_wanderdu_seo_description' === $key ? 'sanitize_textarea_field' : ( '_wanderdu_seo_noindex' === $key ? 'rest_sanitize_boolean' : ( '_wanderdu_seo_canonical_url' === $key ? __NAMESPACE__ . '\\\\sanitize_canonical_url' : 'sanitize_text_field' ) ),
+            'sanitize_callback' => '_wanderdu_seo_description' === $key ? 'sanitize_textarea_field' : ( '_wanderdu_seo_noindex' === $key ? 'rest_sanitize_boolean' : ( '_wanderdu_seo_canonical_url' === $key ? __NAMESPACE__ . '\\sanitize_canonical_url' : 'sanitize_text_field' ) ),
             'auth_callback'     => function( $allowed, $meta_key, $post_id ) {
                 return current_user_can( 'edit_post', $post_id );
             },

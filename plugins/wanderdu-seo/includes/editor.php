@@ -54,10 +54,14 @@ function render_editor_box( $post ) {
     <div class="wanderdu-seo-editor">
         <p><label for="wanderdu-seo-title"><strong><?php esc_html_e( 'SEO-Titel', 'wanderdu-seo' ); ?></strong></label><br>
         <input class="widefat" type="text" id="wanderdu-seo-title" name="wanderdu_seo_title" maxlength="200" value="<?php echo esc_attr( $title ); ?>">
-        <span class="description"><?php esc_html_e( 'Leer lassen, um den WordPress-Beitragstitel zu verwenden.', 'wanderdu-seo' ); ?></span></p>
+        <span class="description" id="wanderdu-seo-title-status"><?php echo $title ? esc_html__( 'Eigener SEO-Titel wird verwendet.', 'wanderdu-seo' ) : esc_html__( 'Automatisch: WordPress-Beitragstitel.', 'wanderdu-seo' ); ?></span><br>
+        <span class="description" id="wanderdu-seo-title-count" aria-live="polite"></span><br>
+        <span class="description"><?php esc_html_e( 'Etwa 50–60 Zeichen sind ein Richtwert, keine feste Grenze. Leer lassen, um den WordPress-Beitragstitel zu verwenden.', 'wanderdu-seo' ); ?></span></p>
         <p><label for="wanderdu-seo-description"><strong><?php esc_html_e( 'Meta Description', 'wanderdu-seo' ); ?></strong></label><br>
         <textarea class="widefat" rows="3" id="wanderdu-seo-description" name="wanderdu_seo_description" maxlength="300"><?php echo esc_textarea( $description ); ?></textarea>
-        <span class="description"><?php esc_html_e( 'Leer lassen, um Textauszug oder automatische Rückfallbeschreibung zu verwenden.', 'wanderdu-seo' ); ?></span></p>
+        <span class="description" id="wanderdu-seo-description-status"><?php echo $description ? esc_html__( 'Eigene Meta Description wird verwendet.', 'wanderdu-seo' ) : esc_html__( 'Automatisch: WordPress-Textauszug oder geeigneter Absatz.', 'wanderdu-seo' ); ?></span><br>
+        <span class="description" id="wanderdu-seo-description-count" aria-live="polite"></span><br>
+        <span class="description"><?php esc_html_e( 'Etwa 120–160 Zeichen sind ein Richtwert. Leer lassen, um die automatische Beschreibung zu verwenden.', 'wanderdu-seo' ); ?></span></p>
         <p><label for="wanderdu-seo-keyword"><strong><?php esc_html_e( 'Fokus-Schlüsselwort', 'wanderdu-seo' ); ?></strong></label><br>
         <input class="widefat" type="text" id="wanderdu-seo-keyword" name="wanderdu_seo_focus_keyword" maxlength="100" value="<?php echo esc_attr( $keyword ); ?>">
         <span class="description"><?php esc_html_e( 'Nur redaktionelle Orientierung; wird nicht als Meta-Keyword ausgegeben.', 'wanderdu-seo' ); ?></span></p>
@@ -100,12 +104,22 @@ function render_editor_box( $post ) {
         const desc=document.getElementById('wanderdu-seo-description');
         const fallbackTitle=<?php echo wp_json_encode( $fallback_title, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
         const fallbackDesc=<?php echo wp_json_encode( $fallback_description, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
+        const titleStatus=document.getElementById('wanderdu-seo-title-status');
+        const titleCount=document.getElementById('wanderdu-seo-title-count');
+        const descStatus=document.getElementById('wanderdu-seo-description-status');
+        const descCount=document.getElementById('wanderdu-seo-description-count');
         function update(){
-            const t=title.value.trim()||fallbackTitle, d=desc.value.trim()||fallbackDesc;
+            const customTitle=title.value.trim(), customDesc=desc.value.trim();
+            const t=customTitle||fallbackTitle, d=customDesc||fallbackDesc;
             ['wanderdu-seo-serp-title','wanderdu-seo-social-title'].forEach(id=>{document.getElementById(id).textContent=t;});
             ['wanderdu-seo-serp-description','wanderdu-seo-social-description'].forEach(id=>{document.getElementById(id).textContent=d;});
+            titleStatus.textContent=customTitle?'Eigener SEO-Titel wird verwendet.':'Automatisch: WordPress-Beitragstitel.';
+            titleCount.textContent=title.value.length+' Zeichen (Richtwert: 50–60)';
+            descStatus.textContent=customDesc?'Eigene Meta Description wird verwendet.':'Automatisch: WordPress-Textauszug oder geeigneter Absatz.';
+            descCount.textContent=desc.value.length+' Zeichen (Richtwert: 120–160)';
         }
         title.addEventListener('input',update); desc.addEventListener('input',update);
+        update();
         const imageId=document.getElementById('wanderdu-seo-social-image-id');
         const imagePreview=document.getElementById('wanderdu-seo-social-image-preview');
         const cardImage=document.getElementById('wanderdu-seo-social-card-image');

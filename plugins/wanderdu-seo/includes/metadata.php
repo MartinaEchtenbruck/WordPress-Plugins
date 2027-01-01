@@ -32,12 +32,6 @@ function description( $post ) {
 }
 
 /**
- * Return a validated canonical URL, falling back to the WordPress permalink.
- *
- * @param WP_Post $post Post object.
- * @return string
- */
-/**
  * Validate an absolute HTTP(S) canonical URL.
  *
  * @param string $value Candidate URL.

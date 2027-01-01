@@ -11,7 +11,7 @@
 namespace WanderDude\Updater;
 defined('ABSPATH') || exit;
 
-const API = 'https://api.github.com/repos/MartinaEchtenbruck/WordPress-Plugins/releases';
+const API = 'https://api.github.com/repos/MartinaEchtenbruck/WordPress-Plugins';
 const REPO = 'https://github.com/MartinaEchtenbruck/WordPress-Plugins';
 const SECRET = 'wanderdu_updater_token';
 const CHANNELS = 'wanderdu_updater_channels';
@@ -45,7 +45,7 @@ function error_message($message) {
 function api_request($path, $accept) {
     $headers = ['Accept'=>$accept, 'User-Agent'=>'SweetChaos-Updater'];
     if (token()) $headers['Authorization'] = 'Bearer '.token();
-    $response = wp_safe_remote_get(API.$path, [
+    $response = wp_safe_remote_get(API.'/releases'.$path, [
         'headers'=>$headers, 'timeout'=>25, 'redirection'=>0,
         'limit_response_size'=>8388608,
     ]);
@@ -53,7 +53,7 @@ function api_request($path, $accept) {
     if (token() && !is_wp_error($response) &&
         in_array(wp_remote_retrieve_response_code($response), [401,403,404], true)) {
         unset($headers['Authorization']);
-        $response = wp_safe_remote_get(API.$path, [
+        $response = wp_safe_remote_get(API.'/releases'.$path, [
             'headers'=>$headers, 'timeout'=>25, 'redirection'=>0,
             'limit_response_size'=>8388608,
         ]);
@@ -100,7 +100,7 @@ function releases($only_key=null, $selected='stable') {
     return $items ?: error_message('Keine passenden Plugin-Releases gefunden.');
 }
 function package_url($item) {
-    return API.'/assets/'.$item['id'].'#'.$item['name'];
+    return API.'/releases/assets/'.$item['id'].'#'.$item['name'];
 }
 function installed_plugins() {
     if (!function_exists('get_plugins')) require_once ABSPATH.'wp-admin/includes/plugin.php';
@@ -157,7 +157,7 @@ function asset_bytes($id) {
     return wp_remote_retrieve_body($response);
 }
 function download($reply, $url, $upgrader, $extra=[]) {
-    if (!is_string($url) || strpos($url,API.'/assets/')!==0) return $reply;
+    if (!is_string($url) || strpos($url,API.'/releases/assets/')!==0) return $reply;
     if (!supported()) return error_message('Installation nur auf einer WordPress-Einzelinstallation über HTTPS.');
     $key = '';
     foreach (CATALOG as $candidate=>$plugin) {
@@ -268,8 +268,15 @@ function settings() {
         wp_update_plugins();
     }
     if ($notice) echo '<div class="notice notice-info is-dismissible"><p>'.esc_html($notice).'</p></div>';
-    $items=releases();
-    if (is_wp_error($items)) echo '<div class="notice notice-error"><p>'.esc_html($items->get_error_message()).'</p></div>';
+    // The overview must reflect the independently selected channel of each plugin.
+    $items=[];
+    $release_errors=[];
+    foreach (CATALOG as $key=>$plugin) {
+        $item=releases($key,channel($key));
+        if (is_wp_error($item)) $release_errors[]=$plugin['name'].': '.$item->get_error_message();
+        else $items[$key]=$item;
+    }
+    if ($release_errors) echo '<div class="notice notice-warning"><p>'.esc_html(implode(' · ',$release_errors)).'</p></div>';
     echo '<style>
     .sweetchaos-updater{max-width:980px}.scu-intro{font-size:14px;color:#50575e;max-width:760px}
     .scu-section{background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:20px 24px;margin:20px 0}
@@ -283,8 +290,8 @@ function settings() {
     wp_nonce_field('wd_updater');
     foreach (CATALOG as $key=>$plugin) {
         $selected=channel($key);
-        $item=releases($key,$selected);
-        $version=is_wp_error($item)?'kein Build verfügbar':$item['version'];
+        $item=$items[$key]??null;
+        $version=$item?$item['version']:'kein Build verfügbar';
         echo '<p><strong>'.esc_html($plugin['name']).'</strong> · '.esc_html(strtoupper($selected)).' · Verfügbar: '.esc_html($version).' &nbsp; <label>Kanal <select name="wd_channels['.esc_attr($key).']"><option value="stable" '.selected($selected,'stable',false).'>Stable (main)</option><option value="dev" '.selected($selected,'dev',false).'>Dev (develop/sweetch)</option></select></label></p>';
     }
     echo '<p><button class="button button-primary" name="wd_action" value="channels">Kanäle speichern und Updates prüfen</button></p></form></section>';

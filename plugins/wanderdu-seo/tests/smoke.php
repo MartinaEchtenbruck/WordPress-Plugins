@@ -218,7 +218,7 @@ if ( 'schema-article' === $case ) {
     wanderdu_seo_test_assert( ! empty( $json['author']['name'] ) && $author_url === ( $json['author']['url'] ?? '' ), 'Author name and profile URL must be present.' );
     wanderdu_seo_test_assert( ! empty( $json['publisher']['name'] ) && ! empty( $json['publisher']['@id'] ), 'Publisher organization identity must be present.' );
     wanderdu_seo_test_assert( ! empty( $json['datePublished'] ) && ! empty( $json['dateModified'] ), 'Publication and modification dates must be present.' );
-    wanderdu_seo_test_assert( 'de-DE' === ( $json['inLanguage'] ?? '' ) || 'en-US' === ( $json['inLanguage'] ?? '' ) || ! empty( $json['inLanguage'] ), 'Language must be present.' );
+    wanderdu_seo_test_assert( ! empty( $json['inLanguage'] ) && false === strpos( $json['inLanguage'], '_' ), 'Language must be present.' );
     echo "OK\\n";
     return;
 }

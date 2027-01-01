@@ -81,10 +81,10 @@ Die Ausgabe pausiert bei erkannten Versionskonstanten von Yoast SEO, Rank Math, 
 
 ## Tests
 
-In einer isolierten WordPress-Installation mit öffentlichem Beispielbeitrag ID 1 und aktiviertem Plugin aus der Quellversion je Fall einen eigenen Prozess starten:
+In einer isolierten, entbehrlichen WordPress-Installation mit öffentlichem Beispielbeitrag ID 1 und aktiviertem Plugin aus der Quellversion je Fall einen eigenen Prozess starten. Die Schleife führt alle derzeit implementierten Smoke-Testfälle aus:
 
 ```sh
-for test in hooks editor-save editor-invalid-nonce editor-no-capability regular password fallback conflict
+for test in hooks editor-save editor-invalid-nonce editor-no-capability rest-canonical-sanitizer rest-canonical canonical robots-noindex social-image schema-article ability-invalid-canonical regular password fallback conflict
 do
   wp eval-file wp-content/plugins/wanderdu-seo/tests/smoke.php "$test" || exit 1
 done

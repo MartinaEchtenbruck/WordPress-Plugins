@@ -43,6 +43,12 @@ Dieses Dokument beschreibt den angestrebten Funktionsumfang des Plugins. Es tren
 5. **Konfiguration**: nur falls nach den Kernfunktionen tatsächlich globale Einstellungen erforderlich sind.
 6. **Abschluss-QA**: Gutenberg-/REST-Speichern, Frontend-Quelltext, strukturierte Daten, Konflikte mit anderen Plugins/Themes und Verhalten bei fehlenden Daten.
 
+## Optionaler Backlog – nicht releasekritisch
+
+- [ ] **Separate Social-Titel und Social-Beschreibung pro Beitrag**: Derzeit verwenden Open Graph und X Cards die wirksamen SEO-Werte für Titel und Beschreibung. Bei nachgewiesenem redaktionellem Bedarf können eigenständige Felder ergänzt werden. Dann Editor-Vorschau, REST-/Abilities-Schnittstelle, Fallbacks und Tests gemeinsam erweitern. Bis dahin keine parallelen oder redundanten Felder einführen.
+
+**Bewusste Abgrenzung:** Der Alternativtext des Beitragsbildes wird in der WordPress-Mediathek gepflegt und vom Plugin nur übernommen, sofern vorhanden. Das ist keine fehlende SEO-Plugin-Funktion. Die bestehende Redaktionscheckliste weist bereits auf die Prüfung des Alt-Textes hin; deshalb wird dafür kein zweiter Plugin-Todo angelegt. Beim Ginger-Bug-Beitrag ist der Alt-Text des aktuellen Beitragsbildes noch leer und sollte redaktionell in WordPress ergänzt werden.
+
 ## Status
 
 - Vorhanden: SEO-Titel, Meta Description, Fokus-Schlüsselwort, Fallbacks, einfache Google-/Social-Vorschau, Open Graph, X Cards, BlogPosting, REST-Metadaten und vier eng begrenzte Abilities.

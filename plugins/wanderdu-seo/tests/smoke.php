@@ -140,7 +140,7 @@ if ( 'rest-canonical-sanitizer' === $case ) {
     foreach ( array( 'javascript:alert(1)', '/relative/path/', 'https://user:pass@example.com/' ) as $invalid ) {
         wanderdu_seo_test_assert( '' === sanitize_canonical_url( $invalid ), 'Invalid canonical URL was accepted: ' . $invalid );
     }
-    echo "OK\\n";
+    echo "OK\n";
     return;
 }
 
@@ -166,7 +166,27 @@ if ( 'canonical' === $case ) {
     } finally {
         wanderdu_seo_test_restore_meta( $post_id, $snapshot );
     }
-    echo "OK\\n";
+    echo "OK\n";
+    return;
+}
+
+if ( 'robots-noindex' === $case ) {
+    global $wp_query;
+    $wp_query = new WP_Query( array( 'p' => 1, 'post_type' => 'post' ) );
+    $post = $wp_query->get_queried_object();
+    wanderdu_seo_test_assert( $post instanceof WP_Post, 'Test post ID 1 must be a standard post.' );
+    $snapshot = wanderdu_seo_test_meta_snapshot( $post->ID, array( '_wanderdu_seo_noindex' ) );
+    try {
+        delete_post_meta( $post->ID, '_wanderdu_seo_noindex' );
+        $default = filter_robots( array( 'index' => true, 'follow' => true ) );
+        wanderdu_seo_test_assert( ! isset( $default['noindex'] ) && ! empty( $default['index'] ) && ! empty( $default['follow'] ), 'Default robots behavior must remain index,follow.' );
+        update_post_meta( $post->ID, '_wanderdu_seo_noindex', '1' );
+        $marked = filter_robots( array( 'index' => true, 'follow' => true ) );
+        wanderdu_seo_test_assert( ! isset( $marked['index'] ) && ! empty( $marked['noindex'] ) && ! empty( $marked['follow'] ), 'Noindex must not disable follow.' );
+    } finally {
+        wanderdu_seo_test_restore_meta( $post->ID, $snapshot );
+    }
+    echo "OK\n";
     return;
 }
 
@@ -196,7 +216,7 @@ if ( 'ability-invalid-canonical' === $case ) {
         wanderdu_seo_test_restore_meta( $post_id, $snapshot );
         wp_set_current_user( $old_user );
     }
-    echo "OK\\n";
+    echo "OK\n";
     return;
 }
 

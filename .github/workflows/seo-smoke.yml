@@ -39,7 +39,7 @@ jobs:
       - name: Install PHP extensions and WP-CLI
         run: |
           sudo apt-get update
-          sudo apt-get install -y php-cli php-mysql php-curl php-xml php-mbstring php-zip
+          sudo apt-get install -y php-cli php-mysql php-curl php-xml php-mbstring php-zip php-gd
           sudo curl -fsSLo /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
           sudo chmod +x /usr/local/bin/wp
           php -v
@@ -60,8 +60,10 @@ jobs:
           wp plugin activate wanderdu-seo
           wp post get 1 --field=post_type | grep -qx post
           wp post get 1 --field=post_status | grep -qx publish
-          # Give the fixture post a valid image attachment so the social-image fallback path is exercised.
-          wp eval '$id = wp_insert_attachment(array("post_mime_type" => "image/jpeg", "post_title" => "SEO smoke fixture image", "post_status" => "inherit"), false, 1); if (is_wp_error($id) || ! $id) { WP_CLI::error("Could not create fixture image attachment."); } set_post_thumbnail(1, $id); update_option("seo_smoke_fixture_attachment_id", $id); if (! wp_attachment_is_image($id)) { WP_CLI::error("Fixture attachment is not recognized as an image."); }'
+          # Import a real tiny image so WordPress recognizes it as an image attachment.
+          printf '%s' 'R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=' | base64 -d > "$WP_PATH/seo-fixture.gif"
+          attachment_id="$(wp media import "$WP_PATH/seo-fixture.gif" --porcelain --title="SEO smoke fixture image")"
+          wp eval "set_post_thumbnail(1, (int) $attachment_id); update_option('seo_smoke_fixture_attachment_id', (int) $attachment_id); if (! wp_attachment_is_image((int) $attachment_id)) { WP_CLI::error('Fixture attachment is not recognized as an image.'); }"
 
       - name: Run all SEO smoke cases
         env:
@@ -93,6 +95,38 @@ jobs:
             wp eval-file wp-content/plugins/wanderdu-seo/tests/smoke.php "$test"
             echo "::endgroup::"
           done
+
+      - name: Verify public frontend robots and social image output
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: |
+          set -euo pipefail
+          cd "$WP_PATH"
+          attachment_id="$(wp option get seo_smoke_fixture_attachment_id)"
+          image_url="$(wp eval "echo wp_get_attachment_url((int) $attachment_id);")"
+          test -n "$image_url"
+          wp post meta update 1 _wanderdu_seo_noindex 1
+          wp post meta update 1 _wanderdu_seo_social_image_id "$attachment_id"
+          php -S 127.0.0.1:8080 -t "$WP_PATH" > "$RUNNER_TEMP/wordpress-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS 'http://127.0.0.1:8080/?p=1' -o "$WP_PATH/frontend.html"; then
+              break
+            fi
+            sleep 1
+          done
+          test -s "$WP_PATH/frontend.html"
+          robots="$(grep -ioE '<meta name="robots"[^>]*>' "$WP_PATH/frontend.html" | head -n 1)"
+          echo "Robots tag: $robots"
+          [[ "$robots" == *noindex* ]]
+          [[ "$robots" == *follow* ]]
+          test "$(grep -ioE '<meta name="robots"' "$WP_PATH/frontend.html" | wc -l)" -eq 1
+          grep -Fq "property=\"og:image\" content=\"$image_url\"" "$WP_PATH/frontend.html"
+          grep -Fq "name=\"twitter:image\" content=\"$image_url\"" "$WP_PATH/frontend.html"
+          test "$(grep -Fo 'property="og:image"' "$WP_PATH/frontend.html" | wc -l)" -eq 1
+          test "$(grep -Fo 'name="twitter:image"' "$WP_PATH/frontend.html" | wc -l)" -eq 1
+          echo "Public HTML contains one noindex,follow robots tag and the selected image in OG/X metadata."
 
       - name: Remove disposable fixture attachment
         if: always()

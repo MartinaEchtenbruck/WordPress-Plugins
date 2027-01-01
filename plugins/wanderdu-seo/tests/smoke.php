@@ -240,7 +240,7 @@ if ( 'canonical' === $case ) {
         schema( $data, $post );
         $html = ob_get_clean();
         wanderdu_seo_test_assert( false !== strpos( $html, 'property="og:url" content="' . $custom . '"' ), 'Open Graph URL does not use the canonical URL.' );
-        wanderdu_seo_test_assert( false !== strpos( $html, '"mainEntityOfPage":"' . $custom . '"' ), 'BlogPosting mainEntityOfPage does not use the canonical URL.' );
+        wanderdu_seo_test_assert( false !== strpos( $html, '"mainEntityOfPage":{"@type":"WebPage","@id":"' . $custom . '"}' ), 'BlogPosting mainEntityOfPage does not use the canonical URL.' );
         delete_post_meta( $post_id, $key );
         wanderdu_seo_test_assert( get_permalink( $post ) === canonical_url( $post ), 'Canonical fallback does not use the WordPress permalink.' );
     } finally {

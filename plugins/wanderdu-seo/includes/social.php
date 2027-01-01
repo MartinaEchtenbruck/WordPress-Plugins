@@ -7,7 +7,7 @@ function social( $d ) {
     meta_tag( 'og:type', 'article' );
     meta_tag( 'og:site_name', $d['site'] );
     meta_tag( 'og:locale', str_replace( '-', '_', $d['language'] ) );
-    meta_tag( 'og:url', $d['url'] );
+    meta_tag( 'og:url', ! empty( $d['canonical'] ) ? $d['canonical'] : $d['url'] );
     meta_tag( 'og:title', $d['title'] );
     meta_tag( 'og:description', $d['description'] );
     meta_tag( 'article:published_time', $d['published'] );

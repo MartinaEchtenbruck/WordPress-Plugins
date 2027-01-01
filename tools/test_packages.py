@@ -20,6 +20,19 @@ class Packages(TestCase):
                     self.assertTrue(all(n.startswith(folder) and '..' not in n and
                                         not n.endswith(('.py','tests.md','smoke.php')) for n in z.namelist()))
                     readme = z.read(folder+'README.md').decode()
+                    if key == 'seo':
+                        self.assertIn(folder+'includes/editor.php', z.namelist())
+                        self.assertIn(folder+'includes/abilities.php', z.namelist())
+                        abilities = z.read(folder+'includes/abilities.php').decode()
+                        for ability in ['get-post-seo', 'update-post-seo', 'list-posts', 'get-plugin-status']:
+                            self.assertIn('wander-dude-seo/'+ability, abilities)
+                        self.assertIn("'_wanderdu_seo_canonical_url'", abilities)
+                        self.assertIn("'_wanderdu_seo_noindex'", abilities)
+                        self.assertIn("'_wanderdu_seo_social_image_id'", abilities)
+                        editor = z.read(folder+'includes/editor.php').decode()
+                        self.assertIn('wanderdu_seo_canonical_url', editor)
+                        self.assertIn('wanderdu_seo_noindex', editor)
+                        self.assertIn('wanderdu_seo_social_image_id', editor)
                     self.assertIn(name+' 1.2.3', readme)
                     self.assertIn(build.REPO+'/tree/test/', readme)
                     header = z.read(folder+'wanderdu-'+key+'.php').decode()

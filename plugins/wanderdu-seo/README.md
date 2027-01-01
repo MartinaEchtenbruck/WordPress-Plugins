@@ -47,6 +47,8 @@ Die Listenfunktion liefert maximal 50 Beiträge pro Seite und keine Beitragstext
 
 **MCP-Freigabe:** Die Abilities sind als öffentlich entdeckbare Integrationsfunktionen registriert; das bedeutet keine anonyme Ausführungsberechtigung. Der Secure MCP Server muss die gewünschten Funktionen für die verwendete WordPress-Rolle freigeben. Schreibzugriff sollte nur für eine Rolle aktiviert werden, deren Benutzer die betreffenden Beiträge bearbeiten darf. Die OAuth-/Rollenfreigaben des MCP-Servers bleiben eine zusätzliche Zugriffsebene.
 
+Das BlogPosting-Markup verwendet die Canonical-URL als Artikel-URL und als `mainEntityOfPage`, ergänzt Autorname und Autorenarchiv-URL, Herausgeber-Identität, Veröffentlichungs- und Änderungsdatum, normalisierte Sprachkennung sowie – sofern vorhanden – Beitrags-/Social-Bild und Website-Logo. Kategorie und Schlagwörter werden als `articleSection` und `keywords` ausgegeben. Optionale Werte, die nicht verfügbar sind, werden weggelassen.
+
 ## Redaktionelle Hinweise
 
 1. **Titel und URL** – Nenne Thema, Ort und konkreten Nutzen, soweit passend. Gleiche Zahlen und Karten mit dem aktuellen Inhalt ab. Bei Überarbeitungen den Permalink erhalten.

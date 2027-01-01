@@ -197,6 +197,32 @@ if ( 'rest-canonical' === $case ) {
     return;
 }
 
+if ( 'schema-article' === $case ) {
+    $post = get_post( 1 );
+    wanderdu_seo_test_assert( $post instanceof WP_Post && 'post' === $post->post_type, 'Test post ID 1 must be a standard post.' );
+    $data = metadata( $post );
+    ob_start();
+    schema( $data, $post );
+    $html = ob_get_clean();
+    preg_match( '~<script type="application/ld\\+json">(.*?)</script>~s', $html, $matches );
+    $json = json_decode( $matches[1] ?? '', true );
+    $author_url = get_author_posts_url( (int) $post->post_author );
+    wanderdu_seo_test_assert( is_array( $json ), 'BlogPosting JSON-LD is not valid JSON.' );
+    wanderdu_seo_test_assert( 'BlogPosting' === ( $json['@type'] ?? '' ), 'Structured data type must be BlogPosting.' );
+    wanderdu_seo_test_assert( $data['canonical'] === ( $json['url'] ?? '' ), 'BlogPosting URL must use the canonical URL.' );
+    wanderdu_seo_test_assert(
+        'WebPage' === ( $json['mainEntityOfPage']['@type'] ?? '' )
+        && $data['canonical'] === ( $json['mainEntityOfPage']['@id'] ?? '' ),
+        'mainEntityOfPage must identify the canonical WebPage.'
+    );
+    wanderdu_seo_test_assert( ! empty( $json['author']['name'] ) && $author_url === ( $json['author']['url'] ?? '' ), 'Author name and profile URL must be present.' );
+    wanderdu_seo_test_assert( ! empty( $json['publisher']['name'] ) && ! empty( $json['publisher']['@id'] ), 'Publisher organization identity must be present.' );
+    wanderdu_seo_test_assert( ! empty( $json['datePublished'] ) && ! empty( $json['dateModified'] ), 'Publication and modification dates must be present.' );
+    wanderdu_seo_test_assert( ! empty( $json['inLanguage'] ) && false === strpos( $json['inLanguage'], '_' ), 'Language must be present.' );
+    echo "OK\\n";
+    return;
+}
+
 if ( 'canonical' === $case ) {
     $post_id = 1;
     $key = '_wanderdu_seo_canonical_url';
@@ -214,7 +240,7 @@ if ( 'canonical' === $case ) {
         schema( $data, $post );
         $html = ob_get_clean();
         wanderdu_seo_test_assert( false !== strpos( $html, 'property="og:url" content="' . $custom . '"' ), 'Open Graph URL does not use the canonical URL.' );
-        wanderdu_seo_test_assert( false !== strpos( $html, '"mainEntityOfPage":"' . $custom . '"' ), 'BlogPosting mainEntityOfPage does not use the canonical URL.' );
+        wanderdu_seo_test_assert( false !== strpos( $html, '"mainEntityOfPage":{"@type":"WebPage","@id":"' . $custom . '"}' ), 'BlogPosting mainEntityOfPage does not use the canonical URL.' );
         delete_post_meta( $post_id, $key );
         wanderdu_seo_test_assert( get_permalink( $post ) === canonical_url( $post ), 'Canonical fallback does not use the WordPress permalink.' );
     } finally {

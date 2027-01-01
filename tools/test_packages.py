@@ -42,6 +42,12 @@ class Packages(TestCase):
                         self.assertIn('function sanitize_canonical_url', metadata)
                         self.assertIn('function sanitize_social_image_id', metadata)
                         self.assertIn('function social_image_id', metadata)
+                        schema = z.read(folder+'includes/schema.php').decode()
+                        self.assertIn("'mainEntityOfPage' => array(", schema)
+                        self.assertIn("'url'              => $canonical", schema)
+                        self.assertIn("get_author_posts_url( $author_id )", schema)
+                        self.assertIn("'@id'   => home_url( '/#organization' )", schema)
+                        self.assertIn("str_replace( '_', '-', $d['language'] )", schema)
                         self.assertIn("! isset( $parts['user'] )", metadata)
                         editor = z.read(folder+'includes/editor.php').decode()
                         self.assertIn('sanitize_canonical_url', editor)
@@ -49,7 +55,7 @@ class Packages(TestCase):
                         self.assertIn('Prepare and validate every supplied value before writing anything.', abilities)
                         self.assertIn('wanderdu_seo_invalid_canonical', abilities)
                         smoke = (build.ROOT / 'plugins/wanderdu-seo/tests/smoke.php').read_text()
-                        for case in ['rest-canonical-sanitizer', 'rest-canonical', 'canonical', 'robots-noindex', 'ability-invalid-canonical', 'social-image']:
+                        for case in ['rest-canonical-sanitizer', 'rest-canonical', 'canonical', 'robots-noindex', 'ability-invalid-canonical', 'social-image', 'schema-article']:
                             self.assertIn("'" + case + "'", smoke)
                         plugin = z.read(folder+'wanderdu-seo.php').decode()
                         self.assertIn("'get_canonical_url'", plugin)

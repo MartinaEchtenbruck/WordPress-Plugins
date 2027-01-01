@@ -251,7 +251,86 @@ if ( 'canonical' === $case ) {
 }
 
 if ( 'robots-noindex' === $case ) {
-    global $wp_query;
+    if ( in_array( $case, array( 'ability-update', 'ability-invalid-social-image', 'ability-forbidden' ), true ) ) {
+    $post_id = 1;
+    $keys = array( '_wanderdu_seo_title', '_wanderdu_seo_description', '_wanderdu_seo_focus_keyword', '_wanderdu_seo_canonical_url', '_wanderdu_seo_noindex', '_wanderdu_seo_social_image_id' );
+    $snapshot = wanderdu_seo_test_meta_snapshot( $post_id, $keys );
+    $post = get_post( $post_id );
+    wanderdu_seo_test_assert( $post && 'post' === $post->post_type, 'Test post ID 1 must be a standard post.' );
+    $old_user = get_current_user_id();
+    $attachment_id = 0;
+
+    try {
+        if ( 'ability-forbidden' === $case ) {
+            wp_set_current_user( 0 );
+            $result = get_post_seo_ability( array( 'post_id' => $post_id ) );
+            wanderdu_seo_test_assert( is_wp_error( $result ) && 'wanderdu_seo_forbidden' === $result->get_error_code(), 'Read ability did not reject a user without edit_post capability.' );
+            $result = update_post_seo_ability( array( 'post_id' => $post_id, 'seo_title' => 'Must not be saved' ) );
+            wanderdu_seo_test_assert( is_wp_error( $result ) && 'wanderdu_seo_forbidden' === $result->get_error_code(), 'Update ability did not reject a user without edit_post capability.' );
+            $listed = list_posts_seo_ability( array( 'post_status' => get_post_status( $post_id ), 'per_page' => 50 ) );
+            wanderdu_seo_test_assert(
+                ! is_wp_error( $listed ) && ! in_array( $post_id, wp_list_pluck( $listed['items'], 'post_id' ), true ),
+                'List ability returned a post the current user cannot edit.'
+            );
+        } else {
+            wp_set_current_user( (int) $post->post_author );
+            wanderdu_seo_test_assert( current_user_can( 'edit_post', $post_id ), 'Test user cannot edit post 1.' );
+
+            if ( 'ability-update' === $case ) {
+                update_post_meta( $post_id, '_wanderdu_seo_title', 'Existing title' );
+                update_post_meta( $post_id, '_wanderdu_seo_description', 'Keep this description' );
+                $attachment_id = wp_insert_post( array(
+                    'post_type'      => 'attachment',
+                    'post_status'    => 'inherit',
+                    'post_mime_type' => 'image/jpeg',
+                    'post_title'     => 'SEO smoke test image',
+                ), true );
+                wanderdu_seo_test_assert( ! is_wp_error( $attachment_id ) && $attachment_id, 'Could not create temporary image attachment.' );
+                wanderdu_seo_test_assert( wp_attachment_is_image( $attachment_id ), 'Temporary attachment is not recognized as an image.' );
+
+                $result = update_post_seo_ability( array(
+                    'post_id'         => $post_id,
+                    'seo_title'       => 'Updated title',
+                    'noindex'         => true,
+                    'social_image_id' => $attachment_id,
+                ) );
+                wanderdu_seo_test_assert( ! is_wp_error( $result ), 'Valid multi-field Ability update failed.' );
+                wanderdu_seo_test_assert( 'Updated title' === get_post_meta( $post_id, '_wanderdu_seo_title', true ), 'SEO title was not updated.' );
+                wanderdu_seo_test_assert( 'Keep this description' === get_post_meta( $post_id, '_wanderdu_seo_description', true ), 'An omitted description field was changed.' );
+                wanderdu_seo_test_assert( '1' === get_post_meta( $post_id, '_wanderdu_seo_noindex', true ), 'Noindex was not saved.' );
+                wanderdu_seo_test_assert( (string) $attachment_id === get_post_meta( $post_id, '_wanderdu_seo_social_image_id', true ), 'Social image attachment ID was not saved.' );
+
+                $result = update_post_seo_ability( array( 'post_id' => $post_id, 'seo_title' => '' ) );
+                wanderdu_seo_test_assert( ! is_wp_error( $result ), 'Explicitly clearing an SEO title failed.' );
+                wanderdu_seo_test_assert( ! metadata_exists( 'post', $post_id, '_wanderdu_seo_title' ), 'Explicitly empty SEO title was not cleared.' );
+                wanderdu_seo_test_assert( 'Keep this description' === get_post_meta( $post_id, '_wanderdu_seo_description', true ), 'Clearing one field changed an omitted field.' );
+            } else {
+                $result = update_post_seo_ability( array(
+                    'post_id'   => $post_id,
+                    'seo_title' => 'Must not be partially saved',
+                    'social_image_id' => 99999999,
+                ) );
+                wanderdu_seo_test_assert( is_wp_error( $result ) && 'wanderdu_seo_invalid_social_image' === $result->get_error_code(), 'Invalid social image did not return the expected error.' );
+                wanderdu_seo_test_assert(
+                    $snapshot['_wanderdu_seo_title'] === ( metadata_exists( 'post', $post_id, '_wanderdu_seo_title' )
+                        ? array( true, get_post_meta( $post_id, '_wanderdu_seo_title', true ) )
+                        : array( false, null ) ),
+                    'An earlier field was written before the invalid social image was rejected.'
+                );
+            }
+        }
+    } finally {
+        wanderdu_seo_test_restore_meta( $post_id, $snapshot );
+        if ( $attachment_id && ! is_wp_error( $attachment_id ) ) {
+            wp_delete_attachment( $attachment_id, true );
+        }
+        wp_set_current_user( $old_user );
+    }
+    echo "OK\n";
+    return;
+}
+
+global $wp_query;
     $wp_query = new WP_Query( array( 'p' => 1, 'post_type' => 'post' ) );
     $post = $wp_query->get_queried_object();
     wanderdu_seo_test_assert( $post instanceof WP_Post, 'Test post ID 1 must be a standard post.' );

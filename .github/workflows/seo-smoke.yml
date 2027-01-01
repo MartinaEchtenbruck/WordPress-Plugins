@@ -1,0 +1,105 @@
+name: Wander Dude SEO smoke tests
+
+on:
+  pull_request:
+    paths:
+      - 'plugins/wanderdu-seo/**'
+      - '.github/workflows/seo-smoke.yml'
+  push:
+    branches: [develop/sweetch, main]
+    paths:
+      - 'plugins/wanderdu-seo/**'
+      - '.github/workflows/seo-smoke.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+          MYSQL_USER: wp
+          MYSQL_PASSWORD: wp
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install PHP extensions and WP-CLI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli php-mysql php-curl php-xml php-mbstring php-zip
+          sudo curl -fsSLo /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          sudo chmod +x /usr/local/bin/wp
+          php -v
+          wp --info
+
+      - name: Create disposable WordPress installation
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: |
+          set -euo pipefail
+          mkdir -p "$WP_PATH"
+          cd "$WP_PATH"
+          wp core download --version=latest
+          wp config create --dbname=wordpress --dbuser=wp --dbpass=wp --dbhost=127.0.0.1:3306 --skip-check
+          wp core install --url=http://localhost --title="Wander Dude SEO Smoke Test" --admin_user=qa --admin_password=qa-password --admin_email=qa@example.test --skip-email
+          mkdir -p wp-content/plugins
+          cp -R "$GITHUB_WORKSPACE/plugins/wanderdu-seo" wp-content/plugins/wanderdu-seo
+          wp plugin activate wanderdu-seo
+          wp post get 1 --field=post_type | grep -qx post
+          wp post get 1 --field=post_status | grep -qx publish
+          # Give the fixture post a valid image attachment so the social-image fallback path is exercised.
+          wp eval '$id = wp_insert_attachment(array("post_mime_type" => "image/jpeg", "post_title" => "SEO smoke fixture image", "post_status" => "inherit"), false, 1); if (is_wp_error($id) || ! $id) { WP_CLI::error("Could not create fixture image attachment."); } set_post_thumbnail(1, $id); update_option("seo_smoke_fixture_attachment_id", $id); if (! wp_attachment_is_image($id)) { WP_CLI::error("Fixture attachment is not recognized as an image."); }'
+
+      - name: Run all SEO smoke cases
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: |
+          set -euo pipefail
+          cd "$WP_PATH"
+          for test in \
+            hooks \
+            editor-save \
+            editor-invalid-nonce \
+            editor-no-capability \
+            rest-canonical-sanitizer \
+            rest-canonical \
+            canonical \
+            robots-noindex \
+            social-image \
+            schema-article \
+            ability-invalid-canonical \
+            ability-update \
+            ability-invalid-social-image \
+            ability-forbidden \
+            regular \
+            password \
+            fallback \
+            conflict
+          do
+            echo "::group::SEO smoke test: $test"
+            wp eval-file wp-content/plugins/wanderdu-seo/tests/smoke.php "$test"
+            echo "::endgroup::"
+          done
+
+      - name: Remove disposable fixture attachment
+        if: always()
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: |
+          if [ -f "$WP_PATH/wp-config.php" ]; then
+            cd "$WP_PATH"
+            wp eval '$id = (int) get_option("seo_smoke_fixture_attachment_id"); if ($id) { wp_delete_attachment($id, true); }'
+          fi

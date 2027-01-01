@@ -105,6 +105,7 @@ jobs:
           attachment_id="$(wp option get seo_smoke_fixture_attachment_id)"
           image_url="$(wp eval "echo wp_get_attachment_url((int) $attachment_id);")"
           test -n "$image_url"
+          wp option update blog_public 1
           wp post meta update 1 _wanderdu_seo_noindex 1
           wp post meta update 1 _wanderdu_seo_social_image_id "$attachment_id"
           php -S 127.0.0.1:8080 -t "$WP_PATH" > "$RUNNER_TEMP/wordpress-server.log" 2>&1 &
@@ -117,8 +118,17 @@ jobs:
             sleep 1
           done
           test -s "$WP_PATH/frontend.html"
-          robots="$(grep -ioE '<meta name="robots"[^>]*>' "$WP_PATH/frontend.html" | head -n 1)"
+          robots="$(grep -ioE '<meta name="robots"[^>]*>' "$WP_PATH/frontend.html" | head -n 1 || true)"
           echo "Robots tag: $robots"
+          if [ -z "$robots" ]; then
+            echo "No robots meta tag found. Frontend head excerpt:"
+            sed -n '1,180p' "$WP_PATH/frontend.html"
+            echo "WordPress server log:"
+            cat "$RUNNER_TEMP/wordpress-server.log"
+            echo "Runtime diagnostics:"
+            wp eval 'global $wp_query; echo "post_status=" . get_post_status(1) . PHP_EOL; echo "noindex=" . get_post_meta(1, "_wanderdu_seo_noindex", true) . PHP_EOL; echo "is_singular=" . (is_singular("post") ? "yes" : "no") . PHP_EOL; echo "wp_robots_hook=" . (has_action("wp_head", "wp_robots") ? "registered" : "missing") . PHP_EOL;'
+            exit 1
+          fi
           [[ "$robots" == *noindex* ]]
           [[ "$robots" == *follow* ]]
           test "$(grep -ioE '<meta name="robots"' "$WP_PATH/frontend.html" | wc -l)" -eq 1

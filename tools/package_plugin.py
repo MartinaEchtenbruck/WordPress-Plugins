@@ -9,7 +9,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'plugins/dist'
 REPO = 'https://github.com/MartinaEchtenbruck/WordPress-Plugins'
-NAMES = {'seo': 'Wander Dude SEO', 'stats': 'SweetChaos Stats', 'updater': 'SweetChaos Updater'}
+NAMES = {'seo': 'SweetChaos SEO', 'stats': 'SweetChaos Stats', 'updater': 'SweetChaos Updater'}
 EXTRA = {'seo': ['includes/editor.php', 'includes/abilities.php', 'includes/metadata.php', 'includes/schema.php', 'includes/social.php', 'CHANGELOG.md'],
          'stats': ['admin.php', 'stats.js'], 'updater': []}
 VERSION = r'(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)'

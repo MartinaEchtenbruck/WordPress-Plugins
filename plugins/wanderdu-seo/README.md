@@ -21,7 +21,8 @@ Die Metabox **SweetChaos SEO** steht bei Standardbeiträgen zur Verfügung:
 | Meta Description | Überschreibt den Textauszug bzw. die automatisch ermittelte Beschreibung. |
 | Fokus-Schlüsselwort | Redaktionelle Orientierung. Es wird nicht als veraltetes `meta keywords` ausgegeben und beeinflusst kein Ranking automatisch. |
 | Canonical-URL | Das Plugin verwendet automatisch die aktuelle WordPress-Permalink-URL. Diese wird im Editor als aktuell verwendete Canonical-URL angezeigt. Das optionale Feld darunter überschreibt sie nur bei Bedarf. Wird die Überschreibung gelöscht, greift wieder automatisch der aktuelle Permalink. |
-| Noindex | Optionaler Ausschluss dieses Beitrags aus Suchmaschinenindizes. Standard ist normales Indexieren. Der Beitrag bleibt öffentlich erreichbar. |\n| Social-Media-Bild | Optionales eigenes Bild aus der WordPress-Mediathek für Open Graph und X Cards. Ohne Auswahl wird automatisch das Beitragsbild verwendet. Entfernen der Auswahl stellt den Rückfall auf das Beitragsbild wieder her. |
+| Noindex | Optionaler Ausschluss dieses Beitrags aus Suchmaschinenindizes. Standard ist normales Indexieren. Der Beitrag bleibt öffentlich erreichbar. |
+| Social-Media-Bild | Optionales eigenes Bild aus der WordPress-Mediathek für Open Graph und X Cards. Ohne Auswahl wird automatisch das Beitragsbild verwendet. Entfernen der Auswahl stellt den Rückfall auf das Beitragsbild wieder her. |
 
 Leere Felder verwenden Rückfallwerte: SEO-Titel → WordPress-Beitragstitel; Meta Description → WordPress-Textauszug → erster geeigneter Absatz. Ein manuell gepflegter SEO-Textauszug wird für die Ausgabe auf 300 Zeichen begrenzt; der normale WordPress-Textauszug bleibt unverändert. Eingaben werden serverseitig bereinigt und nur mit gültigem Nonce sowie entsprechender Bearbeitungsberechtigung gespeichert. Die Metadaten sind für den WordPress-REST-Editor registriert.
 

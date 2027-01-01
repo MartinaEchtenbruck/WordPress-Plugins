@@ -1,5 +1,5 @@
 <?php
-namespace Wanderdu\\SEO;
+namespace Wanderdu\SEO;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -61,7 +61,7 @@ function schema( $d, $post ) {
     foreach ( array( 'category' => 'articleSection', 'post_tag' => 'keywords' ) as $tax => $key ) {
         $terms = get_the_terms( $post, $tax );
         if ( is_array( $terms ) ) {
-            $json[ $key ] = array_map( __NAMESPACE__ . '\\\\plain', wp_list_pluck( $terms, 'name' ) );
+            $json[ $key ] = array_map( __NAMESPACE__ . '\\plain', wp_list_pluck( $terms, 'name' ) );
         }
     }
 

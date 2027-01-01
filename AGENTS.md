@@ -13,6 +13,7 @@
 - Änderungen zunächst auf `develop/sweetch` prüfen. `main` bleibt der stabile Release-Zweig.
 - Feature-Branches werden per PR nach `develop/sweetch` integriert. Der Merge löst plugin-spezifische Dev-Prereleases aus; Stable-Releases entstehen ausschließlich nach freigegebenem Merge nach `main`.
 - Dev-Tags enden auf `-dev.N` und werden als GitHub-Prereleases veröffentlicht. Der Updater trennt Stable und Dev pro Plugin.
+- **Freigabe erfolgt release- und commit-genau:** Das Dev-Release-Tag bezeichnet den getesteten Quellstand. Für die Stable-Freigabe darf nicht einfach der jeweils aktuelle Stand von `develop/sweetch` nach `main` gemergt werden. Der Promotion-PR muss auf dem getesteten Release-Tag bzw. dessen Commit basieren und ausschließlich die ausdrücklich freigegebenen Änderungen enthalten. Bei gemischten oder später weiterentwickelten Commits sind die freigegebenen Änderungen in einem Promotion-Branch auf Basis von `main` gezielt zu übernehmen; anschließend ist zu prüfen, dass die ausgelieferten Plugin-Dateien dem getesteten Release entsprechen. Erst nach erfolgreichem PR und Merge nach `main` darf der Stable-Workflow laufen.
 
 ## Neue Plugins und Releases
 
@@ -23,6 +24,7 @@ Jedes neue Plugin muss mit der ersten Codeänderung vollständig in die gemeinsa
 3. In `.github/workflows/plugins.yml` die Release-Matrix erweitern und Pfadfilter sowie Syntaxprüfungen kontrollieren. Pull Requests prüfen, stabile Releases ausschließlich von `main` veröffentlichen.
 4. In `tools/test_packages.py` Erstversion, Folgeversion, unabhängige Versionierung und Paketinhalt abdecken. Vor dem Merge `python3 tools/test_packages.py` ausführen. Die ZIP muss reproduzierbar sein und genau einen Plugin-Ordner mit Laufzeitdateien und Dokumentation enthalten. Tests, Build-Werkzeuge und Geheimnisse ausschließen.
 5. Nach dem Release den Actions-Lauf, Tag, ZIP, README, Versionsheader und die separate SHA-256-Prüfsumme prüfen. Unveränderte Plugins dürfen kein neues Release erhalten.
+6. Jedes Dev- und Stable-Release erhält einen Git-Tag auf genau dem Commit, aus dem das Paket gebaut wurde. Tag, Release-Name, Quellcommit, ZIP und SHA-256 müssen zusammenpassen. Der Tag ist die unveränderliche Referenz für den getesteten bzw. veröffentlichten Stand; keine Tags nachträglich verschieben oder neu verwenden.
 
 ## Updater und Auslieferung
 

@@ -44,33 +44,19 @@ function schema( $d, $post ) {
             'name'  => $d['site'],
         );
         $logo_id = (int) get_theme_mod( 'custom_logo' );
-        if ( $logo_id ) {
-            $logo = wp_get_attachment_image_src( $logo_id, 'full' );
-            if ( $logo ) {
-                $json['publisher']['logo'] = array(
-                    '@type'      => 'ImageObject',
-                    'url'        => $logo[0],
-                    'contentUrl' => $logo[0],
-                    'width'      => array( '@type' => 'QuantitativeValue', 'value' => (int) $logo[1], 'unitCode' => 'E37' ),
-                    'height'     => array( '@type' => 'QuantitativeValue', 'value' => (int) $logo[2], 'unitCode' => 'E37' ),
-                );
-            }
+        $logo    = $logo_id ? wp_get_attachment_image_url( $logo_id, 'full' ) : false;
+        if ( $logo ) {
+            $json['publisher']['logo'] = array(
+                '@type' => 'ImageObject',
+                'url'   => $logo,
+            );
         }
     }
 
     if ( ! empty( $d['image'][0] ) ) {
-        $image = array(
-            '@type'      => 'ImageObject',
-            'url'        => $d['image'][0],
-            'contentUrl' => $d['image'][0],
-            'width'      => array( '@type' => 'QuantitativeValue', 'value' => (int) $d['image'][1], 'unitCode' => 'E37' ),
-            'height'     => array( '@type' => 'QuantitativeValue', 'value' => (int) $d['image'][2], 'unitCode' => 'E37' ),
-        );
-        if ( ! empty( $d['alt'] ) ) {
-            $image['description'] = $d['alt'];
-        }
-        $json['image'] = $image;
+        $json['image'] = $d['image'][0];
     }
+
 
     foreach ( array( 'category' => 'articleSection', 'post_tag' => 'keywords' ) as $tax => $key ) {
         $terms = get_the_terms( $post, $tax );

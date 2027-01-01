@@ -84,3 +84,15 @@ Der vollständige Zielumfang und die Reihenfolge stehen in [SEO-Plugin-Zielbild 
 - Feature-CI-Lauf `53110923684` sowie CI nach dem Merge `53110961459` erfolgreich: PHP-/JavaScript-Syntax, Paket-/Versionsprüfungen und Updater-ZIP-Build.
 - Dev-Release `wander-dude-seo-v1.0.5-dev.901` wurde erfolgreich veröffentlicht; ZIP und SHA-256 sind vorhanden.
 - Die Live-WordPress-Installation meldet weiterhin SEO `1.0.5-dev.801`; das neue Paket wurde noch nicht installiert. Gutenberg-/REST-/Frontend-Praxistests stehen aus. Kein Merge nach `main` und kein Stable-Release.
+
+
+## Wander Dude SEO – Social-Bild und Vorschau (PR #13 / #14)
+
+- PR #13 ergänzt die optionale Social-Bild-Auswahl pro Beitrag. Gespeichert wird die WordPress-Anhang-ID; ohne eigenes Social-Bild wird das Beitragsbild verwendet.
+- PR #14 korrigiert die Editor-Vorschau beim Entfernen eines eigenen Social-Bildes: Der Fallback bezieht sich ausdrücklich auf das Beitragsbild, nicht auf das zuvor ausgewählte Social-Bild.
+- Beide PRs wurden nach erfolgreicher CI per Squash-Merge nach `develop/sweetch` integriert. PR-CI für PR #14 (Run 53115756444), CI nach PR #14 (Run 53115847612) und Dev-Release-Workflow (Run 53115847617) waren erfolgreich.
+- Dev-Release: `wander-dude-seo-v1.0.5-dev.1301`, ZIP und SHA-256 vorhanden. Die Version wurde auf der Live-WordPress-Installation installiert.
+- API-Prüfung mit Entwurf ID 2867: eigenes Bild setzen und auslesen, Bild-URL auflösen, eigenes Bild entfernen und Rückkehr zum Beitragsbild-Fallback wurden erfolgreich geprüft. Der Testbeitrag wurde anschließend wiederhergestellt.
+- Die Gutenberg-Vorschau wurde manuell geprüft. Nach Entfernen des eigenen Social-Bildes springt sie korrekt auf das Beitragsbild zurück. Der Social-Bild-Schritt gilt damit auf der Dev-Installation als manuell bestätigt.
+- Noch nicht unabhängig geprüft ist der tatsächlich ausgelieferte öffentliche HTML-Quelltext mit Open-Graph- und X-Card-Tags. CI führt keine WordPress-Frontend-Integrationstests aus.
+- Kein Merge nach `main` und kein Stable-Release.

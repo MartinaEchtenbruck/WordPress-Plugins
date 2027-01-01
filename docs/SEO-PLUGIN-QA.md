@@ -21,24 +21,24 @@ Dieses Dokument definiert die Abschlussprüfung für den SEO-Plugin-Umfang auf `
 | QA-04 | Editor | Titel und Beschreibung ober-/unterhalb der Richtwerte testen | Richtwerte 50–60 bzw. 120–160 Zeichen sind Hinweise, keine Eingabegrenzen. | Offen |
 | QA-05 | Fallback | SEO-Titel nicht setzen | WordPress-Beitragstitel wird verwendet. | Bestanden – effektiver Fallback auf QA-Entwurf 2921 |
 | QA-06 | Fallback | Meta Description nicht setzen | WordPress-Auszug, andernfalls erster geeigneter Absatz; ohne geeignete Quelle keine erfundene Beschreibung. | Bestanden – Auszug-Fallback auf QA-Entwurf 2921 |
-| QA-07 | Canonical | Kein eigener Canonical-Wert | Aktueller WordPress-Permalink wird wirksam. | Offen |
+| QA-07 | Canonical | Kein eigener Canonical-Wert | Aktueller WordPress-Permalink wird wirksam. | Bestanden – Ginger Bug: effektiver Canonical = Permalink; Google-Canonical stimmt überein |
 | QA-08 | Canonical | Gültige absolute HTTP-/HTTPS-Canonical-URL setzen | Eigener Wert wird als effektive Canonical-URL verwendet. | Bestanden – Ability-Update auf QA-Entwurf 2921 |
 | QA-09 | Canonical | Ungültige URL eingeben bzw. Override löschen | Ungültiger Wert wird nicht ausgegeben; nach Löschen greift wieder der Permalink-Fallback. | Bestanden – ungültig abgewiesen, Löschen stellt Fallback her (QA-Entwurf 2921) |
-| QA-10 | Robots | Noindex nicht aktivieren | Robots-Direktive bleibt `index,follow`. | Offen |
+| QA-10 | Robots | Noindex nicht aktivieren | Robots-Direktive bleibt `index,follow`. | Bestanden – noindex=false; HTML ohne noindex/nofollow (max-image-preview:large) |
 | QA-11 | Robots | Noindex explizit aktivieren | Robots-Direktive lautet `noindex,follow`; Beitrag bleibt öffentlich erreichbar. | Offen |
-| QA-12 | Social Image | Eigenes Social-Bild setzen | Ausgewähltes Bild wird in Vorschau und Social-Metadaten wirksam. | Offen |
-| QA-13 | Social Image | Eigenes Social-Bild entfernen | Beitragsbild wird wieder als Fallback verwendet. | Offen |
+| QA-12 | Social Image | Eigenes Social-Bild setzen | Ausgewähltes Bild wird in Vorschau und Social-Metadaten wirksam. | Teilweise – gültige Bild-ID 2893 auf QA-Entwurf gespeichert; effektive Bild-URL und 1536×1024 bestätigt, Frontend-Ausgabe des Entwurfs nicht abrufbar |
+| QA-13 | Social Image | Eigenes Social-Bild entfernen | Beitragsbild wird wieder als Fallback verwendet. | Bestanden – Ginger Bug: social_image_id=0, Beitragsbild wird als effektives Bild verwendet |
 | QA-14 | Social Image | Weder eigenes Social-Bild noch Beitragsbild vorhanden | Es wird kein nicht vorhandenes Bild erfunden oder ausgegeben. | Offen |
-| QA-15 | Social Metadata | Frontend-Quelltext eines geeigneten Beitrags prüfen | Open-Graph- und X-Metadaten verwenden dieselben wirksamen Titel-, Beschreibungs-, URL- und Bildwerte; keine widersprüchlichen Duplikate. | Offen |
-| QA-16 | HTML | Frontend-Quelltext prüfen | Genau ein wirksamer Seitentitel und eine Meta Description; Canonical und Robots-Direktive entsprechen den gespeicherten Einstellungen. | Offen |
-| QA-17 | Structured Data | JSON-LD im Frontend-Quelltext prüfen | Valides `BlogPosting`; URL und `mainEntityOfPage` entsprechen der effektiven Canonical-URL. | Offen |
-| QA-18 | Structured Data | BlogPosting-Felder prüfen | Headline, Beschreibung, Veröffentlichungs-/Änderungsdatum, Sprache, Autor, Publisher sowie verfügbare Bild-, Kategorie- und Schlagwortwerte sind konsistent. Nicht verfügbare optionale Werte fehlen statt Platzhalter zu verwenden. | Offen |
+| QA-15 | Social Metadata | Frontend-Quelltext eines geeigneten Beitrags prüfen | Open-Graph- und X-Metadaten verwenden dieselben wirksamen Titel-, Beschreibungs-, URL- und Bildwerte; keine widersprüchlichen Duplikate. | Bestanden – aktueller Ginger-Bug-Quelltext: je ein OG-/X-Satz, Werte konsistent |
+| QA-16 | HTML | Frontend-Quelltext prüfen | Genau ein wirksamer Seitentitel und eine Meta Description; Canonical und Robots-Direktive entsprechen den gespeicherten Einstellungen. | Bestanden – 1 title, 1 description, 1 canonical, 1 robots-Tag; keine doppelten OG-Tags |
+| QA-17 | Structured Data | JSON-LD im Frontend-Quelltext prüfen | Valides `BlogPosting`; URL und `mainEntityOfPage` entsprechen der effektiven Canonical-URL. | Teilweise – genau ein JSON-LD-Block; JSON syntaktisch valide, `BlogPosting`, URL und `mainEntityOfPage` konsistent; kein externer Schema-Validator |
+| QA-18 | Structured Data | BlogPosting-Felder prüfen | Headline, Beschreibung, Veröffentlichungs-/Änderungsdatum, Sprache, Autor, Publisher sowie verfügbare Bild-, Kategorie- und Schlagwortwerte sind konsistent. Nicht verfügbare optionale Werte fehlen statt Platzhalter zu verwenden. | Teilweise – Kernfelder konsistent; Autorname ist `martina` (Login), Kategorien vorhanden, keine Schlagwörter/keywords; Publisher ohne Logo-Property |
 | QA-19 | Gutenberg | Entwurf speichern, Editor schließen und erneut öffnen | SEO-Metadaten, Canonical-, Noindex- und Bildauswahl bleiben korrekt erhalten; Vorschauen zeigen die wirksamen Werte. | Offen |
 | QA-20 | REST | Berechtigte REST-Lese-/Schreibvorgänge am QA-Entwurf prüfen | Registrierte Metadaten sind lesbar/schreibbar; ungültige Canonicals werden abgewiesen bzw. bereinigt. | Teilweise – REST-GET (context=edit) bestätigt Metadaten; REST-Schreibroute hier nicht freigegeben |
 | QA-21 | Abilities API | Berechtigungen und Eingabevalidierung prüfen | Objektbezogene `edit_post`-Prüfung greift; unberechtigte Benutzer können weder lesen noch schreiben; ungültige atomare Updates speichern keine Teiländerungen. | Teilweise – gültige Updates, Feldbeibehaltung, Löschen und atomare Ablehnung ungültiger Canonical-/Bildwerte bestanden; Rechteprüfung offen |
-| QA-22 | Konflikte | Aktive SEO-Plugins und Theme-Ausgabe inventarisieren | Bei erkannten Yoast-, Rank Math-, The SEO Framework-, AIOSEO- oder SEOPress-Konstanten pausiert die eigene Ausgabe. Theme-/sonstige Plugin-Duplikate separat kontrollieren. | Offen |
-| QA-23 | Kompatibilität | Ausgabe mit aktivem Theme und tatsächlicher Plugin-Kombination prüfen | Keine doppelten oder widersprüchlichen SEO-Tags; Filter `wanderdu_seo_enabled` kann die Ausgabe bei Bedarf abschalten. | Offen |
-| QA-24 | Grenzen | Seiten, Archive, CPTs, Feeds, Vorschauen und Einbettungen auf Plugin-Ausgabe prüfen | Plugin verwaltet ausschließlich die vorgesehenen veröffentlichten, nicht passwortgeschützten Standardbeiträge. | Offen |
+| QA-22 | Konflikte | Aktive SEO-Plugins und Theme-Ausgabe inventarisieren | Bei erkannten Yoast-, Rank Math-, The SEO Framework-, AIOSEO- oder SEOPress-Konstanten pausiert die eigene Ausgabe. Theme-/sonstige Plugin-Duplikate separat kontrollieren. | Bestanden für aktuelle Live-Konfiguration – keine weitere aktive SEO-Erweiterung; Flexblog-OG-Callback deaktiviert |
+| QA-23 | Kompatibilität | Ausgabe mit aktivem Theme und tatsächlicher Plugin-Kombination prüfen | Keine doppelten oder widersprüchlichen SEO-Tags; Filter `wanderdu_seo_enabled` kann die Ausgabe bei Bedarf abschalten. | Bestanden für Ginger-Bug-Frontend – genau ein OG-Block, SEO-Plugin liefert die Metadaten |
+| QA-24 | Grenzen | Seiten, Archive, CPTs, Feeds, Vorschauen und Einbettungen auf Plugin-Ausgabe prüfen | Plugin verwaltet ausschließlich die vorgesehenen veröffentlichten, nicht passwortgeschützten Standardbeiträge. | Teilweise – veröffentlichter Standardbeitrag geprüft; Seiten, Archive, Feeds, CPTs und Einbettungen offen |
 
 ## Bereits dokumentierte automatisierte Prüfungen
 
@@ -53,6 +53,13 @@ Die Plugin-Dokumentation nennt Erkennung über Versionskonstanten von Yoast SEO,
 ## Ergänzendes Live-Testprotokoll – 2027-01-01
 
 **Umgebung:** SweetChaos-Produktivsystem; WordPress 7.2; Flexblog Child 1.5.1; Wander Dude SEO `1.0.5-dev.1501`; WordPress Abilities API verfügbar. Alle Schreibtests liefen ausschließlich auf einem eigens angelegten QA-Entwurf (Post-ID 2921), nicht auf einem veröffentlichten Beitrag.
+
+**Zusätzliche Frontend- und Konfigurationsprüfungen:**
+- Aktuelle Live-Konfiguration: Wander Dude SEO `1.0.5-dev.1501`, SweetChaos Updater `1.0.6-dev.801`; beide aktiv, automatische Updates eingeschaltet, derzeit kein Update angeboten. Vier aktive Plugins gelistet; darunter keine weitere SEO-Erweiterung.
+- Aktueller HTML-Quelltext des Ginger-Bug-Beitrags (Post 2817): genau ein `<title>`, eine Meta Description, ein Canonical-Link, ein Robots-Tag, ein Open-Graph-Block und ein X-Card-Satz. Kein `noindex` oder `nofollow`. OG- und X-Titel/Beschreibung/Bild stimmen überein.
+- BlogPosting-JSON-LD: genau ein Script-Block. JSON erfolgreich syntaktisch geparst. `@type=BlogPosting`; `url`, `@id` und `mainEntityOfPage.@id` referenzieren denselben Beitrag bzw. dessen Article-ID. Headline, Beschreibung, Datum, Sprache, Autor, Publisher, Bild und Kategorien vorhanden. Kein externer Schema.org-Validator ausgeführt.
+- Gültige Social-Image-ID 2893 auf QA-Entwurf 2921 gespeichert; Ability lieferte das erwartete Bild mit URL und 1536×1024. Öffentliche HTML-Ausgabe des privaten QA-Entwurfs konnte mit dem verfügbaren Browserzugriff nicht abgerufen werden.
+- Der aktuelle Theme-/Plugin-Konfliktcheck: Flexblog-OG-Callback ist deaktiviert; in der aktiven Plugin-Liste keine zusätzliche SEO-Erweiterung. Der geprüfte Frontend-Quelltext enthält keine doppelten OG-Tags.
 
 **Ausgeführt und bestanden:**
 - QA-Entwurf angelegt und SEO-Ausgangswerte gelesen: leerer SEO-Titel fällt auf den WordPress-Titel zurück; leere Meta Description fällt auf den WordPress-Auszug zurück; Canonical fällt auf den Permalink zurück; Noindex ist standardmäßig false.
@@ -74,6 +81,13 @@ Die Plugin-Dokumentation nennt Erkennung über Versionskonstanten von Yoast SEO,
 - Kein Social-Image-Upload-/gültiges Attachment-Setzen. Der ungültige Attachment-Wert wurde getestet.
 
 Die Live-Tests belegen damit einen Teil der Abilities-/Metadatenlogik, nicht die vollständige Ausführung des Smoke-Testskripts oder die gesamte Abschluss-QA.
+
+
+**Ergänzende Google-Search-Console-Prüfung (2027-01-01):**
+- Ginger Bug, Gästebaum, Hermannteig, Stockbrot und Windeltorte: alle fünf URL-Prüfungen mit Status PASS, „Submitted and indexed“, robots.txt ALLOWED, erfolgreichem Seitenabruf und übereinstimmendem Google-/User-Canonical.
+- Für diese URLs meldet die URL-Prüfung keine Rich Results. Das ist keine Aussage gegen das vorhandene `BlogPosting`-Markup, da damit nicht automatisch ein Rich-Result-Typ nachgewiesen wird.
+- Search-Analytics-Abfrage `last_28d` lieferte tatsächlich nur Daten für 2026-12-30 (33 Query-/Page-Zeilen, 0 Klicks); daraus lässt sich kein belastbarer 28-Tage-Trend ableiten. Die Windsor-Testversion erlaubt nur die letzten 30 Tage.
+- Sitemap-Übersicht: `https://sweetchaos.de/sitemap.xml` zuletzt am 2025-04-08 heruntergeladen, 0 Fehler/0 Warnungen. Zusätzlich ist eine alte `http://www.sweetchaos.de/sitemap.xml`-Einreichung vorhanden (letzter Download 2018-05-27, 1 Fehler/6 Warnungen). Das ist ein Website-/Search-Console-Wartungspunkt, kein Plugin-QA-Fehler.
 
 ## Ergebnisprotokoll
 

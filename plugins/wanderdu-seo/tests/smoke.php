@@ -298,14 +298,11 @@ if ( in_array( $case, array( 'ability-update', 'ability-invalid-social-image', '
             if ( 'ability-update' === $case ) {
                 update_post_meta( $post_id, '_wanderdu_seo_title', 'Existing title' );
                 update_post_meta( $post_id, '_wanderdu_seo_description', 'Keep this description' );
-                $attachment_id = wp_insert_post( array(
-                    'post_type'      => 'attachment',
-                    'post_status'    => 'inherit',
-                    'post_mime_type' => 'image/jpeg',
-                    'post_title'     => 'SEO smoke test image',
-                ), true );
-                wanderdu_seo_test_assert( ! is_wp_error( $attachment_id ) && $attachment_id, 'Could not create temporary image attachment.' );
-                wanderdu_seo_test_assert( wp_attachment_is_image( $attachment_id ), 'Temporary attachment is not recognized as an image.' );
+                $attachment_id = (int) get_post_thumbnail_id( $post_id );
+                wanderdu_seo_test_assert(
+                    $attachment_id && wp_attachment_is_image( $attachment_id ),
+                    'Test post ID 1 must have a valid featured image attachment.'
+                );
 
                 $result = \Wanderdu\SEO\update_post_seo_ability( array(
                     'post_id'         => $post_id,
@@ -340,9 +337,6 @@ if ( in_array( $case, array( 'ability-update', 'ability-invalid-social-image', '
         }
     } finally {
         wanderdu_seo_test_restore_meta( $post_id, $snapshot );
-        if ( $attachment_id && ! is_wp_error( $attachment_id ) ) {
-            wp_delete_attachment( $attachment_id, true );
-        }
         wp_set_current_user( $old_user );
     }
     echo "OK\n";

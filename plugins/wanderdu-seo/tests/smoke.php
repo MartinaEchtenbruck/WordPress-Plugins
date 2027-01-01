@@ -144,6 +144,35 @@ if ( 'rest-canonical-sanitizer' === $case ) {
     return;
 }
 
+if ( 'rest-canonical' === $case ) {
+    $post_id = 1;
+    $key = '_wanderdu_seo_canonical_url';
+    $snapshot = wanderdu_seo_test_meta_snapshot( $post_id, array( $key ) );
+    $post = get_post( $post_id );
+    wanderdu_seo_test_assert( $post && 'post' === $post->post_type, 'Test post ID 1 must be a standard post.' );
+    $old_user = get_current_user_id();
+    try {
+        wp_set_current_user( (int) $post->post_author );
+        wanderdu_seo_test_assert( current_user_can( 'edit_post', $post_id ), 'Test user cannot edit post 1.' );
+        $request = new \\WP_REST_Request( 'POST', '/wp/v2/posts/' . $post_id );
+        $request->set_param( 'meta', array( $key => 'https://example.com/rest-canonical/' ) );
+        $response = rest_do_request( $request );
+        wanderdu_seo_test_assert( ! is_wp_error( $response ) && 200 === $response->get_status(), 'REST API rejected a valid canonical URL.' );
+        wanderdu_seo_test_assert( 'https://example.com/rest-canonical/' === get_post_meta( $post_id, $key, true ), 'REST API did not save the valid canonical URL.' );
+
+        $request = new \\WP_REST_Request( 'POST', '/wp/v2/posts/' . $post_id );
+        $request->set_param( 'meta', array( $key => 'javascript:alert(1)' ) );
+        $response = rest_do_request( $request );
+        wanderdu_seo_test_assert( ! is_wp_error( $response ) && 200 === $response->get_status(), 'REST API request failed unexpectedly for a sanitized invalid URL.' );
+        wanderdu_seo_test_assert( '' === get_post_meta( $post_id, $key, true ), 'REST API persisted an invalid canonical URL.' );
+    } finally {
+        wanderdu_seo_test_restore_meta( $post_id, $snapshot );
+        wp_set_current_user( $old_user );
+    }
+    echo "OK\\n";
+    return;
+}
+
 if ( 'canonical' === $case ) {
     $post_id = 1;
     $key = '_wanderdu_seo_canonical_url';

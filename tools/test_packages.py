@@ -30,6 +30,7 @@ class Packages(TestCase):
                         self.assertIn("'_wanderdu_seo_canonical_url'", abilities)
                         self.assertIn("'_wanderdu_seo_noindex'", abilities)
                         self.assertIn("'canonical_url'", abilities)
+                        self.assertIn("__NAMESPACE__ . '\\\\sanitize_canonical_url'", abilities)
                         self.assertIn("'noindex'", abilities)
                         metadata = z.read(folder+'includes/metadata.php').decode()
                         self.assertIn('function canonical_url', metadata)

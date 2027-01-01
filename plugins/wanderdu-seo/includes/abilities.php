@@ -260,7 +260,7 @@ function update_post_seo_ability( $input ) {
         'seo_title'        => array( '_wanderdu_seo_title', 'sanitize_text_field', 200 ),
         'meta_description' => array( '_wanderdu_seo_description', 'sanitize_textarea_field', 300 ),
         'focus_keyword'    => array( '_wanderdu_seo_focus_keyword', 'sanitize_text_field', 100 ),
-        'canonical_url'    => array( '_wanderdu_seo_canonical_url', 'sanitize_canonical_url', 2048 ),
+        'canonical_url'    => array( '_wanderdu_seo_canonical_url', __NAMESPACE__ . '\\sanitize_canonical_url', 2048 ),
         'noindex'          => array( '_wanderdu_seo_noindex', 'rest_sanitize_boolean', 1 ),
     );
 

@@ -80,4 +80,7 @@ Der vollständige Zielumfang und die Reihenfolge stehen in [SEO-Plugin-Zielbild 
 - Ein Beitrag kann ausdrücklich auf `noindex` gesetzt werden. Standard bleibt Indexierung; Links bleiben `follow`.
 - Es gibt bewusst keinen `nofollow`-Schalter. Er ist für normale Blogbeiträge nicht erforderlich und wird bei Bedarf anhand eines konkreten Anwendungsfalls neu bewertet.
 - Canonical und Noindex werden im Beitragseditor, über REST-Metadaten und über die eng begrenzten SEO-Abilities angeboten.
-- Umsetzung erfolgt auf `feature/seo-canonical-indexing`. PR #10: CI-Lauf 53058260709 erfolgreich (PHP-/JavaScript-Syntax, Paket-/Versionsprüfungen und Updater-ZIP-Build). Noch nicht nach `develop/sweetch` integriert und nicht auf der WordPress-Seite getestet.
+- PR #10 wurde nach erfolgreicher Prüfung per Squash-Merge am 2027-01-01 nach `develop/sweetch` integriert (Merge-Commit `42d0cbfb707659e85738450206645776b2790189`).
+- Feature-CI-Lauf `53110923684` sowie CI nach dem Merge `53110961459` erfolgreich: PHP-/JavaScript-Syntax, Paket-/Versionsprüfungen und Updater-ZIP-Build.
+- Dev-Release `wander-dude-seo-v1.0.5-dev.901` wurde erfolgreich veröffentlicht; ZIP und SHA-256 sind vorhanden.
+- Die Live-WordPress-Installation meldet weiterhin SEO `1.0.5-dev.801`; das neue Paket wurde noch nicht installiert. Gutenberg-/REST-/Frontend-Praxistests stehen aus. Kein Merge nach `main` und kein Stable-Release.

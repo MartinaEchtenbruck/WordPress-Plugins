@@ -155,6 +155,7 @@ if ( 'canonical' === $case ) {
         update_post_meta( $post_id, $key, $custom );
         $data = metadata( $post );
         wanderdu_seo_test_assert( $custom === $data['canonical'], 'Custom canonical URL was not used in metadata.' );
+        wanderdu_seo_test_assert( $custom === filter_canonical_url( get_permalink( $post ), $post ), 'WordPress Core canonical filter does not use the custom canonical URL.' );
         ob_start();
         social( $data );
         schema( $data, $post );

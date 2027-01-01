@@ -240,7 +240,6 @@ function get_post_seo_ability( $input ) {
             'focus_keyword'    => (string) get_post_meta( $post->ID, '_wanderdu_seo_focus_keyword', true ),
             'canonical_url'    => (string) get_post_meta( $post->ID, '_wanderdu_seo_canonical_url', true ),
             'noindex'          => is_noindex( $post ),
-                'social_image_id'  => (int) get_post_meta( $post->ID, '_wanderdu_seo_social_image_id', true ),
             'social_image_id'  => (int) get_post_meta( $post->ID, '_wanderdu_seo_social_image_id', true ),
         ),
         'effective'  => metadata( $post ),

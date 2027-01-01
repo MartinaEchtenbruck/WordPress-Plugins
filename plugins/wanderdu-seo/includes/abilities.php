@@ -286,6 +286,9 @@ function update_post_seo_ability( $input ) {
         if ( 'social_image_id' === $input_key && absint( $input[ $input_key ] ) > 0 && 0 === $value ) {
             return new \WP_Error( 'wanderdu_seo_invalid_social_image', __( 'Social image must be an image attachment in the media library.', 'wanderdu-seo' ), array( 'status' => 400 ) );
         }
+        if ( 'social_image_id' === $input_key && 0 === $value ) {
+            $value = '';
+        }
         if ( 'canonical_url' === $input_key && '' !== trim( (string) $input[ $input_key ] ) && '' === $value ) {
             return new \WP_Error( 'wanderdu_seo_invalid_canonical', __( 'Canonical URL must be an absolute HTTP or HTTPS URL without embedded credentials.', 'wanderdu-seo' ), array( 'status' => 400 ) );
         }

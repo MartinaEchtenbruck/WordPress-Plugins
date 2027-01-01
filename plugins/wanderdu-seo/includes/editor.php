@@ -43,6 +43,8 @@ function render_editor_box( $post ) {
     $canonical = canonical_url( $post );
     $noindex = is_noindex( $post );
     $social_image_id = (int) get_post_meta( $post->ID, '_wanderdu_seo_social_image_id', true );
+    $featured_image_id = (int) get_post_thumbnail_id( $post );
+    $featured_image = $featured_image_id ? wp_get_attachment_image_url( $featured_image_id, 'large' ) : '';
     $effective_image_id = social_image_id( $post );
     $image = $effective_image_id ? wp_get_attachment_image_url( $effective_image_id, 'large' ) : '';
     $fallback_title = get_the_title( $post );
@@ -72,7 +74,7 @@ function render_editor_box( $post ) {
         <input type="hidden" id="wanderdu-seo-social-image-id" name="wanderdu_seo_social_image_id" value="<?php echo esc_attr( $social_image_id ); ?>">
         <button type="button" class="button" id="wanderdu-seo-select-social-image"><?php esc_html_e( 'Eigenes Social-Media-Bild auswählen', 'wanderdu-seo' ); ?></button>
         <button type="button" class="button" id="wanderdu-seo-clear-social-image" <?php disabled( ! $social_image_id ); ?>><?php esc_html_e( 'Eigenes Bild entfernen', 'wanderdu-seo' ); ?></button>
-        <span class="description" id="wanderdu-seo-social-image-source"><?php echo $social_image_id ? esc_html__( 'Eigenes Social-Media-Bild', 'wanderdu-seo' ) : esc_html__( 'Automatisch verwendetes Beitragsbild', 'wanderdu-seo' ); ?></span></p>
+        <span class="description" id="wanderdu-seo-social-image-source"><?php echo $social_image_id ? esc_html__( 'Eigenes Social-Media-Bild', 'wanderdu-seo' ) : ( $featured_image ? esc_html__( 'Automatisch verwendetes Beitragsbild', 'wanderdu-seo' ) : esc_html__( 'Kein Bild ausgewählt', 'wanderdu-seo' ) ); ?></span></p>
         <div id="wanderdu-seo-social-image-preview" style="max-width:620px;margin:8px 0 16px">
             <?php if ( $image ) : ?><img src="<?php echo esc_url( $image ); ?>" alt="" style="display:block;width:100%;max-width:620px;height:180px;object-fit:cover"><?php else : ?><p class="description"><?php esc_html_e( 'Kein Social-Media-Bild verfügbar. Wähle ein eigenes Bild oder lege ein Beitragsbild fest.', 'wanderdu-seo' ); ?></p><?php endif; ?>
         </div>
@@ -109,11 +111,11 @@ function render_editor_box( $post ) {
         const cardImage=document.getElementById('wanderdu-seo-social-card-image');
         const source=document.getElementById('wanderdu-seo-social-image-source');
         const clearButton=document.getElementById('wanderdu-seo-clear-social-image');
-        const fallbackImage=<?php echo wp_json_encode( $image, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
+        const fallbackImage=<?php echo wp_json_encode( $featured_image, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
         function showImage(url,isCustom){
             const markup=url?'<img src="'+String(url).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="" style="display:block;width:100%;height:180px;object-fit:cover">':'<p class="description">Kein Social-Media-Bild verfügbar. Wähle ein eigenes Bild oder lege ein Beitragsbild fest.</p>';
             imagePreview.innerHTML=markup; cardImage.innerHTML=url?markup:'';
-            source.textContent=isCustom?'Eigenes Social-Media-Bild':'Automatisch verwendetes Beitragsbild';
+            source.textContent=isCustom?'Eigenes Social-Media-Bild':(url?'Automatisch verwendetes Beitragsbild':'Kein Bild ausgewählt');
             clearButton.disabled=!isCustom;
         }
         document.getElementById('wanderdu-seo-select-social-image').addEventListener('click',function(){

@@ -28,7 +28,8 @@ function render_editor_box( $post ) {
     $title = get_post_meta( $post->ID, '_wanderdu_seo_title', true );
     $description = get_post_meta( $post->ID, '_wanderdu_seo_description', true );
     $keyword = get_post_meta( $post->ID, '_wanderdu_seo_focus_keyword', true );
-    $canonical = get_post_meta( $post->ID, '_wanderdu_seo_canonical_url', true );
+    $canonical_override = get_post_meta( $post->ID, '_wanderdu_seo_canonical_url', true );
+    $canonical = canonical_url( $post );
     $noindex = is_noindex( $post );
     $fallback_title = get_the_title( $post );
     $fallback_description = description( $post );
@@ -45,9 +46,12 @@ function render_editor_box( $post ) {
         <p><label for="wanderdu-seo-keyword"><strong><?php esc_html_e( 'Fokus-Schlüsselwort', 'wanderdu-seo' ); ?></strong></label><br>
         <input class="widefat" type="text" id="wanderdu-seo-keyword" name="wanderdu_seo_focus_keyword" maxlength="100" value="<?php echo esc_attr( $keyword ); ?>">
         <span class="description"><?php esc_html_e( 'Nur redaktionelle Orientierung; wird nicht als Meta-Keyword ausgegeben.', 'wanderdu-seo' ); ?></span></p>
-        <p><label for="wanderdu-seo-canonical"><strong><?php esc_html_e( 'Canonical-URL', 'wanderdu-seo' ); ?></strong></label><br>
-        <input class="widefat" type="url" id="wanderdu-seo-canonical" name="wanderdu_seo_canonical_url" value="<?php echo esc_attr( $canonical ); ?>" placeholder="<?php echo esc_attr( get_permalink( $post ) ); ?>">
-        <span class="description"><?php esc_html_e( 'Leer lassen, um die normale Beitrags-URL zu verwenden. Nur setzen, wenn dieser Beitrag eine andere maßgebliche URL hat.', 'wanderdu-seo' ); ?></span></p>
+        <p><strong><?php esc_html_e( 'Aktuell verwendete Canonical-URL', 'wanderdu-seo' ); ?></strong><br>
+        <code style="display:block;overflow-wrap:anywhere;padding:8px 10px;background:#f6f7f7"><?php echo esc_html( $canonical ); ?></code>
+        <span class="description"><?php esc_html_e( 'Standardmäßig wird automatisch die aktuelle WordPress-Beitrags-URL verwendet.', 'wanderdu-seo' ); ?></span></p>
+        <p><label for="wanderdu-seo-canonical"><strong><?php esc_html_e( 'Abweichende Canonical-URL (optional)', 'wanderdu-seo' ); ?></strong></label><br>
+        <input class="widefat" type="url" id="wanderdu-seo-canonical" name="wanderdu_seo_canonical_url" value="<?php echo esc_attr( $canonical_override ); ?>" placeholder="<?php esc_attr_e( 'Leer lassen, um die automatische URL zu verwenden', 'wanderdu-seo' ); ?>">
+        <span class="description"><?php esc_html_e( 'Nur ausfüllen, wenn derselbe Inhalt unter einer anderen maßgeblichen URL erreichbar ist. Wird der Wert gelöscht, verwendet das Plugin wieder automatisch die WordPress-Beitrags-URL.', 'wanderdu-seo' ); ?></span></p>
         <p><label><input type="checkbox" name="wanderdu_seo_noindex" value="1" <?php checked( $noindex ); ?>>
         <?php esc_html_e( 'Diesen Beitrag nicht in Suchmaschinen indexieren (noindex)', 'wanderdu-seo' ); ?></label><br>
         <span class="description"><?php esc_html_e( 'Der Beitrag bleibt öffentlich erreichbar. Diese Einstellung ist kein Zugriffsschutz. Links bleiben standardmäßig crawlbar (follow).', 'wanderdu-seo' ); ?></span></p>

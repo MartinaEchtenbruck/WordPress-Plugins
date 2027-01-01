@@ -47,7 +47,7 @@ Dieses Dokument beschreibt den angestrebten Funktionsumfang des Plugins. Es tren
 
 - [ ] **Separate Social-Titel und Social-Beschreibung pro Beitrag**: Derzeit verwenden Open Graph und X Cards die wirksamen SEO-Werte für Titel und Beschreibung. Bei nachgewiesenem redaktionellem Bedarf können eigenständige Felder ergänzt werden. Dann Editor-Vorschau, REST-/Abilities-Schnittstelle, Fallbacks und Tests gemeinsam erweitern. Bis dahin keine parallelen oder redundanten Felder einführen.
 
-**Bewusste Abgrenzung:** Der Alternativtext des Beitragsbildes wird in der WordPress-Mediathek gepflegt und vom Plugin nur übernommen, sofern vorhanden. Das ist keine fehlende SEO-Plugin-Funktion. Die bestehende Redaktionscheckliste weist bereits auf die Prüfung des Alt-Textes hin; deshalb wird dafür kein zweiter Plugin-Todo angelegt. Beim Ginger-Bug-Beitrag ist der Alt-Text des aktuellen Beitragsbildes noch leer und sollte redaktionell in WordPress ergänzt werden.
+**Bewusste Abgrenzung:** Der Alternativtext des Beitragsbildes wird in der WordPress-Mediathek gepflegt und vom Plugin nur übernommen, sofern vorhanden. Das ist keine fehlende SEO-Plugin-Funktion. Die bestehende Redaktionscheckliste weist bereits auf die Prüfung des Alt-Textes hin; deshalb wird dafür kein Plugin-Todo angelegt. Die übergreifende redaktionelle Prüfung wird im SweetChaos-Blog-Arbeitsplan geführt.
 
 ## Status
 

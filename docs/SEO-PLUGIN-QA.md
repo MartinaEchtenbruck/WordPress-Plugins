@@ -25,10 +25,10 @@ Dieses Dokument definiert die Abschlussprüfung für den SEO-Plugin-Umfang auf `
 | QA-08 | Canonical | Gültige absolute HTTP-/HTTPS-Canonical-URL setzen | Eigener Wert wird als effektive Canonical-URL verwendet. | Bestanden – Ability-Update auf QA-Entwurf 2921 |
 | QA-09 | Canonical | Ungültige URL eingeben bzw. Override löschen | Ungültiger Wert wird nicht ausgegeben; nach Löschen greift wieder der Permalink-Fallback. | Bestanden – ungültig abgewiesen, Löschen stellt Fallback her (QA-Entwurf 2921) |
 | QA-10 | Robots | Noindex nicht aktivieren | Robots-Direktive bleibt `index,follow`. | Bestanden – noindex=false; HTML ohne noindex/nofollow (max-image-preview:large) |
-| QA-11 | Robots | Noindex explizit aktivieren | Robots-Direktive lautet `noindex,follow`; Beitrag bleibt öffentlich erreichbar. | Offen |
-| QA-12 | Social Image | Eigenes Social-Bild setzen | Ausgewähltes Bild wird in Vorschau und Social-Metadaten wirksam. | Teilweise – gültige Bild-ID 2893 auf QA-Entwurf gespeichert; effektive Bild-URL und 1536×1024 bestätigt, Frontend-Ausgabe des Entwurfs nicht abrufbar |
+| QA-11 | Robots | Noindex explizit aktivieren | Robots-Direktive lautet `noindex,follow`; Beitrag bleibt öffentlich erreichbar. | Teilweise – noindex=true auf QA-Entwurf 2923 gespeichert, REST-GET bestätigt `_wanderdu_seo_noindex=true`; tatsächlicher öffentlicher HTML-Tag nicht abrufbar |
+| QA-12 | Social Image | Eigenes Social-Bild setzen | Ausgewähltes Bild wird in Vorschau und Social-Metadaten wirksam. | Teilweise – gültige Bild-ID 2893 auf QA-Entwurf 2923 gespeichert; effektives Bild mit URL und 1536×1024 bestätigt, REST-GET bestätigt Metawert; Frontend-Ausgabe/Vorschau nicht abrufbar |
 | QA-13 | Social Image | Eigenes Social-Bild entfernen | Beitragsbild wird wieder als Fallback verwendet. | Bestanden – Ginger Bug: social_image_id=0, Beitragsbild wird als effektives Bild verwendet |
-| QA-14 | Social Image | Weder eigenes Social-Bild noch Beitragsbild vorhanden | Es wird kein nicht vorhandenes Bild erfunden oder ausgegeben. | Offen |
+| QA-14 | Social Image | Weder eigenes Social-Bild noch Beitragsbild vorhanden | Es wird kein nicht vorhandenes Bild erfunden oder ausgegeben. | Bestanden – QA-Entwurf 2923 ohne Beitragsbild und mit social_image_id=0 liefert `effective.image=false` |
 | QA-15 | Social Metadata | Frontend-Quelltext eines geeigneten Beitrags prüfen | Open-Graph- und X-Metadaten verwenden dieselben wirksamen Titel-, Beschreibungs-, URL- und Bildwerte; keine widersprüchlichen Duplikate. | Bestanden – aktueller Ginger-Bug-Quelltext: je ein OG-/X-Satz, Werte konsistent |
 | QA-16 | HTML | Frontend-Quelltext prüfen | Genau ein wirksamer Seitentitel und eine Meta Description; Canonical und Robots-Direktive entsprechen den gespeicherten Einstellungen. | Bestanden – 1 title, 1 description, 1 canonical, 1 robots-Tag; keine doppelten OG-Tags |
 | QA-17 | Structured Data | JSON-LD im Frontend-Quelltext prüfen | Valides `BlogPosting`; URL und `mainEntityOfPage` entsprechen der effektiven Canonical-URL. | Teilweise – genau ein JSON-LD-Block; JSON syntaktisch valide, `BlogPosting`, URL und `mainEntityOfPage` konsistent; kein externer Schema-Validator |
@@ -59,6 +59,12 @@ Die Plugin-Dokumentation nennt Erkennung über Versionskonstanten von Yoast SEO,
 - Der aktuelle Branch `develop/sweetch` steht auf `b2fa154fb544d38f4973331547df1908789af0bd`, sechs Commits nach dem Release-Quellcommit. Der Commitvergleich zeigt ausschließlich Dokumentations-/README-/Smoke-Test-/Package-Test-Dateien; keine Plugin-Laufzeitdatei wurde seit dem Release verändert. Damit entspricht der installierte Runtime-Code dem aktuellen Runtime-Quellstand des Dev-Branches; die Dokumentations- und Testdateien sind inzwischen weiterentwickelt.
 - GitHub Actions für den Release-Quellcommit: Workflow „WordPress plugins“ erfolgreich (PHP-/JavaScript-Syntax, Paket-/Versionsregeln, Updater-ZIP-Build); Workflow „Plugin Dev Releases“ erfolgreich (Quell-/Manifestvalidierung, SEO-Dev-Paketbau und Release). Das Smoke-Skript selbst wurde in diesen Workflows nicht ausgeführt.
 
+**Ergänzende technische Live-Prüfung – QA-Entwurf 2923 (2027-01-01):**
+- Ausschließlich einen neuen Entwurf verwendet; kein veröffentlichter Beitrag geändert.
+- `noindex=true` gespeichert und per Ability-Read sowie REST-GET (`context=edit`, HTTP 200) als `_wanderdu_seo_noindex=true` bestätigt. Anschließend auf `false` zurückgesetzt und erneut bestätigt. Der öffentliche HTML-Quelltext der Vorschau konnte mit dem verfügbaren Browserzugriff nicht abgerufen werden; `<meta name="robots">` mit `noindex,follow` ist daher nicht als Frontend-Ausgabe verifiziert.
+- Gültiges Social Image (Attachment-ID 2893) gespeichert; effektive Bild-URL und Abmessungen 1536×1024 wurden zurückgegeben. REST-GET bestätigte `_wanderdu_seo_social_image_id=2893`. Anschließend `social_image_id=0` gesetzt; ohne Beitragsbild ergab sich `effective.image=false` – kein erfundenes Fallback-Bild.
+- Privaten Vorschau-Link erstellt, der Abrufversuch über den verfügbaren Browser schlug fehl. Link danach ausdrücklich widerrufen. QA-Entwurf 2923 anschließend in den Papierkorb verschoben; Status `trash` verifiziert.
+
 **Zusätzliche Frontend- und Konfigurationsprüfungen:**
 - Aktuelle Live-Konfiguration: Wander Dude SEO `1.0.5-dev.1501`, SweetChaos Updater `1.0.6-dev.801`; beide aktiv, automatische Updates eingeschaltet, derzeit kein Update angeboten. Vier aktive Plugins gelistet; darunter keine weitere SEO-Erweiterung.
 - Aktueller HTML-Quelltext des Ginger-Bug-Beitrags (Post 2817): genau ein `<title>`, eine Meta Description, ein Canonical-Link, ein Robots-Tag, ein Open-Graph-Block und ein X-Card-Satz. Kein `noindex` oder `nofollow`. OG- und X-Titel/Beschreibung/Bild stimmen überein.
@@ -83,7 +89,7 @@ Die Plugin-Dokumentation nennt Erkennung über Versionskonstanten von Yoast SEO,
 - REST-Schreibzugriff war in der verfügbaren WordPress-REST-Verbindung nicht freigegeben; die Route `/wp/v2/posts/{id}` war dort nur für GET gelistet. Deshalb keine Behauptung eines bestandenen REST-Schreibtests.
 - Die Abilities-Berechtigungsprüfung mit einem nicht berechtigten Benutzer wurde nicht ausgeführt. Die direkte Update-Ability wurde als berechtigter Benutzer geprüft.
 - Keine Gutenberg-UI-/Nonce-Tests und kein öffentliches HTML für den temporären Entwurf; kein Test der tatsächlichen Robots-Ausgabe bei aktiviertem Noindex.
-- Kein Upload einer neuen Mediendatei. Ein bereits vorhandenes gültiges Bildattachment (ID 2893) wurde auf dem QA-Entwurf gesetzt und als effektives Bild zurückgelesen; die öffentliche Frontend-Vorschau des Entwurfs blieb nicht abrufbar.
+- Kein Upload einer neuen Mediendatei. Ein bereits vorhandenes gültiges Bildattachment (ID 2893) wurde auf QA-Entwurf 2923 gesetzt und als effektives Bild zurückgelesen; die öffentliche Frontend-Vorschau des Entwurfs blieb nicht abrufbar.
 
 Die Live-Tests belegen damit einen Teil der Abilities-/Metadatenlogik, nicht die vollständige Ausführung des Smoke-Testskripts oder die gesamte Abschluss-QA.
 

@@ -61,7 +61,7 @@ if ( 'hooks' === $case ) {
 
 if ( in_array( $case, array( 'editor-save', 'editor-invalid-nonce', 'editor-no-capability' ), true ) ) {
     $post_id = 1;
-    $keys = array( '_wanderdu_seo_title', '_wanderdu_seo_description', '_wanderdu_seo_focus_keyword', '_wanderdu_seo_canonical_url', '_wanderdu_seo_noindex' );
+    $keys = array( '_wanderdu_seo_title', '_wanderdu_seo_description', '_wanderdu_seo_focus_keyword', '_wanderdu_seo_canonical_url', '_wanderdu_seo_noindex', '_wanderdu_seo_social_image_id' );
     $snapshot = wanderdu_seo_test_meta_snapshot( $post_id, $keys );
     $old_user = get_current_user_id();
     $post = get_post( $post_id );
@@ -78,6 +78,7 @@ if ( in_array( $case, array( 'editor-save', 'editor-invalid-nonce', 'editor-no-c
                 'wanderdu_seo_focus_keyword' => '  Fokus <i>Wort</i>  ',
                 'wanderdu_seo_canonical_url' => 'https://example.com/kanonische-seite/',
                 'wanderdu_seo_noindex' => '1',
+                'wanderdu_seo_social_image_id' => (string) get_post_thumbnail_id( $post_id ),
             );
             call_user_func( 'Wanderdu\\SEO\\save_editor_meta', $post_id );
             wanderdu_seo_test_assert( 'SEO Titel' === get_post_meta( $post_id, '_wanderdu_seo_title', true ), 'SEO title was not sanitized and saved.' );
@@ -85,6 +86,7 @@ if ( in_array( $case, array( 'editor-save', 'editor-invalid-nonce', 'editor-no-c
             wanderdu_seo_test_assert( 'Fokus Wort' === get_post_meta( $post_id, '_wanderdu_seo_focus_keyword', true ), 'Focus keyword was not sanitized and saved.' );
             wanderdu_seo_test_assert( 'https://example.com/kanonische-seite/' === get_post_meta( $post_id, '_wanderdu_seo_canonical_url', true ), 'Canonical URL was not saved.' );
             wanderdu_seo_test_assert( '1' === (string) get_post_meta( $post_id, '_wanderdu_seo_noindex', true ), 'Noindex flag was not saved.' );
+            wanderdu_seo_test_assert( (string) get_post_thumbnail_id( $post_id ) === (string) get_post_meta( $post_id, '_wanderdu_seo_social_image_id', true ), 'Social image attachment ID was not saved.' );
 
             $_POST = array(
                 'wanderdu_seo_nonce' => wp_create_nonce( 'wanderdu_seo_save' ),
@@ -133,6 +135,22 @@ if ( in_array( $case, array( 'editor-save', 'editor-invalid-nonce', 'editor-no-c
     return;
 }
 
+
+if ( 'social-image' === $case ) {
+    $post = get_post( 1 );
+    wanderdu_seo_test_assert( $post instanceof WP_Post, 'Test post ID 1 must be a standard post.' );
+    $featured = (int) get_post_thumbnail_id( $post );
+    wanderdu_seo_test_assert( 0 === sanitize_social_image_id( 0 ), 'Empty social image ID should clear the override.' );
+    if ( $featured ) {
+        wanderdu_seo_test_assert( $featured === sanitize_social_image_id( $featured ), 'A valid image attachment was rejected.' );
+        update_post_meta( $post->ID, '_wanderdu_seo_social_image_id', $featured );
+        wanderdu_seo_test_assert( $featured === social_image_id( $post ), 'Custom social image was not selected.' );
+    }
+    delete_post_meta( $post->ID, '_wanderdu_seo_social_image_id' );
+    wanderdu_seo_test_assert( $featured === social_image_id( $post ), 'Featured-image fallback was not restored.' );
+    echo "OK\\n";
+    return;
+}
 
 if ( 'rest-canonical-sanitizer' === $case ) {
     wanderdu_seo_test_assert( 'https://example.com/canonical/' === sanitize_canonical_url( 'https://example.com/canonical/' ), 'Valid HTTPS canonical URL was rejected.' );

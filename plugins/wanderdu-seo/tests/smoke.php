@@ -251,7 +251,26 @@ if ( 'canonical' === $case ) {
 }
 
 if ( 'robots-noindex' === $case ) {
-    if ( in_array( $case, array( 'ability-update', 'ability-invalid-social-image', 'ability-forbidden' ), true ) ) {
+    global $wp_query;
+    $wp_query = new WP_Query( array( 'p' => 1, 'post_type' => 'post' ) );
+    $post = $wp_query->get_queried_object();
+    wanderdu_seo_test_assert( $post instanceof WP_Post, 'Test post ID 1 must be a standard post.' );
+    $snapshot = wanderdu_seo_test_meta_snapshot( $post->ID, array( '_wanderdu_seo_noindex' ) );
+    try {
+        delete_post_meta( $post->ID, '_wanderdu_seo_noindex' );
+        $default = filter_robots( array( 'index' => true, 'follow' => true ) );
+        wanderdu_seo_test_assert( ! isset( $default['noindex'] ) && ! empty( $default['index'] ) && ! empty( $default['follow'] ), 'Default robots behavior must remain index,follow.' );
+        update_post_meta( $post->ID, '_wanderdu_seo_noindex', '1' );
+        $marked = filter_robots( array( 'index' => true, 'follow' => true ) );
+        wanderdu_seo_test_assert( ! isset( $marked['index'] ) && ! empty( $marked['noindex'] ) && ! empty( $marked['follow'] ), 'Noindex must not disable follow.' );
+    } finally {
+        wanderdu_seo_test_restore_meta( $post->ID, $snapshot );
+    }
+    echo "OK\n";
+    return;
+}
+
+if ( in_array( $case, array( 'ability-update', 'ability-invalid-social-image', 'ability-forbidden' ), true ) ) {
     $post_id = 1;
     $keys = array( '_wanderdu_seo_title', '_wanderdu_seo_description', '_wanderdu_seo_focus_keyword', '_wanderdu_seo_canonical_url', '_wanderdu_seo_noindex', '_wanderdu_seo_social_image_id' );
     $snapshot = wanderdu_seo_test_meta_snapshot( $post_id, $keys );
@@ -306,8 +325,8 @@ if ( 'robots-noindex' === $case ) {
                 wanderdu_seo_test_assert( 'Keep this description' === get_post_meta( $post_id, '_wanderdu_seo_description', true ), 'Clearing one field changed an omitted field.' );
             } else {
                 $result = update_post_seo_ability( array(
-                    'post_id'   => $post_id,
-                    'seo_title' => 'Must not be partially saved',
+                    'post_id'         => $post_id,
+                    'seo_title'       => 'Must not be partially saved',
                     'social_image_id' => 99999999,
                 ) );
                 wanderdu_seo_test_assert( is_wp_error( $result ) && 'wanderdu_seo_invalid_social_image' === $result->get_error_code(), 'Invalid social image did not return the expected error.' );
@@ -325,25 +344,6 @@ if ( 'robots-noindex' === $case ) {
             wp_delete_attachment( $attachment_id, true );
         }
         wp_set_current_user( $old_user );
-    }
-    echo "OK\n";
-    return;
-}
-
-global $wp_query;
-    $wp_query = new WP_Query( array( 'p' => 1, 'post_type' => 'post' ) );
-    $post = $wp_query->get_queried_object();
-    wanderdu_seo_test_assert( $post instanceof WP_Post, 'Test post ID 1 must be a standard post.' );
-    $snapshot = wanderdu_seo_test_meta_snapshot( $post->ID, array( '_wanderdu_seo_noindex' ) );
-    try {
-        delete_post_meta( $post->ID, '_wanderdu_seo_noindex' );
-        $default = filter_robots( array( 'index' => true, 'follow' => true ) );
-        wanderdu_seo_test_assert( ! isset( $default['noindex'] ) && ! empty( $default['index'] ) && ! empty( $default['follow'] ), 'Default robots behavior must remain index,follow.' );
-        update_post_meta( $post->ID, '_wanderdu_seo_noindex', '1' );
-        $marked = filter_robots( array( 'index' => true, 'follow' => true ) );
-        wanderdu_seo_test_assert( ! isset( $marked['index'] ) && ! empty( $marked['noindex'] ) && ! empty( $marked['follow'] ), 'Noindex must not disable follow.' );
-    } finally {
-        wanderdu_seo_test_restore_meta( $post->ID, $snapshot );
     }
     echo "OK\n";
     return;

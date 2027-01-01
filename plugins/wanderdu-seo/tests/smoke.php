@@ -143,14 +143,14 @@ if ( 'social-image' === $case ) {
     $snapshot = wanderdu_seo_test_meta_snapshot( $post->ID, array( $key ) );
     $featured = (int) get_post_thumbnail_id( $post );
     try {
-        wanderdu_seo_test_assert( 0 === sanitize_social_image_id( 0 ), 'Empty social image ID should clear the override.' );
+        wanderdu_seo_test_assert( 0 === \Wanderdu\SEO\sanitize_social_image_id( 0 ), 'Empty social image ID should clear the override.' );
         if ( $featured ) {
-            wanderdu_seo_test_assert( $featured === sanitize_social_image_id( $featured ), 'A valid image attachment was rejected.' );
+            wanderdu_seo_test_assert( $featured === \Wanderdu\SEO\sanitize_social_image_id( $featured ), 'A valid image attachment was rejected.' );
             update_post_meta( $post->ID, $key, $featured );
-            wanderdu_seo_test_assert( $featured === social_image_id( $post ), 'Custom social image was not selected.' );
+            wanderdu_seo_test_assert( $featured === \Wanderdu\SEO\social_image_id( $post ), 'Custom social image was not selected.' );
         }
         delete_post_meta( $post->ID, $key );
-        wanderdu_seo_test_assert( $featured === social_image_id( $post ), 'Featured-image fallback was not restored.' );
+        wanderdu_seo_test_assert( $featured === \Wanderdu\SEO\social_image_id( $post ), 'Featured-image fallback was not restored.' );
     } finally {
         wanderdu_seo_test_restore_meta( $post->ID, $snapshot );
     }
@@ -159,10 +159,10 @@ if ( 'social-image' === $case ) {
 }
 
 if ( 'rest-canonical-sanitizer' === $case ) {
-    wanderdu_seo_test_assert( 'https://example.com/canonical/' === sanitize_canonical_url( 'https://example.com/canonical/' ), 'Valid HTTPS canonical URL was rejected.' );
-    wanderdu_seo_test_assert( 'http://example.com/canonical' === sanitize_canonical_url( 'http://example.com/canonical' ), 'Valid HTTP canonical URL was rejected.' );
+    wanderdu_seo_test_assert( 'https://example.com/canonical/' === \Wanderdu\SEO\sanitize_canonical_url( 'https://example.com/canonical/' ), 'Valid HTTPS canonical URL was rejected.' );
+    wanderdu_seo_test_assert( 'http://example.com/canonical' === \Wanderdu\SEO\sanitize_canonical_url( 'http://example.com/canonical' ), 'Valid HTTP canonical URL was rejected.' );
     foreach ( array( 'javascript:alert(1)', '/relative/path/', 'https://user:pass@example.com/' ) as $invalid ) {
-        wanderdu_seo_test_assert( '' === sanitize_canonical_url( $invalid ), 'Invalid canonical URL was accepted: ' . $invalid );
+        wanderdu_seo_test_assert( '' === \Wanderdu\SEO\sanitize_canonical_url( $invalid ), 'Invalid canonical URL was accepted: ' . $invalid );
     }
     echo "OK\n";
     return;
@@ -200,9 +200,9 @@ if ( 'rest-canonical' === $case ) {
 if ( 'schema-article' === $case ) {
     $post = get_post( 1 );
     wanderdu_seo_test_assert( $post instanceof WP_Post && 'post' === $post->post_type, 'Test post ID 1 must be a standard post.' );
-    $data = metadata( $post );
+    $data = \Wanderdu\SEO\metadata( $post );
     ob_start();
-    schema( $data, $post );
+    \Wanderdu\SEO\schema( $data, $post );
     $html = ob_get_clean();
     preg_match( '~<script type="application/ld\\+json">(.*?)</script>~s', $html, $matches );
     $json = json_decode( $matches[1] ?? '', true );
@@ -232,17 +232,17 @@ if ( 'canonical' === $case ) {
     try {
         $custom = 'https://example.com/canonical-target/';
         update_post_meta( $post_id, $key, $custom );
-        $data = metadata( $post );
+        $data = \Wanderdu\SEO\metadata( $post );
         wanderdu_seo_test_assert( $custom === $data['canonical'], 'Custom canonical URL was not used in metadata.' );
-        wanderdu_seo_test_assert( $custom === filter_canonical_url( get_permalink( $post ), $post ), 'WordPress Core canonical filter does not use the custom canonical URL.' );
+        wanderdu_seo_test_assert( $custom === \Wanderdu\SEO\filter_canonical_url( get_permalink( $post ), $post ), 'WordPress Core canonical filter does not use the custom canonical URL.' );
         ob_start();
-        social( $data );
-        schema( $data, $post );
+        \Wanderdu\SEO\social( $data );
+        \Wanderdu\SEO\schema( $data, $post );
         $html = ob_get_clean();
         wanderdu_seo_test_assert( false !== strpos( $html, 'property="og:url" content="' . $custom . '"' ), 'Open Graph URL does not use the canonical URL.' );
         wanderdu_seo_test_assert( false !== strpos( $html, '"mainEntityOfPage":{"@type":"WebPage","@id":"' . $custom . '"}' ), 'BlogPosting mainEntityOfPage does not use the canonical URL.' );
         delete_post_meta( $post_id, $key );
-        wanderdu_seo_test_assert( get_permalink( $post ) === canonical_url( $post ), 'Canonical fallback does not use the WordPress permalink.' );
+        wanderdu_seo_test_assert( get_permalink( $post ) === \Wanderdu\SEO\canonical_url( $post ), 'Canonical fallback does not use the WordPress permalink.' );
     } finally {
         wanderdu_seo_test_restore_meta( $post_id, $snapshot );
     }
@@ -258,10 +258,10 @@ if ( 'robots-noindex' === $case ) {
     $snapshot = wanderdu_seo_test_meta_snapshot( $post->ID, array( '_wanderdu_seo_noindex' ) );
     try {
         delete_post_meta( $post->ID, '_wanderdu_seo_noindex' );
-        $default = filter_robots( array( 'index' => true, 'follow' => true ) );
+        $default = \Wanderdu\SEO\filter_robots( array( 'index' => true, 'follow' => true ) );
         wanderdu_seo_test_assert( ! isset( $default['noindex'] ) && ! empty( $default['index'] ) && ! empty( $default['follow'] ), 'Default robots behavior must remain index,follow.' );
         update_post_meta( $post->ID, '_wanderdu_seo_noindex', '1' );
-        $marked = filter_robots( array( 'index' => true, 'follow' => true ) );
+        $marked = \Wanderdu\SEO\filter_robots( array( 'index' => true, 'follow' => true ) );
         wanderdu_seo_test_assert( ! isset( $marked['index'] ) && ! empty( $marked['noindex'] ) && ! empty( $marked['follow'] ), 'Noindex must not disable follow.' );
     } finally {
         wanderdu_seo_test_restore_meta( $post->ID, $snapshot );
@@ -282,11 +282,11 @@ if ( in_array( $case, array( 'ability-update', 'ability-invalid-social-image', '
     try {
         if ( 'ability-forbidden' === $case ) {
             wp_set_current_user( 0 );
-            $result = get_post_seo_ability( array( 'post_id' => $post_id ) );
+            $result = \Wanderdu\SEO\get_post_seo_ability( array( 'post_id' => $post_id ) );
             wanderdu_seo_test_assert( is_wp_error( $result ) && 'wanderdu_seo_forbidden' === $result->get_error_code(), 'Read ability did not reject a user without edit_post capability.' );
-            $result = update_post_seo_ability( array( 'post_id' => $post_id, 'seo_title' => 'Must not be saved' ) );
+            $result = \Wanderdu\SEO\update_post_seo_ability( array( 'post_id' => $post_id, 'seo_title' => 'Must not be saved' ) );
             wanderdu_seo_test_assert( is_wp_error( $result ) && 'wanderdu_seo_forbidden' === $result->get_error_code(), 'Update ability did not reject a user without edit_post capability.' );
-            $listed = list_posts_seo_ability( array( 'post_status' => get_post_status( $post_id ), 'per_page' => 50 ) );
+            $listed = \Wanderdu\SEO\list_posts_seo_ability( array( 'post_status' => get_post_status( $post_id ), 'per_page' => 50 ) );
             wanderdu_seo_test_assert(
                 ! is_wp_error( $listed ) && 0 === count( $listed['items'] ),
                 'List ability returned a post the current user cannot edit.'
@@ -298,16 +298,13 @@ if ( in_array( $case, array( 'ability-update', 'ability-invalid-social-image', '
             if ( 'ability-update' === $case ) {
                 update_post_meta( $post_id, '_wanderdu_seo_title', 'Existing title' );
                 update_post_meta( $post_id, '_wanderdu_seo_description', 'Keep this description' );
-                $attachment_id = wp_insert_post( array(
-                    'post_type'      => 'attachment',
-                    'post_status'    => 'inherit',
-                    'post_mime_type' => 'image/jpeg',
-                    'post_title'     => 'SEO smoke test image',
-                ), true );
-                wanderdu_seo_test_assert( ! is_wp_error( $attachment_id ) && $attachment_id, 'Could not create temporary image attachment.' );
-                wanderdu_seo_test_assert( wp_attachment_is_image( $attachment_id ), 'Temporary attachment is not recognized as an image.' );
+                $attachment_id = (int) get_post_thumbnail_id( $post_id );
+                wanderdu_seo_test_assert(
+                    $attachment_id && wp_attachment_is_image( $attachment_id ),
+                    'Test post ID 1 must have a valid featured image attachment.'
+                );
 
-                $result = update_post_seo_ability( array(
+                $result = \Wanderdu\SEO\update_post_seo_ability( array(
                     'post_id'         => $post_id,
                     'seo_title'       => 'Updated title',
                     'noindex'         => true,
@@ -319,12 +316,12 @@ if ( in_array( $case, array( 'ability-update', 'ability-invalid-social-image', '
                 wanderdu_seo_test_assert( '1' === get_post_meta( $post_id, '_wanderdu_seo_noindex', true ), 'Noindex was not saved.' );
                 wanderdu_seo_test_assert( (string) $attachment_id === get_post_meta( $post_id, '_wanderdu_seo_social_image_id', true ), 'Social image attachment ID was not saved.' );
 
-                $result = update_post_seo_ability( array( 'post_id' => $post_id, 'seo_title' => '' ) );
+                $result = \Wanderdu\SEO\update_post_seo_ability( array( 'post_id' => $post_id, 'seo_title' => '' ) );
                 wanderdu_seo_test_assert( ! is_wp_error( $result ), 'Explicitly clearing an SEO title failed.' );
                 wanderdu_seo_test_assert( ! metadata_exists( 'post', $post_id, '_wanderdu_seo_title' ), 'Explicitly empty SEO title was not cleared.' );
                 wanderdu_seo_test_assert( 'Keep this description' === get_post_meta( $post_id, '_wanderdu_seo_description', true ), 'Clearing one field changed an omitted field.' );
             } else {
-                $result = update_post_seo_ability( array(
+                $result = \Wanderdu\SEO\update_post_seo_ability( array(
                     'post_id'         => $post_id,
                     'seo_title'       => 'Must not be partially saved',
                     'social_image_id' => 99999999,
@@ -340,9 +337,6 @@ if ( in_array( $case, array( 'ability-update', 'ability-invalid-social-image', '
         }
     } finally {
         wanderdu_seo_test_restore_meta( $post_id, $snapshot );
-        if ( $attachment_id && ! is_wp_error( $attachment_id ) ) {
-            wp_delete_attachment( $attachment_id, true );
-        }
         wp_set_current_user( $old_user );
     }
     echo "OK\n";
@@ -359,7 +353,7 @@ if ( 'ability-invalid-canonical' === $case ) {
     try {
         wp_set_current_user( (int) $post->post_author );
         wanderdu_seo_test_assert( current_user_can( 'edit_post', $post_id ), 'Test user cannot edit post 1.' );
-        $result = update_post_seo_ability( array(
+        $result = \Wanderdu\SEO\update_post_seo_ability( array(
             'post_id' => $post_id,
             'seo_title' => 'Must not be partially saved',
             'canonical_url' => 'javascript:alert(1)',

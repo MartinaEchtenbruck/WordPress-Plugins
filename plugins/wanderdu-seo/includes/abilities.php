@@ -276,18 +276,18 @@ function update_post_seo_ability( $input ) {
         }
 
         $value = call_user_func( $config[1], $input[ $input_key ] );
-        if ( 'noindex' === $input_key ) {
+        if ( 'social_image_id' === $input_key ) {
+            $value = absint( $value );
+            if ( absint( $input[ $input_key ] ) > 0 && 0 === $value ) {
+                return new \\WP_Error( 'wanderdu_seo_invalid_social_image', __( 'Social image must be an image attachment in the media library.', 'wanderdu-seo' ), array( 'status' => 400 ) );
+            }
+            $value = $value ? (string) $value : '';
+        } elseif ( 'noindex' === $input_key ) {
             $value = $value ? '1' : '';
         } else {
             $value = function_exists( 'mb_substr' ) ? mb_substr( $value, 0, $config[2] ) : substr( $value, 0, $config[2] );
         }
 
-        if ( 'social_image_id' === $input_key && absint( $input[ $input_key ] ) > 0 && 0 === $value ) {
-            return new \WP_Error( 'wanderdu_seo_invalid_social_image', __( 'Social image must be an image attachment in the media library.', 'wanderdu-seo' ), array( 'status' => 400 ) );
-        }
-        if ( 'social_image_id' === $input_key && 0 === $value ) {
-            $value = '';
-        }
         if ( 'canonical_url' === $input_key && '' !== trim( (string) $input[ $input_key ] ) && '' === $value ) {
             return new \WP_Error( 'wanderdu_seo_invalid_canonical', __( 'Canonical URL must be an absolute HTTP or HTTPS URL without embedded credentials.', 'wanderdu-seo' ), array( 'status' => 400 ) );
         }
@@ -362,6 +362,7 @@ function list_posts_seo_ability( $input ) {
                 'focus_keyword'    => (string) get_post_meta( $post->ID, '_wanderdu_seo_focus_keyword', true ),
                 'canonical_url'    => (string) get_post_meta( $post->ID, '_wanderdu_seo_canonical_url', true ),
                 'noindex'          => is_noindex( $post ),
+                'social_image_id'  => (int) get_post_meta( $post->ID, '_wanderdu_seo_social_image_id', true ),
             ),
         );
     }

@@ -42,7 +42,7 @@ Dieses Dokument definiert die Abschlussprüfung für den SEO-Plugin-Umfang auf `
 
 ## Bereits dokumentierte automatisierte Prüfungen
 
-Laut bisherigem Entwicklungsstand sind CI-/Regressionstests für Canonical-Validierung, Noindex-Standard und -Override, Social-Image-Fallback, REST-/Abilities-Validierung sowie BlogPosting-Daten erfolgreich gelaufen. Die genauen Einzelresultate der früheren Läufe sind in den jeweiligen PRs/Workflow-Runs nachzulesen. Diese Tests ersetzen nicht die noch offenen manuellen Frontend-Prüfungen in QA-15 bis QA-18.
+CI-/Regressionstests für Canonical-Validierung, Noindex-Standard und -Override, Social-Image-Fallback, REST-/Abilities-Validierung sowie BlogPosting-Daten sind erfolgreich gelaufen. PR #20 ergänzt die Ability-Smoke-Fälle für Mehrfeld-Updates, ausgelassene und explizit gelöschte Werte, ungültige Bild-Attachments sowie fehlende `edit_post`-Berechtigungen. Der CI-Lauf nach Merge von PR #20 war erfolgreich; der eigenständige WordPress-Smoke-Lauf in einer entbehrlichen Installation ist damit nicht ersetzt. Die genauen Einzelresultate der früheren Läufe sind in den jeweiligen PRs/Workflow-Runs nachzulesen. Diese Tests ersetzen nicht die noch offenen manuellen Frontend-Prüfungen in QA-15 bis QA-18.
 
 Die Plugin-Dokumentation beschreibt zusätzlich Smoke-Testfälle für Hooks, Editor-Speichern, ungültigen Nonce, fehlende Berechtigungen, Fallbacks und Konflikte. Das dortige Smoke-Skript ist ausdrücklich für eine isolierte WordPress-Installation vorgesehen und darf nicht unverändert auf der produktiven SweetChaos-Website ausgeführt werden.
 

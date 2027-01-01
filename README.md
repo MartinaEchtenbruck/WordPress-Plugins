@@ -18,7 +18,7 @@ Für die erstmalige Installation unter **Plugins → Neues Plugin hinzufügen �
 
 ## Entwicklungs- und Release-Prozess
 
-Entwicklung erfolgt in Feature-Branches. Ein PR-Merge nach `develop/sweetch` löst ausschließlich für betroffene Plugins separate Dev-Prereleases aus. Die WordPress-Updater-Einstellung wählt je Plugin Stable oder Dev. Erst nach manuellem Blog-Test und ausdrücklicher Freigabe wird nach `main` gemergt; dort entstehen Stable-Releases. CI verändert keine WordPress-Installation.
+Entwicklung erfolgt ausschließlich in Feature-Branches. Ein PR-Merge nach `develop/sweetch` löst ausschließlich für betroffene Plugins separate Dev-Prereleases aus. Jedes Release erhält einen Git-Tag auf dem exakten Build-Commit; dieser Tag identifiziert den getesteten Stand. Nach manuellem Blog-Test wird nur dieser freigegebene Stand nach `main` promoted – niemals ungeprüft der inzwischen weitergelaufene Dev-Branch. Der Promotion-PR basiert auf `main` und übernimmt nur die freigegebenen Änderungen; bei gemischten Commits werden sie gezielt isoliert und die Plugin-Dateien gegen das Dev-Release geprüft. Nach Merge nach `main` entstehen Stable-Releases mit eigenem Tag, ZIP und SHA-256. CI verändert keine WordPress-Installation.
 
 ## Releases
 

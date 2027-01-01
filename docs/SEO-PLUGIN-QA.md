@@ -54,6 +54,11 @@ Die Plugin-Dokumentation nennt Erkennung über Versionskonstanten von Yoast SEO,
 
 **Umgebung:** SweetChaos-Produktivsystem; WordPress 7.2; Flexblog Child 1.5.1; Wander Dude SEO `1.0.5-dev.1501`; WordPress Abilities API verfügbar. Alle Schreibtests liefen ausschließlich auf einem eigens angelegten QA-Entwurf (Post-ID 2921), nicht auf einem veröffentlichten Beitrag.
 
+**Release- und Quellstand-Nachweis:**
+- Die installierte Version `1.0.5-dev.1501` entspricht dem GitHub-Dev-Release-Tag `wander-dude-seo-v1.0.5-dev.1501`. Das Release nennt Quellcommit `acf4b52cfc1687a9ba98d473de51392e8e05669a`.
+- Der aktuelle Branch `develop/sweetch` steht auf `b2fa154fb544d38f4973331547df1908789af0bd`, sechs Commits nach dem Release-Quellcommit. Der Commitvergleich zeigt ausschließlich Dokumentations-/README-/Smoke-Test-/Package-Test-Dateien; keine Plugin-Laufzeitdatei wurde seit dem Release verändert. Damit entspricht der installierte Runtime-Code dem aktuellen Runtime-Quellstand des Dev-Branches; die Dokumentations- und Testdateien sind inzwischen weiterentwickelt.
+- GitHub Actions für den Release-Quellcommit: Workflow „WordPress plugins“ erfolgreich (PHP-/JavaScript-Syntax, Paket-/Versionsregeln, Updater-ZIP-Build); Workflow „Plugin Dev Releases“ erfolgreich (Quell-/Manifestvalidierung, SEO-Dev-Paketbau und Release). Das Smoke-Skript selbst wurde in diesen Workflows nicht ausgeführt.
+
 **Zusätzliche Frontend- und Konfigurationsprüfungen:**
 - Aktuelle Live-Konfiguration: Wander Dude SEO `1.0.5-dev.1501`, SweetChaos Updater `1.0.6-dev.801`; beide aktiv, automatische Updates eingeschaltet, derzeit kein Update angeboten. Vier aktive Plugins gelistet; darunter keine weitere SEO-Erweiterung.
 - Aktueller HTML-Quelltext des Ginger-Bug-Beitrags (Post 2817): genau ein `<title>`, eine Meta Description, ein Canonical-Link, ein Robots-Tag, ein Open-Graph-Block und ein X-Card-Satz. Kein `noindex` oder `nofollow`. OG- und X-Titel/Beschreibung/Bild stimmen überein.
@@ -74,7 +79,7 @@ Die Plugin-Dokumentation nennt Erkennung über Versionskonstanten von Yoast SEO,
 **Bereinigung:** Der QA-Entwurf 2921 wurde nach den Tests in den Papierkorb verschoben. Er wurde nicht veröffentlicht. Der ursprüngliche Beitrag 1 und alle bestehenden veröffentlichten Beiträge blieben unangetastet.
 
 **Nicht ausgeführt / Einschränkungen:**
-- Das Repository-Smoke-Skript wurde nicht auf Produktion gestartet. Es setzt WP-CLI (`wp eval-file`) voraus; diese Verbindung stellt keinen Server-Shell-/WP-CLI-Zugang bereit. Außerdem erstellt der Ability-Smoke-Fall ein temporäres Attachment ohne Dateiinhalt und verlangt anschließend `wp_attachment_is_image()`. Dieses Setup ist nicht ohne Vorprüfung als produktionssicher anzusehen.
+- Das Repository-Smoke-Skript wurde nicht ausgeführt. Es setzt WP-CLI (`wp eval-file`) und Server-Shell-Zugriff voraus; diese Verbindung stellt beides nicht bereit. Das Skript ist ausdrücklich für eine entbehrliche WordPress-Installation vorgesehen, weil mehrere Fälle Metadaten von Beitrag ID 1 vorübergehend verändern und anschließend wiederherstellen; der Ability-Fall erstellt zusätzlich einen temporären Attachment-Datensatz und löscht ihn im `finally`-Block.
 - REST-Schreibzugriff war in der verfügbaren WordPress-REST-Verbindung nicht freigegeben; die Route `/wp/v2/posts/{id}` war dort nur für GET gelistet. Deshalb keine Behauptung eines bestandenen REST-Schreibtests.
 - Die Abilities-Berechtigungsprüfung mit einem nicht berechtigten Benutzer wurde nicht ausgeführt. Die direkte Update-Ability wurde als berechtigter Benutzer geprüft.
 - Keine Gutenberg-UI-/Nonce-Tests und kein öffentliches HTML für den temporären Entwurf; kein Test der tatsächlichen Robots-Ausgabe bei aktiviertem Noindex.

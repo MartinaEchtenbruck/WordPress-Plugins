@@ -18,8 +18,8 @@ Dieses Dokument beschreibt den angestrebten Funktionsumfang des Plugins. Es tren
 | SEO-Metadaten | SEO-Titel, Meta Description und Fokus-Schlüsselwort mit nachvollziehbaren Fallbacks |
 | Indexierung | Standardmäßig indexierbare Beiträge; gezielte Option, einen einzelnen Beitrag auf `noindex` zu setzen |
 | Canonical | Standardmäßig die WordPress-Permalink-URL; optional eine explizit gepflegte Canonical-URL |
-| Social Metadata | Open Graph und X Cards; Featured Image als Standard, später optional ein separates Social-Bild |
-| Vorschauen | Google-Suchergebnis- und Social-Vorschau; später klarere getrennte Plattformdarstellung |
+| Social Metadata | Open Graph und X Cards; optionales separates Social-Bild mit Fallback auf Beitragsbild |
+| Vorschauen | Google-Suchergebnis- und Social-Vorschau mit wirksamer Bildauswahl und Fallback |
 | Strukturierte Daten | Valides BlogPosting mit Titel, Beschreibung, URL, Bild, Autor, Publisher und Datumsangaben; Recipe-Schema nur als spätere, eigenständige Erweiterung |
 | Redaktion | Zeichenhinweise, sichtbare Fallback-Informationen und verständliche Feldbeschreibungen; kein undurchsichtiger Gesamtscore |
 | Schnittstellen | REST-Metadaten und eng begrenzte Abilities API mit objektbezogenen Berechtigungen |
@@ -37,8 +37,8 @@ Dieses Dokument beschreibt den angestrebten Funktionsumfang des Plugins. Es tren
 ## Reihenfolge
 
 1. **Canonical und Indexierungssteuerung**: Canonical-Fallback auf Permalink, optionales Canonical-Feld, explizites Noindex pro Beitrag, Editor-/REST-/Abilities-API-Unterstützung, Tests und Dokumentation.
-2. **Social-Bild und Vorschauen**: optionales Social-Bild pro Beitrag, klare Open-Graph-/X-Vorschau und Fallback auf Beitragsbild.
-3. **Strukturierte Daten**: BlogPosting-Ausgabe vervollständigen und validieren; Recipe-Schema separat entscheiden.
+2. **Social-Bild und Vorschauen**: optionales Social-Bild pro Beitrag, klare Open-Graph-/X-Vorschau und Fallback auf Beitragsbild. Abgeschlossen auf `develop/sweetch` mit PR #13 und PR #14; Dev-Release `1.0.5-dev.1301` manuell in WordPress geprüft.
+3. **Strukturierte Daten**: BlogPosting-Ausgabe vervollständigen und validieren; Recipe-Schema separat entscheiden. Dies ist der nächste Umsetzungsschritt.
 4. **Editor-Qualität**: Zeichenhinweise, Fallback-Status und verständlichere Vorschauen.
 5. **Konfiguration**: nur falls nach den Kernfunktionen tatsächlich globale Einstellungen erforderlich sind.
 6. **Abschluss-QA**: Gutenberg-/REST-Speichern, Frontend-Quelltext, strukturierte Daten, Konflikte mit anderen Plugins/Themes und Verhalten bei fehlenden Daten.
@@ -46,6 +46,8 @@ Dieses Dokument beschreibt den angestrebten Funktionsumfang des Plugins. Es tren
 ## Status
 
 - Vorhanden: SEO-Titel, Meta Description, Fokus-Schlüsselwort, Fallbacks, einfache Google-/Social-Vorschau, Open Graph, X Cards, BlogPosting, REST-Metadaten und vier eng begrenzte Abilities.
-- Implementiert auf `develop/sweetch`; Dev-Release `1.0.5-dev.901` veröffentlicht. In Arbeit: Praxistest in WordPress (Gutenberg, REST, Canonical-Ausgabe, Robots-Direktiven und Abilities).
-- Geplant: Schritte 2 bis 6.
+- Schritt 1 (Canonical und Indexierungssteuerung): auf `develop/sweetch` implementiert; Dev-Release `1.0.5-dev.1101`. API-Tests für gültige/ungültige Canonicals, atomare Ability-Updates und Noindex erfolgreich. Canonical-Editor zeigt die effektive URL und ein optionales Override. Die visuelle Editor-Darstellung wurde in Gutenberg bestätigt. Live-HTML-Quelltext konnte nicht unabhängig geprüft werden.
+- Schritt 2 (Social-Bild und Vorschauen): auf `develop/sweetch` implementiert; PR #13 und Korrektur PR #14. Dev-Release `1.0.5-dev.1301` installiert und geprüft. API-Tests für eigenes Bild setzen/entfernen, Auflösung der Bild-URL und Fallback auf Beitragsbild erfolgreich. Die Gutenberg-Vorschau wurde manuell geprüft: Nach Entfernen des eigenen Social-Bildes springt sie korrekt auf das Beitragsbild zurück. Die tatsächliche Ausgabe der OG-/X-Tags im öffentlichen HTML ist noch nicht unabhängig verifiziert.
+- Nächster Schritt: Schritt 3 (strukturierte Daten / BlogPosting).
+- Geplant danach: Schritte 4 bis 6.
 - Sitemap: ausdrücklich nicht Bestandteil des Zielumfangs.

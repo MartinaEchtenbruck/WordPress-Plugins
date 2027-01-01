@@ -19,11 +19,11 @@ Dieses Dokument definiert die Abschlussprüfung für den SEO-Plugin-Umfang auf `
 | QA-02 | Editor | SEO-Titel leer lassen, danach Text eingeben und ändern | Live-Zeichenzahl aktualisiert sich; verwendeter Titel/Fallback ist erkennbar. | Offen |
 | QA-03 | Editor | Meta Description leer lassen, danach Text eingeben und ändern | Live-Zeichenzahl aktualisiert sich; verwendete Beschreibung bzw. Fallback ist erkennbar. | Offen |
 | QA-04 | Editor | Titel und Beschreibung ober-/unterhalb der Richtwerte testen | Richtwerte 50–60 bzw. 120–160 Zeichen sind Hinweise, keine Eingabegrenzen. | Offen |
-| QA-05 | Fallback | SEO-Titel nicht setzen | WordPress-Beitragstitel wird verwendet. | Offen |
-| QA-06 | Fallback | Meta Description nicht setzen | WordPress-Auszug, andernfalls erster geeigneter Absatz; ohne geeignete Quelle keine erfundene Beschreibung. | Offen |
+| QA-05 | Fallback | SEO-Titel nicht setzen | WordPress-Beitragstitel wird verwendet. | Bestanden – effektiver Fallback auf QA-Entwurf 2921 |
+| QA-06 | Fallback | Meta Description nicht setzen | WordPress-Auszug, andernfalls erster geeigneter Absatz; ohne geeignete Quelle keine erfundene Beschreibung. | Bestanden – Auszug-Fallback auf QA-Entwurf 2921 |
 | QA-07 | Canonical | Kein eigener Canonical-Wert | Aktueller WordPress-Permalink wird wirksam. | Offen |
-| QA-08 | Canonical | Gültige absolute HTTP-/HTTPS-Canonical-URL setzen | Eigener Wert wird als effektive Canonical-URL verwendet. | Offen |
-| QA-09 | Canonical | Ungültige URL eingeben bzw. Override löschen | Ungültiger Wert wird nicht ausgegeben; nach Löschen greift wieder der Permalink-Fallback. | Offen |
+| QA-08 | Canonical | Gültige absolute HTTP-/HTTPS-Canonical-URL setzen | Eigener Wert wird als effektive Canonical-URL verwendet. | Bestanden – Ability-Update auf QA-Entwurf 2921 |
+| QA-09 | Canonical | Ungültige URL eingeben bzw. Override löschen | Ungültiger Wert wird nicht ausgegeben; nach Löschen greift wieder der Permalink-Fallback. | Bestanden – ungültig abgewiesen, Löschen stellt Fallback her (QA-Entwurf 2921) |
 | QA-10 | Robots | Noindex nicht aktivieren | Robots-Direktive bleibt `index,follow`. | Offen |
 | QA-11 | Robots | Noindex explizit aktivieren | Robots-Direktive lautet `noindex,follow`; Beitrag bleibt öffentlich erreichbar. | Offen |
 | QA-12 | Social Image | Eigenes Social-Bild setzen | Ausgewähltes Bild wird in Vorschau und Social-Metadaten wirksam. | Offen |
@@ -34,8 +34,8 @@ Dieses Dokument definiert die Abschlussprüfung für den SEO-Plugin-Umfang auf `
 | QA-17 | Structured Data | JSON-LD im Frontend-Quelltext prüfen | Valides `BlogPosting`; URL und `mainEntityOfPage` entsprechen der effektiven Canonical-URL. | Offen |
 | QA-18 | Structured Data | BlogPosting-Felder prüfen | Headline, Beschreibung, Veröffentlichungs-/Änderungsdatum, Sprache, Autor, Publisher sowie verfügbare Bild-, Kategorie- und Schlagwortwerte sind konsistent. Nicht verfügbare optionale Werte fehlen statt Platzhalter zu verwenden. | Offen |
 | QA-19 | Gutenberg | Entwurf speichern, Editor schließen und erneut öffnen | SEO-Metadaten, Canonical-, Noindex- und Bildauswahl bleiben korrekt erhalten; Vorschauen zeigen die wirksamen Werte. | Offen |
-| QA-20 | REST | Berechtigte REST-Lese-/Schreibvorgänge am QA-Entwurf prüfen | Registrierte Metadaten sind lesbar/schreibbar; ungültige Canonicals werden abgewiesen bzw. bereinigt. | Offen |
-| QA-21 | Abilities API | Berechtigungen und Eingabevalidierung prüfen | Objektbezogene `edit_post`-Prüfung greift; unberechtigte Benutzer können weder lesen noch schreiben; ungültige atomare Updates speichern keine Teiländerungen. | Offen |
+| QA-20 | REST | Berechtigte REST-Lese-/Schreibvorgänge am QA-Entwurf prüfen | Registrierte Metadaten sind lesbar/schreibbar; ungültige Canonicals werden abgewiesen bzw. bereinigt. | Teilweise – REST-GET (context=edit) bestätigt Metadaten; REST-Schreibroute hier nicht freigegeben |
+| QA-21 | Abilities API | Berechtigungen und Eingabevalidierung prüfen | Objektbezogene `edit_post`-Prüfung greift; unberechtigte Benutzer können weder lesen noch schreiben; ungültige atomare Updates speichern keine Teiländerungen. | Teilweise – gültige Updates, Feldbeibehaltung, Löschen und atomare Ablehnung ungültiger Canonical-/Bildwerte bestanden; Rechteprüfung offen |
 | QA-22 | Konflikte | Aktive SEO-Plugins und Theme-Ausgabe inventarisieren | Bei erkannten Yoast-, Rank Math-, The SEO Framework-, AIOSEO- oder SEOPress-Konstanten pausiert die eigene Ausgabe. Theme-/sonstige Plugin-Duplikate separat kontrollieren. | Offen |
 | QA-23 | Kompatibilität | Ausgabe mit aktivem Theme und tatsächlicher Plugin-Kombination prüfen | Keine doppelten oder widersprüchlichen SEO-Tags; Filter `wanderdu_seo_enabled` kann die Ausgabe bei Bedarf abschalten. | Offen |
 | QA-24 | Grenzen | Seiten, Archive, CPTs, Feeds, Vorschauen und Einbettungen auf Plugin-Ausgabe prüfen | Plugin verwaltet ausschließlich die vorgesehenen veröffentlichten, nicht passwortgeschützten Standardbeiträge. | Offen |
@@ -49,6 +49,31 @@ Die Plugin-Dokumentation beschreibt zusätzlich Smoke-Testfälle für Hooks, Edi
 ## Konfliktbehandlung – aktueller Implementierungsstand
 
 Die Plugin-Dokumentation nennt Erkennung über Versionskonstanten von Yoast SEO, Rank Math, The SEO Framework, AIOSEO und SEOPress. Bei erkannter Kollision soll die eigene Ausgabe pausieren. Das ist der dokumentierte Soll-/Implementierungsstand; QA-22 und QA-23 müssen das Verhalten in der tatsächlich installierten Plugin- und Theme-Kombination noch bestätigen. Eine Erkennung kann nicht jede manuelle Theme-Ausgabe oder jedes andere SEO-Plugin abdecken.
+
+## Ergänzendes Live-Testprotokoll – 2027-01-01
+
+**Umgebung:** SweetChaos-Produktivsystem; WordPress 7.2; Flexblog Child 1.5.1; Wander Dude SEO `1.0.5-dev.1501`; WordPress Abilities API verfügbar. Alle Schreibtests liefen ausschließlich auf einem eigens angelegten QA-Entwurf (Post-ID 2921), nicht auf einem veröffentlichten Beitrag.
+
+**Ausgeführt und bestanden:**
+- QA-Entwurf angelegt und SEO-Ausgangswerte gelesen: leerer SEO-Titel fällt auf den WordPress-Titel zurück; leere Meta Description fällt auf den WordPress-Auszug zurück; Canonical fällt auf den Permalink zurück; Noindex ist standardmäßig false.
+- Gültiges Mehrfeld-Update über `wander-dude-seo__update-post-seo`: SEO-Titel, Description, Fokus-Keyword, absolute HTTPS-Canonical-URL und Noindex wurden gespeichert und als effektive Werte zurückgegeben.
+- Selektives Update: nicht übergebene Felder blieben unverändert.
+- Ungültige Canonical-URL (`javascript:`) wurde mit Validierungsfehler abgewiesen. Ein gleichzeitig übermittelter SEO-Titel wurde nicht teilweise gespeichert; anschließendes Read bestätigte den unveränderten Ausgangswert.
+- Ungültige Social-Image-ID wurde mit Validierungsfehler abgewiesen. Ein gleichzeitig übermittelter SEO-Titel wurde nicht teilweise gespeichert.
+- Explizites Leeren von SEO-Titel und Canonical sowie Zurücksetzen von Noindex funktionierte; WordPress-Titel- und Permalink-Fallbacks wurden wieder wirksam.
+- `wander-dude-seo__list-posts` fand den QA-Entwurf und lieferte dessen SEO-Felder.
+- Direkter REST-GET auf `/wp/v2/posts/2921?context=edit` lieferte HTTP 200 und die registrierten SEO-Metafelder.
+
+**Bereinigung:** Der QA-Entwurf 2921 wurde nach den Tests in den Papierkorb verschoben. Er wurde nicht veröffentlicht. Der ursprüngliche Beitrag 1 und alle bestehenden veröffentlichten Beiträge blieben unangetastet.
+
+**Nicht ausgeführt / Einschränkungen:**
+- Das Repository-Smoke-Skript wurde nicht auf Produktion gestartet. Es setzt WP-CLI (`wp eval-file`) voraus; diese Verbindung stellt keinen Server-Shell-/WP-CLI-Zugang bereit. Außerdem erstellt der Ability-Smoke-Fall ein temporäres Attachment ohne Dateiinhalt und verlangt anschließend `wp_attachment_is_image()`. Dieses Setup ist nicht ohne Vorprüfung als produktionssicher anzusehen.
+- REST-Schreibzugriff war in der verfügbaren WordPress-REST-Verbindung nicht freigegeben; die Route `/wp/v2/posts/{id}` war dort nur für GET gelistet. Deshalb keine Behauptung eines bestandenen REST-Schreibtests.
+- Die Abilities-Berechtigungsprüfung mit einem nicht berechtigten Benutzer wurde nicht ausgeführt. Die direkte Update-Ability wurde als berechtigter Benutzer geprüft.
+- Keine Gutenberg-UI-/Nonce-Tests und kein öffentliches HTML für den temporären Entwurf; kein Test der tatsächlichen Robots-Ausgabe bei aktiviertem Noindex.
+- Kein Social-Image-Upload-/gültiges Attachment-Setzen. Der ungültige Attachment-Wert wurde getestet.
+
+Die Live-Tests belegen damit einen Teil der Abilities-/Metadatenlogik, nicht die vollständige Ausführung des Smoke-Testskripts oder die gesamte Abschluss-QA.
 
 ## Ergebnisprotokoll
 

@@ -1,3 +1,10 @@
+## 2027-01-01 – Release-Promotion anhand unveränderlicher Tags
+
+- Release-Prozess präzisiert: Feature-Branch → PR nach `develop/sweetch` → plugin-spezifisches Dev-Release mit Git-Tag, ZIP und SHA-256 → Live-Test → gezielter Promotion-PR auf Basis von `main` → Stable-Release mit eigenem Tag, ZIP und SHA-256.
+- Der Dev-Tag identifiziert den exakten getesteten Build-Commit. Ein späterer, weiterentwickelter Kopf von `develop/sweetch` darf nicht pauschal als getestet gelten.
+- Bei Commits mit gemischten oder noch nicht freigegebenen Änderungen müssen ausschließlich die freigegebenen Änderungen in den Promotion-Branch übernommen und die resultierenden Plugin-Dateien gegen das getestete Paket geprüft werden.
+- Regeln in `AGENTS.md`, `README.md` und `docs/DEVELOPMENT.md` ergänzt. Keine Code- oder Release-Workflow-Änderung; kein Merge nach `main`.
+
 ## 2027-01-01 – Wander Dude SEO: Canonical und Indexierungssteuerung (Dev 1.0.5-dev.901 veröffentlicht)
 
 - Zielumfang und Umsetzungsreihenfolge in `docs/SEO-PLUGIN-ROADMAP.md` festgehalten.

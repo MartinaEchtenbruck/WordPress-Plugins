@@ -93,8 +93,30 @@ function is_noindex( $post ) {
     return '1' === (string) get_post_meta( $post->ID, '_wanderdu_seo_noindex', true );
 }
 
+/**
+ * Sanitize a custom social image attachment ID.
+ *
+ * @param mixed $value Attachment ID.
+ * @return int
+ */
+function sanitize_social_image_id( $value ) {
+    $id = absint( $value );
+    return $id && wp_attachment_is_image( $id ) ? $id : 0;
+}
+
+/**
+ * Resolve the custom social image, falling back to the featured image.
+ *
+ * @param WP_Post $post Post object.
+ * @return int
+ */
+function social_image_id( $post ) {
+    $custom = sanitize_social_image_id( get_post_meta( $post->ID, '_wanderdu_seo_social_image_id', true ) );
+    return $custom ? $custom : (int) get_post_thumbnail_id( $post );
+}
+
 function metadata( $post ) {
-    $id = get_post_thumbnail_id( $post );
+    $id = social_image_id( $post );
     $custom_title = plain( get_post_meta( $post->ID, '_wanderdu_seo_title', true ) );
     return array(
         'title'       => '' !== $custom_title ? $custom_title : plain( $post->post_title ),

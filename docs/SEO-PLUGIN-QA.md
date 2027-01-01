@@ -132,3 +132,32 @@ Der SEO-Kernumfang gilt erst dann als manuell abgenommen, wenn die anwendbaren F
 - automatisches Noindex bei leeren Feldern
 - redaktioneller Nofollow-Schalter
 - globale Einstellungen ohne nachgewiesenen Bedarf
+
+
+## Nachtrag zur Theme-Kompatibilität und QA – 2027-01-01
+
+### QA-25 – Aktive Theme-/Plugin-Kombination: Frontend-Ausgabe
+
+**Umgebung:** SweetChaos-Produktivsystem; WordPress 7.2; aktives Theme Flexblog Child 1.5.1 mit Flexblog Parent 1.6.2; Wander Dude SEO aktiv. Prüfung anhand des vom Nutzer bereitgestellten HTML-Quelltexts des veröffentlichten QA-Beitrags 2925. Der Beitrag war während der Quelltextaufnahme öffentlich erreichbar und auf Noindex gesetzt.
+
+**Ergebnis – bestanden für die geprüfte Beitragsansicht:**
+- Genau ein `<title>`, eine Meta Description, ein Canonical-Link und ein Robots-Meta-Tag.
+- Genau ein Open-Graph-Metadatensatz und ein Satz X-/Twitter-Card-Metadaten.
+- `og:image` und `twitter:image` verweisen beide auf die individuell gewählte Datei `Sweet-Chaos-im-Aquarellkreis1-1.png`.
+- Die Bildabmessungen (1254 × 1254) und der Alt-Text werden ausgegeben.
+- Das BlogPosting-JSON-LD verwendet dieselbe Bild-URL; URL und `mainEntityOfPage` stimmen mit der Beitrags-URL überein.
+- Robots enthält `noindex`, aber kein `nofollow`. Das ist das erwartete Verhalten; `follow` ist der Standard und muss nicht explizit ausgegeben werden.
+- Im Quelltext ist kein zweiter Open-Graph-Block des Themes erkennbar. Der Flexblog-OG-Callback war laut bisheriger Live-Konfigurationsprüfung deaktiviert.
+
+**Einschränkung:** Das ist ein belastbarer Kompatibilitätsnachweis für genau diese veröffentlichte Standard-Beitragsansicht und die aktuell aktive Theme-/Plugin-Konfiguration. Es ist keine vollständige Prüfung aller Theme-Templates, Archive, Seiten, Widgets, weiterer Plugins oder zukünftiger Theme-Updates. Die eigenständige Theme-Repository-Bestandsaufnahme hält fest, dass das neue Theme noch keinen vollständigen Laufzeitquellcode enthält; die Prüfung bezieht sich deshalb ausdrücklich auf Flexblog Child/Parent im Live-System.
+
+### CI-Smoke-Test – aktueller PR-Stand
+
+- PR #26, Branch `qa/live-abilities-20270101`, Head-Commit `c82231700b37fa4d77e50c1f6ddd4bcfca1361d2`.
+- Der zum aktuellen Head gehörende GitHub-Actions-Lauf „Wander Dude SEO smoke tests“ (Run-ID `53198606933`) ist **completed / success**.
+- Der zugehörige Workflow „WordPress plugins“ (Run-ID `53198606968`) ist ebenfalls **completed / success**.
+- Der vorherige vollständige Smoke-Lauf `53198423552` bestand alle 18 Testfälle einschließlich des isolierten Frontend-Checks. Die erneute erfolgreiche Ausführung am aktuellen PR-Head bestätigt, dass die dokumentierten Korrekturen weiterhin durch CI laufen.
+
+### Bewertung der QA-Dokumentation
+
+Die vorstehenden Ergebnisse ergänzen die Prüffälle QA-12, QA-15 bis QA-18 sowie QA-22 bis QA-24. Die Aussagen zu Theme-Kompatibilität gelten nur im oben beschriebenen Umfang. Offen bleiben insbesondere die manuelle Gutenberg-Metabox-Vorschau, die Prüfung weiterer Theme-Templates/Seitentypen sowie eine externe Schema-Validator-Prüfung. PR #26 bleibt offen; dieser Nachtrag ist kein Merge- oder Release-Auftrag.

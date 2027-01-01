@@ -4,12 +4,12 @@ namespace Wanderdu\SEO;
 defined( 'ABSPATH' ) || exit;
 
 function register_editor_meta() {
-    foreach ( array( '_wanderdu_seo_title', '_wanderdu_seo_description', '_wanderdu_seo_focus_keyword', '_wanderdu_seo_canonical_url', '_wanderdu_seo_noindex' ) as $key ) {
+    foreach ( array( '_wanderdu_seo_title', '_wanderdu_seo_description', '_wanderdu_seo_focus_keyword', '_wanderdu_seo_canonical_url', '_wanderdu_seo_noindex', '_wanderdu_seo_social_image_id' ) as $key ) {
         register_post_meta( 'post', $key, array(
-            'type'              => '_wanderdu_seo_noindex' === $key ? 'boolean' : 'string',
+            'type'              => '_wanderdu_seo_noindex' === $key ? 'boolean' : ( '_wanderdu_seo_social_image_id' === $key ? 'integer' : 'string' ),
             'single'            => true,
             'show_in_rest'      => true,
-            'sanitize_callback' => '_wanderdu_seo_description' === $key ? 'sanitize_textarea_field' : ( '_wanderdu_seo_noindex' === $key ? 'rest_sanitize_boolean' : ( '_wanderdu_seo_canonical_url' === $key ? __NAMESPACE__ . '\\sanitize_canonical_url' : 'sanitize_text_field' ) ),
+            'sanitize_callback' => '_wanderdu_seo_description' === $key ? 'sanitize_textarea_field' : ( '_wanderdu_seo_noindex' === $key ? 'rest_sanitize_boolean' : ( '_wanderdu_seo_social_image_id' === $key ? __NAMESPACE__ . '\\sanitize_social_image_id' : ( '_wanderdu_seo_canonical_url' === $key ? __NAMESPACE__ . '\\sanitize_canonical_url' : 'sanitize_text_field' ) ) ),
             'auth_callback'     => function( $allowed, $meta_key, $post_id ) {
                 return current_user_can( 'edit_post', $post_id );
             },
@@ -23,6 +23,17 @@ function add_editor_box() {
 }
 add_action( 'add_meta_boxes_post', __NAMESPACE__ . '\\add_editor_box' );
 
+function enqueue_editor_media( $hook ) {
+    if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+        return;
+    }
+    $screen = get_current_screen();
+    if ( $screen && 'post' === $screen->post_type ) {
+        wp_enqueue_media();
+    }
+}
+add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\\enqueue_editor_media' );
+
 function render_editor_box( $post ) {
     wp_nonce_field( 'wanderdu_seo_save', 'wanderdu_seo_nonce' );
     $title = get_post_meta( $post->ID, '_wanderdu_seo_title', true );
@@ -31,10 +42,12 @@ function render_editor_box( $post ) {
     $canonical_override = get_post_meta( $post->ID, '_wanderdu_seo_canonical_url', true );
     $canonical = canonical_url( $post );
     $noindex = is_noindex( $post );
+    $social_image_id = (int) get_post_meta( $post->ID, '_wanderdu_seo_social_image_id', true );
+    $effective_image_id = social_image_id( $post );
+    $image = $effective_image_id ? wp_get_attachment_image_url( $effective_image_id, 'large' ) : '';
     $fallback_title = get_the_title( $post );
     $fallback_description = description( $post );
     $url = get_permalink( $post );
-    $image = get_the_post_thumbnail_url( $post, 'medium' );
     ?>
     <div class="wanderdu-seo-editor">
         <p><label for="wanderdu-seo-title"><strong><?php esc_html_e( 'SEO-Titel', 'wanderdu-seo' ); ?></strong></label><br>
@@ -55,6 +68,14 @@ function render_editor_box( $post ) {
         <p><label><input type="checkbox" name="wanderdu_seo_noindex" value="1" <?php checked( $noindex ); ?>>
         <?php esc_html_e( 'Diesen Beitrag nicht in Suchmaschinen indexieren (noindex)', 'wanderdu-seo' ); ?></label><br>
         <span class="description"><?php esc_html_e( 'Der Beitrag bleibt öffentlich erreichbar. Diese Einstellung ist kein Zugriffsschutz. Links bleiben standardmäßig crawlbar (follow).', 'wanderdu-seo' ); ?></span></p>
+        <p><strong><?php esc_html_e( 'Social-Media-Bild', 'wanderdu-seo' ); ?></strong><br>
+        <input type="hidden" id="wanderdu-seo-social-image-id" name="wanderdu_seo_social_image_id" value="<?php echo esc_attr( $social_image_id ); ?>">
+        <button type="button" class="button" id="wanderdu-seo-select-social-image"><?php esc_html_e( 'Eigenes Social-Media-Bild auswählen', 'wanderdu-seo' ); ?></button>
+        <button type="button" class="button" id="wanderdu-seo-clear-social-image" <?php disabled( ! $social_image_id ); ?>><?php esc_html_e( 'Eigenes Bild entfernen', 'wanderdu-seo' ); ?></button>
+        <span class="description" id="wanderdu-seo-social-image-source"><?php echo $social_image_id ? esc_html__( 'Eigenes Social-Media-Bild', 'wanderdu-seo' ) : esc_html__( 'Automatisch verwendetes Beitragsbild', 'wanderdu-seo' ); ?></span></p>
+        <div id="wanderdu-seo-social-image-preview" style="max-width:620px;margin:8px 0 16px">
+            <?php if ( $image ) : ?><img src="<?php echo esc_url( $image ); ?>" alt="" style="display:block;width:100%;max-width:620px;height:180px;object-fit:cover"><?php else : ?><p class="description"><?php esc_html_e( 'Kein Social-Media-Bild verfügbar. Wähle ein eigenes Bild oder lege ein Beitragsbild fest.', 'wanderdu-seo' ); ?></p><?php endif; ?>
+        </div>
         <hr>
         <h3><?php esc_html_e( 'Google-Suchergebnis (Vorschau)', 'wanderdu-seo' ); ?></h3>
         <div class="wanderdu-seo-serp" style="max-width:620px;padding:12px;border:1px solid #dcdcde;border-radius:4px">
@@ -64,7 +85,7 @@ function render_editor_box( $post ) {
         </div>
         <h3><?php esc_html_e( 'Social-Media-Vorschau', 'wanderdu-seo' ); ?></h3>
         <div style="max-width:620px;border:1px solid #dcdcde;border-radius:4px;overflow:hidden">
-            <?php if ( $image ) : ?><img src="<?php echo esc_url( $image ); ?>" alt="" style="display:block;width:100%;height:180px;object-fit:cover"><?php endif; ?>
+            <div id="wanderdu-seo-social-card-image"><?php if ( $image ) : ?><img src="<?php echo esc_url( $image ); ?>" alt="" style="display:block;width:100%;height:180px;object-fit:cover"><?php endif; ?></div>
             <div style="padding:12px">
                 <strong id="wanderdu-seo-social-title"><?php echo esc_html( $title ?: $fallback_title ); ?></strong>
                 <p id="wanderdu-seo-social-description" style="margin:5px 0 0"><?php echo esc_html( $description ?: $fallback_description ); ?></p>
@@ -83,6 +104,33 @@ function render_editor_box( $post ) {
             ['wanderdu-seo-serp-description','wanderdu-seo-social-description'].forEach(id=>{document.getElementById(id).textContent=d;});
         }
         title.addEventListener('input',update); desc.addEventListener('input',update);
+        const imageId=document.getElementById('wanderdu-seo-social-image-id');
+        const imagePreview=document.getElementById('wanderdu-seo-social-image-preview');
+        const cardImage=document.getElementById('wanderdu-seo-social-card-image');
+        const source=document.getElementById('wanderdu-seo-social-image-source');
+        const clearButton=document.getElementById('wanderdu-seo-clear-social-image');
+        const fallbackImage=<?php echo wp_json_encode( $image, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?>;
+        function showImage(url,isCustom){
+            const markup=url?'<img src="'+String(url).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" alt="" style="display:block;width:100%;height:180px;object-fit:cover">':'<p class="description">Kein Social-Media-Bild verfügbar. Wähle ein eigenes Bild oder lege ein Beitragsbild fest.</p>';
+            imagePreview.innerHTML=markup; cardImage.innerHTML=url?markup:'';
+            source.textContent=isCustom?'Eigenes Social-Media-Bild':'Automatisch verwendetes Beitragsbild';
+            clearButton.disabled=!isCustom;
+        }
+        document.getElementById('wanderdu-seo-select-social-image').addEventListener('click',function(){
+            if(!window.wp || !wp.media){return;}
+            const frame=wp.media({title:'Social-Media-Bild auswählen',button:{text:'Bild verwenden'},multiple:false,library:{type:'image'}});
+            frame.on('select',function(){
+                const attachment=frame.state().get('selection').first().toJSON();
+                imageId.value=attachment.id;
+                showImage((attachment.sizes && attachment.sizes.large ? attachment.sizes.large.url : attachment.url),true);
+            });
+            frame.open();
+        });
+        clearButton.addEventListener('click',function(){
+            imageId.value='';
+            showImage(fallbackImage,false);
+        });
+
     }());
     </script>
     <?php
@@ -103,9 +151,14 @@ function save_editor_meta( $post_id ) {
         'wanderdu_seo_focus_keyword' => array( '_wanderdu_seo_focus_keyword', 'sanitize_text_field' ),
         'wanderdu_seo_canonical_url' => array( '_wanderdu_seo_canonical_url', 'esc_url_raw' ),
         'wanderdu_seo_noindex' => array( '_wanderdu_seo_noindex', 'rest_sanitize_boolean' ),
+        'wanderdu_seo_social_image_id' => array( '_wanderdu_seo_social_image_id', __NAMESPACE__ . '\\sanitize_social_image_id' ),
     );
     foreach ( $fields as $input => $config ) {
         $value = isset( $_POST[ $input ] ) ? call_user_func( $config[1], wp_unslash( $_POST[ $input ] ) ) : '';
+        if ( 'wanderdu_seo_social_image_id' === $input ) {
+            $value = sanitize_social_image_id( $value );
+            $value = $value ? (string) $value : '';
+        }
         if ( 'wanderdu_seo_noindex' === $input ) {
             $value = $value ? '1' : '';
         }

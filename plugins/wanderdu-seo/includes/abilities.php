@@ -90,6 +90,7 @@ function register_abilities() {
                     'focus_keyword'    => array( 'type' => 'string', 'maxLength' => 100 ),
                     'canonical_url'    => array( 'type' => 'string', 'maxLength' => 2048 ),
                     'noindex'          => array( 'type' => 'boolean' ),
+                    'social_image_id'  => array( 'type' => 'integer', 'minimum' => 0 ),
                 ),
                 'required'             => array( 'post_id' ),
                 'additionalProperties' => false,
@@ -239,6 +240,7 @@ function get_post_seo_ability( $input ) {
             'focus_keyword'    => (string) get_post_meta( $post->ID, '_wanderdu_seo_focus_keyword', true ),
             'canonical_url'    => (string) get_post_meta( $post->ID, '_wanderdu_seo_canonical_url', true ),
             'noindex'          => is_noindex( $post ),
+            'social_image_id'  => (int) get_post_meta( $post->ID, '_wanderdu_seo_social_image_id', true ),
         ),
         'effective'  => metadata( $post ),
     );
@@ -262,6 +264,7 @@ function update_post_seo_ability( $input ) {
         'focus_keyword'    => array( '_wanderdu_seo_focus_keyword', 'sanitize_text_field', 100 ),
         'canonical_url'    => array( '_wanderdu_seo_canonical_url', __NAMESPACE__ . '\\sanitize_canonical_url', 2048 ),
         'noindex'          => array( '_wanderdu_seo_noindex', 'rest_sanitize_boolean', 1 ),
+        'social_image_id'  => array( '_wanderdu_seo_social_image_id', __NAMESPACE__ . '\\sanitize_social_image_id', 10 ),
     );
 
     // Prepare and validate every supplied value before writing anything.
@@ -273,7 +276,13 @@ function update_post_seo_ability( $input ) {
         }
 
         $value = call_user_func( $config[1], $input[ $input_key ] );
-        if ( 'noindex' === $input_key ) {
+        if ( 'social_image_id' === $input_key ) {
+            $value = absint( $value );
+            if ( absint( $input[ $input_key ] ) > 0 && 0 === $value ) {
+                return new \WP_Error( 'wanderdu_seo_invalid_social_image', __( 'Social image must be an image attachment in the media library.', 'wanderdu-seo' ), array( 'status' => 400 ) );
+            }
+            $value = $value ? (string) $value : '';
+        } elseif ( 'noindex' === $input_key ) {
             $value = $value ? '1' : '';
         } else {
             $value = function_exists( 'mb_substr' ) ? mb_substr( $value, 0, $config[2] ) : substr( $value, 0, $config[2] );
@@ -353,6 +362,7 @@ function list_posts_seo_ability( $input ) {
                 'focus_keyword'    => (string) get_post_meta( $post->ID, '_wanderdu_seo_focus_keyword', true ),
                 'canonical_url'    => (string) get_post_meta( $post->ID, '_wanderdu_seo_canonical_url', true ),
                 'noindex'          => is_noindex( $post ),
+                'social_image_id'  => (int) get_post_meta( $post->ID, '_wanderdu_seo_social_image_id', true ),
             ),
         );
     }

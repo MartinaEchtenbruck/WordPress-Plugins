@@ -1,6 +1,6 @@
 # Wander Dude SEO
 
-Kleines Plugin für WordPress ab 6.2 und PHP ab 7.4. Es ergänzt die WordPress-Beitragsbearbeitung um eigene SEO-Felder und erzeugt Meta Description, Open Graph, X Cards und BlogPosting strukturierte Daten. Die Felder werden als WordPress-Post-Metadaten gespeichert. Zusätzlich können pro Beitrag eine abweichende Canonical-URL und eine explizite Noindex-Anweisung gepflegt werden. Kein Tracking und kein externer Dienst.
+Kleines Plugin für WordPress ab 6.2 und PHP ab 7.4. Es ergänzt die WordPress-Beitragsbearbeitung um eigene SEO-Felder und erzeugt Meta Description, Open Graph, X Cards und BlogPosting strukturierte Daten. Die Felder werden als WordPress-Post-Metadaten gespeichert. Zusätzlich können pro Beitrag eine abweichende Canonical-URL, eine explizite Noindex-Anweisung und ein eigenes Social-Media-Bild gepflegt werden. Kein Tracking und kein externer Dienst.
 
 ## Installation und Prüfung
 
@@ -22,12 +22,13 @@ Die Metabox **SweetChaos SEO** steht bei Standardbeiträgen zur Verfügung:
 | Fokus-Schlüsselwort | Redaktionelle Orientierung. Es wird nicht als veraltetes `meta keywords` ausgegeben und beeinflusst kein Ranking automatisch. |
 | Canonical-URL | Das Plugin verwendet automatisch die aktuelle WordPress-Permalink-URL. Diese wird im Editor als aktuell verwendete Canonical-URL angezeigt. Das optionale Feld darunter überschreibt sie nur bei Bedarf. Wird die Überschreibung gelöscht, greift wieder automatisch der aktuelle Permalink. |
 | Noindex | Optionaler Ausschluss dieses Beitrags aus Suchmaschinenindizes. Standard ist normales Indexieren. Der Beitrag bleibt öffentlich erreichbar. |
+| Social-Media-Bild | Optionales eigenes Bild aus der WordPress-Mediathek für Open Graph und X Cards. Ohne Auswahl wird automatisch das Beitragsbild verwendet. Entfernen der Auswahl stellt den Rückfall auf das Beitragsbild wieder her. |
 
 Leere Felder verwenden Rückfallwerte: SEO-Titel → WordPress-Beitragstitel; Meta Description → WordPress-Textauszug → erster geeigneter Absatz. Ein manuell gepflegter SEO-Textauszug wird für die Ausgabe auf 300 Zeichen begrenzt; der normale WordPress-Textauszug bleibt unverändert. Eingaben werden serverseitig bereinigt und nur mit gültigem Nonce sowie entsprechender Bearbeitungsberechtigung gespeichert. Die Metadaten sind für den WordPress-REST-Editor registriert.
 
 Die Canonical-URL muss eine absolute HTTP- oder HTTPS-Adresse sein. Ungültige Eingaben werden nicht als Canonical ausgegeben; ohne gültigen Wert wird der Permalink verwendet. Noindex setzt ausschließlich die Robots-Direktive `noindex`; Links bleiben standardmäßig `follow`. `nofollow` ist bewusst kein Redaktionsschalter: Für normale Blogbeiträge ist es nicht erforderlich. Noindex ist kein Zugriffsschutz.
 
-Unterhalb der Felder zeigen zwei Vorschauen eine vereinfachte Google-Suchergebnis- und Social-Media-Karte. Sie aktualisieren sich beim Tippen. Sie sind eine redaktionelle Orientierung und keine pixelgenaue Wiedergabe: Suchmaschinen und soziale Netzwerke können Titel, Beschreibung, Bildausschnitt und Darstellung eigenständig verändern.
+Unterhalb der Felder zeigen zwei Vorschauen eine vereinfachte Google-Suchergebnis- und Social-Media-Karte. Das Social-Media-Bild lässt sich über die WordPress-Mediathek auswählen; die Vorschau zeigt das wirksame Bild. Gespeichert wird ausschließlich die Attachment-ID, keine Bildkopie. Sie aktualisieren sich beim Tippen. Sie sind eine redaktionelle Orientierung und keine pixelgenaue Wiedergabe: Suchmaschinen und soziale Netzwerke können Titel, Beschreibung, Bildausschnitt und Darstellung eigenständig verändern.
 
 ## Maschinenlesbare Schnittstelle (WordPress Abilities API)
 
@@ -36,11 +37,11 @@ Ab WordPress 6.9 registriert das Plugin vier eigene Abilities. Sie werden über 
 | Ability | Berechtigung | Zweck |
 |---|---|---|
 | `wander-dude-seo/get-post-seo` | `edit_posts` und `edit_post` für den konkreten Beitrag | Gespeicherte SEO-Werte und wirksame Fallback-Werte lesen |
-| `wander-dude-seo/update-post-seo` | `edit_posts` und `edit_post` für den konkreten Beitrag | Ausschließlich SEO-Titel, Meta Description, Fokus-Keyword, Canonical-URL und Noindex-Einstellung ändern |
+| `wander-dude-seo/update-post-seo` | `edit_posts` und `edit_post` für den konkreten Beitrag | Ausschließlich SEO-Titel, Meta Description, Fokus-Keyword, Canonical-URL, Noindex-Einstellung und Social-Media-Bild ändern |
 | `wander-dude-seo/list-posts` | `edit_posts`; Ergebnisse zusätzlich je Beitrag auf `edit_post` geprüft | Bearbeitbare Beiträge mit SEO-Werten auflisten |
 | `wander-dude-seo/get-plugin-status` | `manage_options` | Plugin-Version und registrierte Abilities prüfen |
 
-Die Schreib-Ability akzeptiert nur `post_id`, `seo_title`, `meta_description`, `focus_keyword`, `canonical_url` und `noindex`. Nicht übergebene Felder bleiben unverändert; explizit leere Werte löschen den jeweiligen gespeicherten SEO-Wert und aktivieren damit den normalen Fallback. Beitragstext, WordPress-Titel, Veröffentlichungsstatus und andere Metadaten sind nicht Teil dieser Schnittstelle. Eingaben werden anhand von JSON-Schemas validiert und zusätzlich serverseitig bereinigt. Die Beitragsberechtigung wird beim Aufruf erneut geprüft.
+Die Schreib-Ability akzeptiert nur `post_id`, `seo_title`, `meta_description`, `focus_keyword`, `canonical_url`, `noindex` und `social_image_id`. Nicht übergebene Felder bleiben unverändert; explizit leere Werte löschen den jeweiligen gespeicherten SEO-Wert und aktivieren damit den normalen Fallback. Beitragstext, WordPress-Titel, Veröffentlichungsstatus und andere Metadaten sind nicht Teil dieser Schnittstelle. Eingaben werden anhand von JSON-Schemas validiert und zusätzlich serverseitig bereinigt. Die Beitragsberechtigung wird beim Aufruf erneut geprüft.
 
 Die Listenfunktion liefert maximal 50 Beiträge pro Seite und keine Beitragstexte. Sie gibt nur Beiträge zurück, für die der aufrufende Benutzer `edit_post` besitzt. Die Plugin-Statusabfrage ist Administratoren vorbehalten.
 
@@ -87,4 +88,4 @@ do
 done
 ```
 
-Die Fälle `hooks`, `editor-save`, `editor-invalid-nonce` und `editor-no-capability` prüfen die registrierten Hooks, das Speichern und Bereinigen der SEO-Metafelder einschließlich Canonical und Noindex, das Entfernen leerer Werte sowie das Abweisen ungültiger Nonces und fehlender Bearbeitungsrechte. `rest-canonical-sanitizer` prüft erlaubte und ungültige Canonical-Adressen, `rest-canonical` prüft das Speichern über die WordPress-REST-API und verwirft ungültige Werte, `canonical` prüft Core-Canonical, Open Graph, BlogPosting und Permalink-Fallback, `robots-noindex` prüft `index,follow` als Standard und `noindex,follow` als explizite Einstellung. `ability-invalid-canonical` prüft, dass eine ungültige Canonical-Adresse die gesamte Abilities-Änderung zurückweist, ohne vorherige Felder teilweise zu speichern. Die Editor- und Abilities-Fälle verändern Metadaten von Beitrag ID 1 nur vorübergehend und stellen den Ausgangszustand anschließend wieder her. Deshalb ausschließlich in einer entbehrlichen Testinstallation ausführen. Die Tests ersetzen nicht den manuellen Gutenberg-/REST-Test. Vor einem Release außerdem je einen Beitrag mit und ohne Beitragsbild sowie die Startseite prüfen.
+Die Fälle `hooks`, `editor-save`, `editor-invalid-nonce` und `editor-no-capability` prüfen die registrierten Hooks, das Speichern und Bereinigen der SEO-Metafelder einschließlich Canonical und Noindex, das Entfernen leerer Werte sowie das Abweisen ungültiger Nonces und fehlender Bearbeitungsrechte. `rest-canonical-sanitizer` prüft erlaubte und ungültige Canonical-Adressen, `rest-canonical` prüft das Speichern über die WordPress-REST-API und verwirft ungültige Werte, `canonical` prüft Core-Canonical, Open Graph, BlogPosting und Permalink-Fallback, `robots-noindex` prüft `index,follow` als Standard und `noindex,follow` als explizite Einstellung. `social-image` prüft die Attachment-ID und den Rückfall auf das Beitragsbild. `ability-invalid-canonical` prüft, dass eine ungültige Canonical-Adresse die gesamte Abilities-Änderung zurückweist, ohne vorherige Felder teilweise zu speichern. Die Editor- und Abilities-Fälle verändern Metadaten von Beitrag ID 1 nur vorübergehend und stellen den Ausgangszustand anschließend wieder her. Deshalb ausschließlich in einer entbehrlichen Testinstallation ausführen. Die Tests ersetzen nicht den manuellen Gutenberg-/REST-Test. Vor einem Release außerdem je einen Beitrag mit und ohne Beitragsbild sowie die Startseite prüfen.

@@ -260,11 +260,13 @@ function update_post_seo_ability( $input ) {
         'seo_title'        => array( '_wanderdu_seo_title', 'sanitize_text_field', 200 ),
         'meta_description' => array( '_wanderdu_seo_description', 'sanitize_textarea_field', 300 ),
         'focus_keyword'    => array( '_wanderdu_seo_focus_keyword', 'sanitize_text_field', 100 ),
-        'canonical_url'    => array( '_wanderdu_seo_canonical_url', 'esc_url_raw', 2048 ),
+        'canonical_url'    => array( '_wanderdu_seo_canonical_url', 'sanitize_canonical_url', 2048 ),
         'noindex'          => array( '_wanderdu_seo_noindex', 'rest_sanitize_boolean', 1 ),
     );
-    $updated = array();
 
+    // Prepare and validate every supplied value before writing anything.
+    // This prevents a rejected canonical URL from leaving a partial update.
+    $prepared = array();
     foreach ( $fields as $input_key => $config ) {
         if ( ! array_key_exists( $input_key, $input ) ) {
             continue;
@@ -276,16 +278,20 @@ function update_post_seo_ability( $input ) {
         } else {
             $value = function_exists( 'mb_substr' ) ? mb_substr( $value, 0, $config[2] ) : substr( $value, 0, $config[2] );
         }
-        if ( 'canonical_url' === $input_key && '' !== $value ) {
-            $parts = wp_parse_url( $value );
-            if ( ! $parts || empty( $parts['scheme'] ) || empty( $parts['host'] ) || ! in_array( strtolower( $parts['scheme'] ), array( 'http', 'https' ), true ) ) {
-                return new \WP_Error( 'wanderdu_seo_invalid_canonical', __( 'Canonical URL must be an absolute HTTP or HTTPS URL.', 'wanderdu-seo' ) );
-            }
+
+        if ( 'canonical_url' === $input_key && '' !== trim( (string) $input[ $input_key ] ) && '' === $value ) {
+            return new \\WP_Error( 'wanderdu_seo_invalid_canonical', __( 'Canonical URL must be an absolute HTTP or HTTPS URL without embedded credentials.', 'wanderdu-seo' ), array( 'status' => 400 ) );
         }
-        if ( '' === trim( $value ) ) {
-            delete_post_meta( $post->ID, $config[0] );
+        $prepared[ $input_key ] = array( $config[0], $value );
+    }
+
+    $updated = array();
+    foreach ( $prepared as $input_key => $entry ) {
+        list( $meta_key, $value ) = $entry;
+        if ( '' === trim( (string) $value ) ) {
+            delete_post_meta( $post->ID, $meta_key );
         } else {
-            update_post_meta( $post->ID, $config[0], $value );
+            update_post_meta( $post->ID, $meta_key, $value );
         }
         $updated[] = $input_key;
     }

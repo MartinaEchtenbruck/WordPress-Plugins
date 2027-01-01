@@ -79,7 +79,7 @@ function register_abilities() {
         'wander-dude-seo/update-post-seo',
         array(
             'label'                 => __( 'Update post SEO metadata', 'wanderdu-seo' ),
-            'description'           => __( 'Updates only the SEO title, meta description and/or focus keyword for a post. Omitted fields remain unchanged; an explicitly empty field clears its stored value. Does not modify post content, status, title or other metadata.', 'wanderdu-seo' ),
+            'description'           => __( 'Updates only SEO title, meta description, focus keyword, canonical URL and noindex setting for a post. Omitted fields remain unchanged; an explicitly empty field clears its stored value. Does not modify post content, status, title or other metadata.', 'wanderdu-seo' ),
             'category'              => 'wander-dude-seo',
             'input_schema'          => array(
                 'type'                 => 'object',
@@ -88,6 +88,8 @@ function register_abilities() {
                     'seo_title'        => array( 'type' => 'string', 'maxLength' => 200 ),
                     'meta_description' => array( 'type' => 'string', 'maxLength' => 300 ),
                     'focus_keyword'    => array( 'type' => 'string', 'maxLength' => 100 ),
+                    'canonical_url'    => array( 'type' => 'string', 'maxLength' => 2048 ),
+                    'noindex'          => array( 'type' => 'boolean' ),
                 ),
                 'required'             => array( 'post_id' ),
                 'additionalProperties' => false,
@@ -235,6 +237,8 @@ function get_post_seo_ability( $input ) {
             'seo_title'        => (string) get_post_meta( $post->ID, '_wanderdu_seo_title', true ),
             'meta_description' => (string) get_post_meta( $post->ID, '_wanderdu_seo_description', true ),
             'focus_keyword'    => (string) get_post_meta( $post->ID, '_wanderdu_seo_focus_keyword', true ),
+            'canonical_url'    => (string) get_post_meta( $post->ID, '_wanderdu_seo_canonical_url', true ),
+            'noindex'          => is_noindex( $post ),
         ),
         'effective'  => metadata( $post ),
     );
@@ -256,20 +260,38 @@ function update_post_seo_ability( $input ) {
         'seo_title'        => array( '_wanderdu_seo_title', 'sanitize_text_field', 200 ),
         'meta_description' => array( '_wanderdu_seo_description', 'sanitize_textarea_field', 300 ),
         'focus_keyword'    => array( '_wanderdu_seo_focus_keyword', 'sanitize_text_field', 100 ),
+        'canonical_url'    => array( '_wanderdu_seo_canonical_url', 'sanitize_canonical_url', 2048 ),
+        'noindex'          => array( '_wanderdu_seo_noindex', 'rest_sanitize_boolean', 1 ),
     );
-    $updated = array();
 
+    // Prepare and validate every supplied value before writing anything.
+    // This prevents a rejected canonical URL from leaving a partial update.
+    $prepared = array();
     foreach ( $fields as $input_key => $config ) {
         if ( ! array_key_exists( $input_key, $input ) ) {
             continue;
         }
 
         $value = call_user_func( $config[1], $input[ $input_key ] );
-        $value = function_exists( 'mb_substr' ) ? mb_substr( $value, 0, $config[2] ) : substr( $value, 0, $config[2] );
-        if ( '' === trim( $value ) ) {
-            delete_post_meta( $post->ID, $config[0] );
+        if ( 'noindex' === $input_key ) {
+            $value = $value ? '1' : '';
         } else {
-            update_post_meta( $post->ID, $config[0], $value );
+            $value = function_exists( 'mb_substr' ) ? mb_substr( $value, 0, $config[2] ) : substr( $value, 0, $config[2] );
+        }
+
+        if ( 'canonical_url' === $input_key && '' !== trim( (string) $input[ $input_key ] ) && '' === $value ) {
+            return new \WP_Error( 'wanderdu_seo_invalid_canonical', __( 'Canonical URL must be an absolute HTTP or HTTPS URL without embedded credentials.', 'wanderdu-seo' ), array( 'status' => 400 ) );
+        }
+        $prepared[ $input_key ] = array( $config[0], $value );
+    }
+
+    $updated = array();
+    foreach ( $prepared as $input_key => $entry ) {
+        list( $meta_key, $value ) = $entry;
+        if ( '' === trim( (string) $value ) ) {
+            delete_post_meta( $post->ID, $meta_key );
+        } else {
+            update_post_meta( $post->ID, $meta_key, $value );
         }
         $updated[] = $input_key;
     }
@@ -329,6 +351,8 @@ function list_posts_seo_ability( $input ) {
                 'seo_title'        => (string) get_post_meta( $post->ID, '_wanderdu_seo_title', true ),
                 'meta_description' => (string) get_post_meta( $post->ID, '_wanderdu_seo_description', true ),
                 'focus_keyword'    => (string) get_post_meta( $post->ID, '_wanderdu_seo_focus_keyword', true ),
+                'canonical_url'    => (string) get_post_meta( $post->ID, '_wanderdu_seo_canonical_url', true ),
+                'noindex'          => is_noindex( $post ),
             ),
         );
     }

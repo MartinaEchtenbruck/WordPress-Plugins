@@ -4,12 +4,12 @@ namespace Wanderdu\SEO;
 defined( 'ABSPATH' ) || exit;
 
 function register_editor_meta() {
-    foreach ( array( '_wanderdu_seo_title', '_wanderdu_seo_description', '_wanderdu_seo_focus_keyword' ) as $key ) {
+    foreach ( array( '_wanderdu_seo_title', '_wanderdu_seo_description', '_wanderdu_seo_focus_keyword', '_wanderdu_seo_canonical_url', '_wanderdu_seo_noindex' ) as $key ) {
         register_post_meta( 'post', $key, array(
-            'type'              => 'string',
+            'type'              => '_wanderdu_seo_noindex' === $key ? 'boolean' : 'string',
             'single'            => true,
             'show_in_rest'      => true,
-            'sanitize_callback' => '_wanderdu_seo_description' === $key ? 'sanitize_textarea_field' : 'sanitize_text_field',
+            'sanitize_callback' => '_wanderdu_seo_description' === $key ? 'sanitize_textarea_field' : ( '_wanderdu_seo_noindex' === $key ? 'rest_sanitize_boolean' : ( '_wanderdu_seo_canonical_url' === $key ? __NAMESPACE__ . '\\sanitize_canonical_url' : 'sanitize_text_field' ) ),
             'auth_callback'     => function( $allowed, $meta_key, $post_id ) {
                 return current_user_can( 'edit_post', $post_id );
             },
@@ -28,6 +28,8 @@ function render_editor_box( $post ) {
     $title = get_post_meta( $post->ID, '_wanderdu_seo_title', true );
     $description = get_post_meta( $post->ID, '_wanderdu_seo_description', true );
     $keyword = get_post_meta( $post->ID, '_wanderdu_seo_focus_keyword', true );
+    $canonical = get_post_meta( $post->ID, '_wanderdu_seo_canonical_url', true );
+    $noindex = is_noindex( $post );
     $fallback_title = get_the_title( $post );
     $fallback_description = description( $post );
     $url = get_permalink( $post );
@@ -43,6 +45,12 @@ function render_editor_box( $post ) {
         <p><label for="wanderdu-seo-keyword"><strong><?php esc_html_e( 'Fokus-Schlüsselwort', 'wanderdu-seo' ); ?></strong></label><br>
         <input class="widefat" type="text" id="wanderdu-seo-keyword" name="wanderdu_seo_focus_keyword" maxlength="100" value="<?php echo esc_attr( $keyword ); ?>">
         <span class="description"><?php esc_html_e( 'Nur redaktionelle Orientierung; wird nicht als Meta-Keyword ausgegeben.', 'wanderdu-seo' ); ?></span></p>
+        <p><label for="wanderdu-seo-canonical"><strong><?php esc_html_e( 'Canonical-URL', 'wanderdu-seo' ); ?></strong></label><br>
+        <input class="widefat" type="url" id="wanderdu-seo-canonical" name="wanderdu_seo_canonical_url" value="<?php echo esc_attr( $canonical ); ?>" placeholder="<?php echo esc_attr( get_permalink( $post ) ); ?>">
+        <span class="description"><?php esc_html_e( 'Leer lassen, um die normale Beitrags-URL zu verwenden. Nur setzen, wenn dieser Beitrag eine andere maßgebliche URL hat.', 'wanderdu-seo' ); ?></span></p>
+        <p><label><input type="checkbox" name="wanderdu_seo_noindex" value="1" <?php checked( $noindex ); ?>>
+        <?php esc_html_e( 'Diesen Beitrag nicht in Suchmaschinen indexieren (noindex)', 'wanderdu-seo' ); ?></label><br>
+        <span class="description"><?php esc_html_e( 'Der Beitrag bleibt öffentlich erreichbar. Diese Einstellung ist kein Zugriffsschutz. Links bleiben standardmäßig crawlbar (follow).', 'wanderdu-seo' ); ?></span></p>
         <hr>
         <h3><?php esc_html_e( 'Google-Suchergebnis (Vorschau)', 'wanderdu-seo' ); ?></h3>
         <div class="wanderdu-seo-serp" style="max-width:620px;padding:12px;border:1px solid #dcdcde;border-radius:4px">
@@ -89,9 +97,17 @@ function save_editor_meta( $post_id ) {
         'wanderdu_seo_title' => array( '_wanderdu_seo_title', 'sanitize_text_field' ),
         'wanderdu_seo_description' => array( '_wanderdu_seo_description', 'sanitize_textarea_field' ),
         'wanderdu_seo_focus_keyword' => array( '_wanderdu_seo_focus_keyword', 'sanitize_text_field' ),
+        'wanderdu_seo_canonical_url' => array( '_wanderdu_seo_canonical_url', 'esc_url_raw' ),
+        'wanderdu_seo_noindex' => array( '_wanderdu_seo_noindex', 'rest_sanitize_boolean' ),
     );
     foreach ( $fields as $input => $config ) {
         $value = isset( $_POST[ $input ] ) ? call_user_func( $config[1], wp_unslash( $_POST[ $input ] ) ) : '';
+        if ( 'wanderdu_seo_noindex' === $input ) {
+            $value = $value ? '1' : '';
+        }
+        if ( 'wanderdu_seo_canonical_url' === $input ) {
+            $value = sanitize_canonical_url( $value );
+        }
         if ( '' === trim( $value ) ) {
             delete_post_meta( $post_id, $config[0] );
         } else {

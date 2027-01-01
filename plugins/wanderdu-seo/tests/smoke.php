@@ -40,6 +40,14 @@ if ( 'hooks' === $case ) {
         'document_title is not registered on pre_get_document_title.'
     );
     wanderdu_seo_test_assert(
+        false !== has_filter( 'get_canonical_url', 'Wanderdu\\SEO\\filter_canonical_url' ),
+        'Canonical URL filter is not registered.'
+    );
+    wanderdu_seo_test_assert(
+        false !== has_filter( 'wp_robots', 'Wanderdu\\SEO\\filter_robots' ),
+        'Robots filter is not registered.'
+    );
+    wanderdu_seo_test_assert(
         false !== has_action( 'init', 'Wanderdu\\SEO\\register_editor_meta' ),
         'register_editor_meta is not registered on init.'
     );
@@ -53,7 +61,7 @@ if ( 'hooks' === $case ) {
 
 if ( in_array( $case, array( 'editor-save', 'editor-invalid-nonce', 'editor-no-capability' ), true ) ) {
     $post_id = 1;
-    $keys = array( '_wanderdu_seo_title', '_wanderdu_seo_description', '_wanderdu_seo_focus_keyword' );
+    $keys = array( '_wanderdu_seo_title', '_wanderdu_seo_description', '_wanderdu_seo_focus_keyword', '_wanderdu_seo_canonical_url', '_wanderdu_seo_noindex' );
     $snapshot = wanderdu_seo_test_meta_snapshot( $post_id, $keys );
     $old_user = get_current_user_id();
     $post = get_post( $post_id );
@@ -68,17 +76,23 @@ if ( in_array( $case, array( 'editor-save', 'editor-invalid-nonce', 'editor-no-c
                 'wanderdu_seo_title' => '  SEO <b>Titel</b>  ',
                 'wanderdu_seo_description' => "  Beschreibung\nmit <b>HTML</b>  ",
                 'wanderdu_seo_focus_keyword' => '  Fokus <i>Wort</i>  ',
+                'wanderdu_seo_canonical_url' => 'https://example.com/kanonische-seite/',
+                'wanderdu_seo_noindex' => '1',
             );
             call_user_func( 'Wanderdu\\SEO\\save_editor_meta', $post_id );
             wanderdu_seo_test_assert( 'SEO Titel' === get_post_meta( $post_id, '_wanderdu_seo_title', true ), 'SEO title was not sanitized and saved.' );
             wanderdu_seo_test_assert( "Beschreibung\nmit HTML" === get_post_meta( $post_id, '_wanderdu_seo_description', true ), 'SEO description was not sanitized and saved.' );
             wanderdu_seo_test_assert( 'Fokus Wort' === get_post_meta( $post_id, '_wanderdu_seo_focus_keyword', true ), 'Focus keyword was not sanitized and saved.' );
+            wanderdu_seo_test_assert( 'https://example.com/kanonische-seite/' === get_post_meta( $post_id, '_wanderdu_seo_canonical_url', true ), 'Canonical URL was not saved.' );
+            wanderdu_seo_test_assert( '1' === (string) get_post_meta( $post_id, '_wanderdu_seo_noindex', true ), 'Noindex flag was not saved.' );
 
             $_POST = array(
                 'wanderdu_seo_nonce' => wp_create_nonce( 'wanderdu_seo_save' ),
                 'wanderdu_seo_title' => '',
                 'wanderdu_seo_description' => '',
                 'wanderdu_seo_focus_keyword' => '',
+                'wanderdu_seo_canonical_url' => '',
+                'wanderdu_seo_noindex' => '',
             );
             call_user_func( 'Wanderdu\\SEO\\save_editor_meta', $post_id );
             foreach ( $keys as $key ) {
@@ -113,6 +127,123 @@ if ( in_array( $case, array( 'editor-save', 'editor-invalid-nonce', 'editor-no-c
     } finally {
         wanderdu_seo_test_restore_meta( $post_id, $snapshot );
         $_POST = array();
+        wp_set_current_user( $old_user );
+    }
+    echo "OK\n";
+    return;
+}
+
+
+if ( 'rest-canonical-sanitizer' === $case ) {
+    wanderdu_seo_test_assert( 'https://example.com/canonical/' === sanitize_canonical_url( 'https://example.com/canonical/' ), 'Valid HTTPS canonical URL was rejected.' );
+    wanderdu_seo_test_assert( 'http://example.com/canonical' === sanitize_canonical_url( 'http://example.com/canonical' ), 'Valid HTTP canonical URL was rejected.' );
+    foreach ( array( 'javascript:alert(1)', '/relative/path/', 'https://user:pass@example.com/' ) as $invalid ) {
+        wanderdu_seo_test_assert( '' === sanitize_canonical_url( $invalid ), 'Invalid canonical URL was accepted: ' . $invalid );
+    }
+    echo "OK\n";
+    return;
+}
+
+if ( 'rest-canonical' === $case ) {
+    $post_id = 1;
+    $key = '_wanderdu_seo_canonical_url';
+    $snapshot = wanderdu_seo_test_meta_snapshot( $post_id, array( $key ) );
+    $post = get_post( $post_id );
+    wanderdu_seo_test_assert( $post && 'post' === $post->post_type, 'Test post ID 1 must be a standard post.' );
+    $old_user = get_current_user_id();
+    try {
+        wp_set_current_user( (int) $post->post_author );
+        wanderdu_seo_test_assert( current_user_can( 'edit_post', $post_id ), 'Test user cannot edit post 1.' );
+        $request = new \WP_REST_Request( 'POST', '/wp/v2/posts/' . $post_id );
+        $request->set_param( 'meta', array( $key => 'https://example.com/rest-canonical/' ) );
+        $response = rest_do_request( $request );
+        wanderdu_seo_test_assert( ! is_wp_error( $response ) && 200 === $response->get_status(), 'REST API rejected a valid canonical URL.' );
+        wanderdu_seo_test_assert( 'https://example.com/rest-canonical/' === get_post_meta( $post_id, $key, true ), 'REST API did not save the valid canonical URL.' );
+
+        $request = new \WP_REST_Request( 'POST', '/wp/v2/posts/' . $post_id );
+        $request->set_param( 'meta', array( $key => 'javascript:alert(1)' ) );
+        $response = rest_do_request( $request );
+        wanderdu_seo_test_assert( ! is_wp_error( $response ) && 200 === $response->get_status(), 'REST API request failed unexpectedly for a sanitized invalid URL.' );
+        wanderdu_seo_test_assert( '' === get_post_meta( $post_id, $key, true ), 'REST API persisted an invalid canonical URL.' );
+    } finally {
+        wanderdu_seo_test_restore_meta( $post_id, $snapshot );
+        wp_set_current_user( $old_user );
+    }
+    echo "OK\n";
+    return;
+}
+
+if ( 'canonical' === $case ) {
+    $post_id = 1;
+    $key = '_wanderdu_seo_canonical_url';
+    $snapshot = wanderdu_seo_test_meta_snapshot( $post_id, array( $key ) );
+    $post = get_post( $post_id );
+    wanderdu_seo_test_assert( $post && 'post' === $post->post_type, 'Test post ID 1 must be a standard post.' );
+    try {
+        $custom = 'https://example.com/canonical-target/';
+        update_post_meta( $post_id, $key, $custom );
+        $data = metadata( $post );
+        wanderdu_seo_test_assert( $custom === $data['canonical'], 'Custom canonical URL was not used in metadata.' );
+        wanderdu_seo_test_assert( $custom === filter_canonical_url( get_permalink( $post ), $post ), 'WordPress Core canonical filter does not use the custom canonical URL.' );
+        ob_start();
+        social( $data );
+        schema( $data, $post );
+        $html = ob_get_clean();
+        wanderdu_seo_test_assert( false !== strpos( $html, 'property="og:url" content="' . $custom . '"' ), 'Open Graph URL does not use the canonical URL.' );
+        wanderdu_seo_test_assert( false !== strpos( $html, '"mainEntityOfPage":"' . $custom . '"' ), 'BlogPosting mainEntityOfPage does not use the canonical URL.' );
+        delete_post_meta( $post_id, $key );
+        wanderdu_seo_test_assert( get_permalink( $post ) === canonical_url( $post ), 'Canonical fallback does not use the WordPress permalink.' );
+    } finally {
+        wanderdu_seo_test_restore_meta( $post_id, $snapshot );
+    }
+    echo "OK\n";
+    return;
+}
+
+if ( 'robots-noindex' === $case ) {
+    global $wp_query;
+    $wp_query = new WP_Query( array( 'p' => 1, 'post_type' => 'post' ) );
+    $post = $wp_query->get_queried_object();
+    wanderdu_seo_test_assert( $post instanceof WP_Post, 'Test post ID 1 must be a standard post.' );
+    $snapshot = wanderdu_seo_test_meta_snapshot( $post->ID, array( '_wanderdu_seo_noindex' ) );
+    try {
+        delete_post_meta( $post->ID, '_wanderdu_seo_noindex' );
+        $default = filter_robots( array( 'index' => true, 'follow' => true ) );
+        wanderdu_seo_test_assert( ! isset( $default['noindex'] ) && ! empty( $default['index'] ) && ! empty( $default['follow'] ), 'Default robots behavior must remain index,follow.' );
+        update_post_meta( $post->ID, '_wanderdu_seo_noindex', '1' );
+        $marked = filter_robots( array( 'index' => true, 'follow' => true ) );
+        wanderdu_seo_test_assert( ! isset( $marked['index'] ) && ! empty( $marked['noindex'] ) && ! empty( $marked['follow'] ), 'Noindex must not disable follow.' );
+    } finally {
+        wanderdu_seo_test_restore_meta( $post->ID, $snapshot );
+    }
+    echo "OK\n";
+    return;
+}
+
+if ( 'ability-invalid-canonical' === $case ) {
+    $post_id = 1;
+    $keys = array( '_wanderdu_seo_title', '_wanderdu_seo_canonical_url' );
+    $snapshot = wanderdu_seo_test_meta_snapshot( $post_id, $keys );
+    $post = get_post( $post_id );
+    wanderdu_seo_test_assert( $post && 'post' === $post->post_type, 'Test post ID 1 must be a standard post.' );
+    $old_user = get_current_user_id();
+    try {
+        wp_set_current_user( (int) $post->post_author );
+        wanderdu_seo_test_assert( current_user_can( 'edit_post', $post_id ), 'Test user cannot edit post 1.' );
+        $result = update_post_seo_ability( array(
+            'post_id' => $post_id,
+            'seo_title' => 'Must not be partially saved',
+            'canonical_url' => 'javascript:alert(1)',
+        ) );
+        wanderdu_seo_test_assert( is_wp_error( $result ) && 'wanderdu_seo_invalid_canonical' === $result->get_error_code(), 'Invalid canonical URL did not return the expected error.' );
+        wanderdu_seo_test_assert(
+            $snapshot['_wanderdu_seo_title'] === ( metadata_exists( 'post', $post_id, '_wanderdu_seo_title' )
+                ? array( true, get_post_meta( $post_id, '_wanderdu_seo_title', true ) )
+                : array( false, null ) ),
+            'An earlier field was written before the invalid canonical URL was rejected.'
+        );
+    } finally {
+        wanderdu_seo_test_restore_meta( $post_id, $snapshot );
         wp_set_current_user( $old_user );
     }
     echo "OK\n";

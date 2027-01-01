@@ -68,3 +68,16 @@ Es wird grundsätzlich nur ein Feature bzw. eine inhaltlich zusammenhängende Ä
 - Die Abilities benötigen WordPress 6.9 oder neuer. Auf älteren Versionen bleibt das Plugin ohne diese Schnittstelle nutzbar.
 - Die Funktionalität muss nach Merge auf `develop/sweetch` und Dev-Release in WordPress geprüft werden: Ability-Entdeckung über den vorhandenen Secure MCP Server, Lesezugriff, Schreibzugriff, leere/fehlende Felder, Benutzer ohne Beitragsberechtigung sowie Ablehnung nicht erlaubter Eingabefelder.
 - Vor der Freigabe müssen PHP-Syntax, Paketmanifest, automatisierte Tests und tatsächliche MCP-Erreichbarkeit geprüft werden. Keine Änderung an der Live-WordPress-Installation durch CI.
+
+
+## Wander Dude SEO – Zielbild und aktueller Umsetzungsschritt
+
+Der vollständige Zielumfang und die Reihenfolge stehen in [SEO-Plugin-Zielbild und Roadmap](SEO-PLUGIN-ROADMAP.md). Die Roadmap unterscheidet vorhandene, laufende und geplante Funktionen. Eine Sitemap ist ausdrücklich nicht Teil des Plugins.
+
+### Schritt 1: Canonical und Indexierungssteuerung
+
+- Standard-Canonical bleibt der WordPress-Permalink; ein abweichender absoluter HTTP-/HTTPS-Canonical kann pro Beitrag gepflegt werden.
+- Ein Beitrag kann ausdrücklich auf `noindex` gesetzt werden. Standard bleibt Indexierung; Links bleiben `follow`.
+- Es gibt bewusst keinen `nofollow`-Schalter. Er ist für normale Blogbeiträge nicht erforderlich und wird bei Bedarf anhand eines konkreten Anwendungsfalls neu bewertet.
+- Canonical und Noindex werden im Beitragseditor, über REST-Metadaten und über die eng begrenzten SEO-Abilities angeboten.
+- Umsetzung erfolgt auf `feature/seo-canonical-indexing`. PR #10: CI-Lauf 53058260709 erfolgreich (PHP-/JavaScript-Syntax, Paket-/Versionsprüfungen und Updater-ZIP-Build). Noch nicht nach `develop/sweetch` integriert und nicht auf der WordPress-Seite getestet.

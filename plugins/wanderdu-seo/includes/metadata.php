@@ -31,6 +31,68 @@ function description( $post ) {
     return '';
 }
 
+/**
+ * Validate an absolute HTTP(S) canonical URL.
+ *
+ * @param string $value Candidate URL.
+ * @return bool
+ */
+function is_valid_canonical_url( $value ) {
+    $value = trim( (string) $value );
+    if ( '' === $value ) {
+        return false;
+    }
+    $url   = esc_url_raw( $value, array( 'http', 'https' ) );
+    $parts = $url ? wp_parse_url( $url ) : false;
+    return $parts
+        && ! empty( $parts['scheme'] )
+        && ! empty( $parts['host'] )
+        && ! isset( $parts['user'] )
+        && ! isset( $parts['pass'] )
+        && in_array( strtolower( $parts['scheme'] ), array( 'http', 'https' ), true );
+}
+
+/**
+ * Sanitize a canonical URL for WordPress post meta and REST updates.
+ * Invalid values are rejected by storing an empty value, which restores
+ * the normal WordPress permalink fallback.
+ *
+ * @param mixed $value Candidate URL.
+ * @return string
+ */
+function sanitize_canonical_url( $value ) {
+    $value = trim( (string) $value );
+    if ( '' === $value ) {
+        return '';
+    }
+    $url = esc_url_raw( $value, array( 'http', 'https' ) );
+    return is_valid_canonical_url( $url ) ? $url : '';
+}
+
+/**
+ * Return a validated canonical URL, falling back to the WordPress permalink.
+ *
+ * @param WP_Post $post Post object.
+ * @return string
+ */
+function canonical_url( $post ) {
+    $custom = trim( (string) get_post_meta( $post->ID, '_wanderdu_seo_canonical_url', true ) );
+    if ( is_valid_canonical_url( $custom ) ) {
+        return esc_url_raw( $custom, array( 'http', 'https' ) );
+    }
+    return esc_url_raw( get_permalink( $post ) );
+}
+
+/**
+ * Whether a post has explicitly been marked noindex.
+ *
+ * @param WP_Post $post Post object.
+ * @return bool
+ */
+function is_noindex( $post ) {
+    return '1' === (string) get_post_meta( $post->ID, '_wanderdu_seo_noindex', true );
+}
+
 function metadata( $post ) {
     $id = get_post_thumbnail_id( $post );
     $custom_title = plain( get_post_meta( $post->ID, '_wanderdu_seo_title', true ) );
@@ -39,6 +101,8 @@ function metadata( $post ) {
         'description' => description( $post ),
         'focus_keyword' => plain( get_post_meta( $post->ID, '_wanderdu_seo_focus_keyword', true ) ),
         'url'         => esc_url_raw( get_permalink( $post ) ),
+        'canonical'   => canonical_url( $post ),
+        'noindex'     => is_noindex( $post ),
         'site'        => plain( get_bloginfo( 'name' ) ),
         'language'    => get_bloginfo( 'language' ),
         'published'   => get_post_time( DATE_W3C, true, $post ),

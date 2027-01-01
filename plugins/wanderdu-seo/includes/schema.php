@@ -7,8 +7,8 @@ function schema( $d, $post ) {
     $json = array(
         '@context'         => 'https://schema.org',
         '@type'            => 'BlogPosting',
-        '@id'              => $d['url'] . '#article',
-        'mainEntityOfPage' => $d['url'],
+        '@id'              => ( ! empty( $d['canonical'] ) ? $d['canonical'] : $d['url'] ) . '#article',
+        'mainEntityOfPage' => ! empty( $d['canonical'] ) ? $d['canonical'] : $d['url'],
         'headline'         => plain( $post->post_title ),
         'description'      => $d['description'],
         'datePublished'    => $d['published'],

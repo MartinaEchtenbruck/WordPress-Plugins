@@ -279,7 +279,7 @@ function update_post_seo_ability( $input ) {
         if ( 'social_image_id' === $input_key ) {
             $value = absint( $value );
             if ( absint( $input[ $input_key ] ) > 0 && 0 === $value ) {
-                return new \\WP_Error( 'wanderdu_seo_invalid_social_image', __( 'Social image must be an image attachment in the media library.', 'wanderdu-seo' ), array( 'status' => 400 ) );
+                return new \WP_Error( 'wanderdu_seo_invalid_social_image', __( 'Social image must be an image attachment in the media library.', 'wanderdu-seo' ), array( 'status' => 400 ) );
             }
             $value = $value ? (string) $value : '';
         } elseif ( 'noindex' === $input_key ) {

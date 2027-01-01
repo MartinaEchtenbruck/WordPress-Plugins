@@ -48,7 +48,7 @@ Die Plugin-Dokumentation beschreibt zusätzlich Smoke-Testfälle für Hooks, Edi
 
 ## Konfliktbehandlung – aktueller Implementierungsstand
 
-Die Plugin-Dokumentation nennt Erkennung über Versionskonstanten von Yoast SEO, Rank Math, The SEO Framework, AIOSEO und SEOPress. Bei erkannter Kollision soll die eigene Ausgabe pausieren. Das ist der dokumentierte Soll-/Implementierungsstand; QA-22 und QA-23 müssen das Verhalten in der tatsächlich installierten Plugin- und Theme-Kombination noch bestätigen. Eine Erkennung kann nicht jede manuelle Theme-Ausgabe oder jedes andere SEO-Plugin abdecken.
+Die Plugin-Dokumentation nennt Erkennung über Versionskonstanten von Yoast SEO, Rank Math, The SEO Framework, AIOSEO und SEOPress. Für die aktuelle Live-Konfiguration sind QA-22 und QA-23 geprüft: keine weitere aktive SEO-Erweiterung, Flexblog-OG-Callback deaktiviert und keine doppelten OG-Tags im geprüften Beitrag. Die allgemeine Erkennung aller genannten SEO-Plugins sowie manuelle Theme-Ausgaben wurde nicht in einer separaten Matrix getestet. Eine Erkennung kann nicht jede manuelle Theme-Ausgabe oder jedes andere SEO-Plugin abdecken.
 
 ## Ergänzendes Live-Testprotokoll – 2027-01-01
 
@@ -78,7 +78,7 @@ Die Plugin-Dokumentation nennt Erkennung über Versionskonstanten von Yoast SEO,
 - REST-Schreibzugriff war in der verfügbaren WordPress-REST-Verbindung nicht freigegeben; die Route `/wp/v2/posts/{id}` war dort nur für GET gelistet. Deshalb keine Behauptung eines bestandenen REST-Schreibtests.
 - Die Abilities-Berechtigungsprüfung mit einem nicht berechtigten Benutzer wurde nicht ausgeführt. Die direkte Update-Ability wurde als berechtigter Benutzer geprüft.
 - Keine Gutenberg-UI-/Nonce-Tests und kein öffentliches HTML für den temporären Entwurf; kein Test der tatsächlichen Robots-Ausgabe bei aktiviertem Noindex.
-- Kein Social-Image-Upload-/gültiges Attachment-Setzen. Der ungültige Attachment-Wert wurde getestet.
+- Kein Upload einer neuen Mediendatei. Ein bereits vorhandenes gültiges Bildattachment (ID 2893) wurde auf dem QA-Entwurf gesetzt und als effektives Bild zurückgelesen; die öffentliche Frontend-Vorschau des Entwurfs blieb nicht abrufbar.
 
 Die Live-Tests belegen damit einen Teil der Abilities-/Metadatenlogik, nicht die vollständige Ausführung des Smoke-Testskripts oder die gesamte Abschluss-QA.
 

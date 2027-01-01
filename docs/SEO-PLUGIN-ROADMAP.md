@@ -46,6 +46,6 @@ Dieses Dokument beschreibt den angestrebten Funktionsumfang des Plugins. Es tren
 ## Status
 
 - Vorhanden: SEO-Titel, Meta Description, Fokus-Schlüsselwort, Fallbacks, einfache Google-/Social-Vorschau, Open Graph, X Cards, BlogPosting, REST-Metadaten und vier eng begrenzte Abilities.
-- In Arbeit: Schritt 1 – Canonical und Indexierungssteuerung.
+- Implementiert auf `develop/sweetch`; Dev-Release `1.0.5-dev.901` veröffentlicht. In Arbeit: Praxistest in WordPress (Gutenberg, REST, Canonical-Ausgabe, Robots-Direktiven und Abilities).
 - Geplant: Schritte 2 bis 6.
 - Sitemap: ausdrücklich nicht Bestandteil des Zielumfangs.

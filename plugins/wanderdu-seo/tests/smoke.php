@@ -288,7 +288,7 @@ if ( in_array( $case, array( 'ability-update', 'ability-invalid-social-image', '
             wanderdu_seo_test_assert( is_wp_error( $result ) && 'wanderdu_seo_forbidden' === $result->get_error_code(), 'Update ability did not reject a user without edit_post capability.' );
             $listed = list_posts_seo_ability( array( 'post_status' => get_post_status( $post_id ), 'per_page' => 50 ) );
             wanderdu_seo_test_assert(
-                ! is_wp_error( $listed ) && ! in_array( $post_id, wp_list_pluck( $listed['items'], 'post_id' ), true ),
+                ! is_wp_error( $listed ) && 0 === count( $listed['items'] ),
                 'List ability returned a post the current user cannot edit.'
             );
         } else {

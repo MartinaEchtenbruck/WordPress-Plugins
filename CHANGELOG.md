@@ -1,3 +1,11 @@
+## 2027-01-02 – SweetChaos Stats: GSC-Abilities
+
+- Neue Administrator-Ability `sweetchaos-stats/get-gsc-report` für aggregierte Landingpage- und Suchanfragenberichte mit Klicks, Impressionen, CTR und impressionsgewichteter Position.
+- Neue Administrator-Ability `sweetchaos-stats/sync-gsc` zum Auslösen eines begrenzten Imports finalisierter GSC-Daten (maximal 90 Tage).
+- Parallele Synchronisierungen werden über eine Datenbanksperre verhindert; Status-Ability listet die neuen Schnittstellen.
+- Offline-Regressionstests für Berechtigungen, Eingabegrenzen, Aggregation, Synchronisierung und Lock-Verhalten ergänzt.
+- Feature-Branch; noch nicht auf develop oder main veröffentlicht. Kein Live-WordPress-Zugriff durch die neuen Abilities bis zur Installation dieses Builds.
+
 ## 2027-01-02 – SweetChaos Stats 1.0.5: Stable-Vorbereitung
 
 - Google-Search-Console-OAuth und Synchronisierung für Landingpages und Suchanfragen integriert; Daten bleiben getrennt von WordPress-Aufrufstatistiken.

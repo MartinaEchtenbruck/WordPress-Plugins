@@ -115,16 +115,16 @@ function screen(){
     foreach([7,30,90,365] as $n) echo '<a class="button '.($days===$n?'button-primary':'').'" href="'.esc_url(link_to($id,$n)).'">'.$n.' Tage</a> ';
     echo '<a class="button" href="'.esc_url(link_to(-1,$days)).'">Alle Seiten</a> ';
     $url=wp_nonce_url(admin_url("admin-post.php?action=wd_stats_export&article=$id&days=$days"),'wd_stats_export');
-    echo '<a class="button" href="'.esc_url($url).'">CSV</a></p><div class="card" style="max-width:none"><h2>'.$t['filtered'].' Aufrufe ohne erkannte Bots</h2>';
+    echo '<a class="button" href="'.esc_url($url).'">CSV</a></p><div class="card" style="max-width:none;padding:10px 12px">';
     $cards=[
-        ['Aufrufe ohne erkannte Bots',$t['filtered'],'Keine bestätigten menschlichen Besucher'],
-        ['Alle erfassten Abrufe',$t['hits'],'Einschließlich erkannter Bots'],
-        ['Erkannte Bots',$t['bots'],' '.($t['hits']>0?number_format_i18n(100*$t['bots']/$t['hits'],1).'% aller Abrufe':'Noch keine Abrufe')],
-        ['Redaktionelle Änderungen',$t['edited'],'Änderungen an Titel, Auszug oder Inhalt'],
+        ['Ohne erkannte Bots',$t['filtered'],'Keine bestätigten menschlichen Besucher'],
+        ['Alle Abrufe',$t['hits'],'Einschließlich erkannter Bots'],
+        ['Erkannte Bots',$t['bots'],$t['hits']>0?number_format_i18n(100*$t['bots']/$t['hits'],1).'% aller Abrufe':'Noch keine Abrufe'],
+        ['Redaktionelle Änderungen',$t['edited'],'Titel, Auszug oder Inhalt'],
     ];
-    echo '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0">';
-    foreach($cards as $card) echo '<div class="card" style="margin:0;max-width:none"><p style="margin:0;color:#646970">'.esc_html($card[0]).'</p><p style="font-size:28px;font-weight:600;margin:6px 0">'.number_format_i18n((int)$card[1]).'</p><small>'.esc_html(trim($card[2])).'</small></div>';
-    echo '</div><p>'.$t['hits'].' Abrufe insgesamt · '.($cmp?'Vorzeitraum: '.number_format_i18n($r['previous']['filtered']).' Aufrufe ohne erkannte Bots':'Vorperiodenvergleich erst nach vollständiger Vorlaufzeit verfügbar').'</p>';
+    echo '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0">';
+    foreach($cards as $card) echo '<div style="min-width:0;padding:7px 10px;border:1px solid #dcdcde;border-radius:4px"><div style="font-size:12px;line-height:1.35;color:#646970">'.esc_html($card[0]).'</div><div style="font-size:21px;line-height:1.2;font-weight:600;margin:3px 0">'.number_format_i18n((int)$card[1]).'</div><div style="font-size:11px;line-height:1.35;color:#646970">'.esc_html(trim($card[2])).'</div></div>';
+    echo '</div><p style="font-size:11px;line-height:1.4;color:#646970;margin:8px 0 0">'.$t['hits'].' Abrufe insgesamt · '.($cmp?'Vorzeitraum: '.number_format_i18n($r['previous']['filtered']).' Aufrufe ohne erkannte Bots':'Vorperiodenvergleich erst nach vollständiger Vorlaufzeit verfügbar').'</p>';
     chart($r);
     echo '<p>Seit '.esc_html($r['since']).' · Der aktuelle Tag ist unvollständig. Orange Markierungen zeigen Tage mit redaktionellen Änderungen.</p></div>';
     echo '<h2>Bot-Klassifizierung</h2><p>Die User-Agent-Kennung wird nur während des Requests im Arbeitsspeicher geprüft und nicht gespeichert. Unbekannte Zugriffe bleiben in „Aufrufe ohne erkannte Bots“ enthalten; das sind nicht zwingend menschliche Besucher.</p>';

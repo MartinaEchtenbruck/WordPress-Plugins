@@ -35,3 +35,13 @@ Der Updater bezieht kanalgetrennte Stable- und Dev-Releases aus `MartinaEchtenbr
 - Konkret: erst einen Feature-Branch und dessen PR bis zur vereinbarten Test-/Freigabestufe führen; danach den nächsten Auftrag beginnen. Offene, noch nicht abgeschlossene Änderungen werden nicht durch neue parallele Arbeiten überlagert.
 - Abhängige Anpassungen, die zwingend zum selben Feature gehören (Code, Tests und zugehörige Dokumentation), bleiben in diesem einen Vorgang und werden gemeinsam geprüft.
 - Vor Beginn einer neuen Änderung prüfen, dass der vorherige Vorgang abgeschlossen oder ausdrücklich pausiert wurde. Bei einer ausdrücklichen Pause den Arbeitsstand dokumentieren und keine zweite Änderung parallel starten, sofern die Nutzerin dies nicht ausdrücklich anordnet.
+
+
+## Verbindliche WordPress-Testumgebung
+
+- Für SweetChaos steht **keine separate WordPress-Test- oder Staging-Instanz** zur Verfügung. WordPress-Integrationstests werden deshalb direkt auf dem Live-Blog `https://sweetchaos.de` durchgeführt.
+- Vor jedem Live-Test zuerst prüfen, ob der Test rein lesend bzw. nicht destruktiv durchgeführt werden kann. Bevorzugt werden isolierte, eindeutig erkennbare Testdaten und gezielte Rückbau-Schritte.
+- Keine veröffentlichten Beiträge, Seiten, Menüs, Einstellungen, Plugins oder produktiven Inhalte zu Testzwecken verändern, löschen oder überschreiben, sofern die Nutzerin die konkrete Änderung nicht ausdrücklich freigegeben hat.
+- Plugin-Installation, Aktivierung, Datenbankänderungen und Deaktivierung auf dem Live-Blog nur im ausdrücklich beauftragten Umfang durchführen. Vor Datenbank-/Plugin-Änderungen die vorhandene Sicherungs- und Rückfallmöglichkeit klären; nicht behaupten, es gebe ein Staging-System.
+- Wenn ein Test auf dem Live-Blog ein Risiko für Verfügbarkeit, Inhalte oder Besucherstatistiken birgt, ihn nicht ausführen. Stattdessen den Test als offen dokumentieren und den risikoarmen nächsten Schritt nennen.
+- PHP-Syntax, Paketinhalt, reproduzierbarer Build, statische Tests und GitHub-Actions-Prüfungen werden vor dem Live-Test automatisiert ausgeführt. Live-Tests werden getrennt davon dokumentiert.

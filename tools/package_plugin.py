@@ -12,7 +12,7 @@ REPO = 'https://github.com/MartinaEchtenbruck/WordPress-Plugins'
 NAMES = {'seo': 'Wander Dude SEO', 'stats': 'SweetChaos Stats', 'updater': 'SweetChaos Updater'}
 RELEASE_IDS = {'seo': 'wander-dude-seo', 'stats': 'sweetchaos-stats', 'updater': 'wander-dude-updater'}
 EXTRA = {'seo': ['includes/editor.php', 'includes/abilities.php', 'includes/metadata.php', 'includes/schema.php', 'includes/social.php', 'CHANGELOG.md'],
-         'stats': ['admin.php', 'includes/abilities.php'], 'updater': []}
+         'stats': ['admin.php', 'includes/abilities.php', 'includes/gsc.php'], 'updater': []}
 VERSION = r'(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)'
 PACKAGE_VERSION = VERSION + r'(?:-dev\.[1-9]\d*)?'
 

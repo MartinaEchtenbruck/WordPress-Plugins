@@ -51,7 +51,7 @@ function register_abilities(){
         'label'=>__('Get statistics plugin status','wanderdu-stats'),
         'description'=>__('Returns plugin version and Abilities API registration status. Requires manage_options.','wanderdu-stats'),
         'category'=>'wander-dude-stats',
-        'input_schema'=>['type'=>'object','properties'=>(object)[],'additionalProperties'=>false],
+        'input_schema'=>['type'=>'object','properties'=>[],'additionalProperties'=>false],
         'output_schema'=>[
             'type'=>'object',
             'properties'=>[

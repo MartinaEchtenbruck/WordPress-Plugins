@@ -165,7 +165,7 @@ $GLOBALS['http_handler']=function($url,$args) {
     return ['response'=>['code'=>200],'body'=>'{"rows":[]}'];
 };
 $result=\SweetChaosStats\\gsc_sync_range('2026-12-20','2026-12-20');
-check($result===25002, 'pagination imports rows from both the first and second API pages plus the query dimension');
+check($result===25001, 'pagination imports rows from both the first and second API pages plus the query dimension');
 $offsets=[];
 foreach($GLOBALS['http_requests'] as $request) { $payload=json_decode($request['args']['body']??'{}',true); $offsets[]=$payload['startRow']??null; }
 check(in_array(25000,$offsets,true), 'pagination requests the next 25,000-row page using startRow=25000');

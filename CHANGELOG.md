@@ -1,3 +1,9 @@
+## 2027-01-02 – SweetChaos Stats: Umbenennung und Release-Kennzeichnung
+
+- Anzeigename des Plugins auf SweetChaos Stats geändert; technischer Plugin-Slug `wanderdu-stats`, Datenbanktabellenname und bestehende interne Ability-IDs bleiben aus Kompatibilitätsgründen unverändert.
+- Dev- und Stable-Releases verwenden künftig das eindeutige Tag-Präfix `sweetchaos-stats-v` und ZIP-Namen `sweetchaos-stats-<version>.zip`. Die bisherige Tag-Historie `wander-dude-stats-v*` bleibt als Versionsbasis erhalten.
+- Dev-Release wird nach Merge und erfolgreicher CI automatisch erstellt.
+
 ## 2027-01-02 – Wander Dude Stats: datensparsame Basisstatistik (Dev 1.0.5-dev.2201 veröffentlicht)
 
 - Plugin-Grundumfang auf aggregierte Tageswerte je öffentlicher Seite/Beitrag festgelegt; Erstaktivierung legt die Stats-Tabelle neu an. Auf SweetChaos war das Plugin zuvor nicht installiert, daher gibt es keine Stats-Alt-Tabelle und keine historischen Plugin-Spalten.

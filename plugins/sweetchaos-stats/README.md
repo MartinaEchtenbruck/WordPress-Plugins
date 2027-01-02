@@ -66,7 +66,7 @@ Nach Einrichtung des SweetChaos Updaters werden freigegebene neue Versionen übe
 
 ## Roadmap
 
-Geplante und laufende Erweiterungen, einschließlich der Google-Search-Console-Integration, sind in [ROADMAP.md](ROADMAP.md) dokumentiert. Die dort als in Arbeit markierten Funktionen sind noch nicht Bestandteil eines veröffentlichten Releases.
+Geplante und laufende Erweiterungen, einschließlich der Google-Search-Console-Integration, sind in [Stats-Roadmap](../../docs/sweetchaos-stats-roadmap.md) dokumentiert. Die dort als in Arbeit markierten Funktionen sind noch nicht Bestandteil eines veröffentlichten Releases.
 
 ## Entwicklung
 

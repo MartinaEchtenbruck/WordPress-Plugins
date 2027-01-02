@@ -21,6 +21,8 @@ jobs:
         run: |
           set -euo pipefail
           find plugins -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: SweetChaos Stats GSC regression tests
+        run: php plugins/sweetchaos-stats/tests/test_gsc.php
       - name: Verify packages and version rules
         run: python3 tools/test_packages.py
       - name: Build updater installation ZIP

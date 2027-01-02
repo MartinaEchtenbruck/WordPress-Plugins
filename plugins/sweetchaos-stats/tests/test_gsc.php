@@ -18,6 +18,8 @@ class WP_Error {
 }
 $GLOBALS['options'] = [];
 $GLOBALS['hooks'] = [];
+$GLOBALS['abilities'] = [];
+$GLOBALS['can_manage'] = true;
 $GLOBALS['http_requests'] = [];
 $GLOBALS['http_response'] = ['response'=>['code'=>200], 'body'=>'{"rows":[]}'];
 function add_action($hook, $callback, $priority=10, $args=1) { $GLOBALS['hooks'][$hook][]=$callback; }
@@ -38,7 +40,13 @@ function admin_url($path='') { return 'https://example.test/wp-admin/'.$path; }
 function wp_generate_password($length=12,$special=true,$extra=false) { return str_repeat('x',$length); }
 function add_query_arg($args,$url) { return $url.'?'.http_build_query($args); }
 function wp_unslash($value) { return $value; }
-function current_user_can($cap) { return $cap==='manage_options'; }
+function current_user_can($cap) { return $cap==='manage_options' && $GLOBALS['can_manage']; }
+function __( $text, $domain=null ) { return $text; }
+function add_option($key,$value='',$deprecated='',$autoload=null) { if(array_key_exists($key,$GLOBALS['options'])) return false; $GLOBALS['options'][$key]=$value; return true; }
+function delete_option($key) { unset($GLOBALS['options'][$key]); return true; }
+function wp_register_ability_category($name,$args) { $GLOBALS['abilities']['category'][$name]=$args; return true; }
+function wp_register_ability($name,$args) { $GLOBALS['abilities'][$name]=$args; return true; }
+function wp_get_ability($name) { return $GLOBALS['abilities'][$name]??null; }
 function wp_die($message) { throw new RuntimeException($message); }
 function wp_safe_redirect($url) { $GLOBALS['redirect']=$url; }
 function check_admin_referer($action) { return true; }
@@ -59,15 +67,19 @@ class TestWpdb {
     public $replaced=[];
     public $rows=[];
     public $row=[];
+    public $query_rows=[];
     public function prepare($sql,...$args) { return $sql; }
     public function get_row($sql,$format=null) { return $this->row; }
-    public function get_results($sql,$format=null) { return $this->rows; }
+    public function get_results($sql,$format=null) { return $this->query_rows ?: $this->rows; }
     public function replace($table,$data,$formats=[]) { $this->replaced[]=['table'=>$table,'data'=>$data,'formats'=>$formats]; return 1; }
 }
 $GLOBALS['wpdb'] = new TestWpdb();
 
 require __DIR__ . '/../includes/gsc.php';
+require __DIR__ . '/../includes/abilities.php';
 require __DIR__ . '/../admin.php';
+\\SweetChaosStats\\register_ability_category();
+\\SweetChaosStats\\register_abilities();
 
 function check($condition,$message) {
     if (!$condition) { fwrite(STDERR,"FAIL: ".$message."\n"); exit(1); }
@@ -198,3 +210,49 @@ check(strpos($dashboard,'Noch keine Daten synchronisiert.')===false, 'GSC dashbo
 
 
 echo "All GSC regression tests passed.\n";
+
+
+// Abilities registration, access control, GSC report aggregation and remote sync.
+$registered=\SweetChaosStats\get_plugin_status_ability();
+check(in_array('sweetchaos-stats/get-gsc-report',$registered['registered_abilities'],true) && in_array('sweetchaos-stats/sync-gsc',$registered['registered_abilities'],true), 'plugin status exposes both new GSC abilities');
+check(isset($GLOBALS['abilities']['sweetchaos-stats/get-gsc-report']) && isset($GLOBALS['abilities']['sweetchaos-stats/sync-gsc']), 'both GSC abilities are registered with WordPress');
+$GLOBALS['can_manage']=false;
+$denied=\SweetChaosStats\get_gsc_report_ability(['dimension'=>'page']);
+$syncDenied=\SweetChaosStats\sync_gsc_ability([]);
+check(is_wp_error($denied) && is_wp_error($syncDenied), 'GSC report and sync abilities reject users without manage_options');
+$GLOBALS['can_manage']=true;
+$GLOBALS['options'][\SweetChaosStats\GSC_OPTION]['property']='sc-domain:example.test';
+$GLOBALS['wpdb']->query_rows=[
+ ['dimension_value'=>'https://example.test/a','clicks'=>8,'impressions'=>100,'position'=>3.5],
+ ['dimension_value'=>'https://example.test/b','clicks'=>2,'impressions'=>20,'position'=>5.0]
+];
+$GLOBALS['wpdb']->row=['clicks'=>10,'impressions'=>120,'position'=>3.75];
+$gscReport=\SweetChaosStats\get_gsc_report_ability(['dimension'=>'page','days'=>30,'limit'=>10]);
+check(!is_wp_error($gscReport) && $gscReport['total']['clicks']===10 && $gscReport['total']['impressions']===120, 'GSC report returns aggregate totals');
+check($gscReport['rows'][0]['value']==='https://example.test/a' && $gscReport['rows'][0]['ctr']===0.08 && $gscReport['rows'][0]['position']===3.5, 'GSC report returns grouped landing-page metrics and derived CTR');
+check($gscReport['dimension']==='page' && $gscReport['returned']===2 && $gscReport['property']==='sc-domain:example.test', 'GSC report includes property, dimension and result count');
+$badReport=\SweetChaosStats\get_gsc_report_ability(['dimension'=>'device','days'=>30,'limit'=>10]);
+check(is_wp_error($badReport), 'GSC report rejects unsupported dimensions');
+$badLimit=\SweetChaosStats\get_gsc_report_ability(['dimension'=>'query','days'=>30,'limit'=>1000]);
+check(is_wp_error($badLimit), 'GSC report enforces the maximum row limit');
+
+$GLOBALS['wpdb']->query_rows=[];
+$GLOBALS['wpdb']->row=[];
+$GLOBALS['http_requests']=[];
+$GLOBALS['http_handler']=function($url,$args) {
+    $payload=json_decode($args['body']??'{}',true);
+    return ['response'=>['code'=>200],'body'=>json_encode(['rows'=>[]])];
+};
+$sync=\SweetChaosStats\sync_gsc_ability(['start_date'=>'2026-12-20','end_date'=>'2026-12-21']);
+check(!is_wp_error($sync) && $sync['success']===true && $sync['rows']===0, 'GSC sync ability runs a bounded finalized-data synchronization');
+check($sync['property']==='sc-domain:example.test' && $sync['start_date']==='2026-12-20' && $sync['end_date']==='2026-12-21', 'GSC sync result reports property and exact synchronized period');
+check(!isset($GLOBALS['options']['sweetchaos_stats_gsc_sync_lock']), 'GSC synchronization lock is released after completion');
+$tooLong=\SweetChaosStats\sync_gsc_ability(['start_date'=>'2026-01-01','end_date'=>'2026-04-15']);
+check(is_wp_error($tooLong) && $tooLong->get_error_code()==='gsc_dates', 'GSC sync ability rejects ranges longer than 90 days');
+$notFinal=\SweetChaosStats\sync_gsc_ability(['start_date'=>'2026-12-20','end_date'=>'2099-01-01']);
+check(is_wp_error($notFinal), 'GSC sync ability rejects dates newer than the final-data cutoff');
+$GLOBALS['options']['sweetchaos_stats_gsc_sync_lock']=time();
+$busy=\SweetChaosStats\gsc_sync_range('2026-12-20','2026-12-21');
+check(is_wp_error($busy) && $busy->get_error_code()==='gsc_sync_busy', 'GSC sync prevents concurrent runs');
+unset($GLOBALS['options']['sweetchaos_stats_gsc_sync_lock']);
+

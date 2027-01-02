@@ -102,12 +102,12 @@ jobs:
             ZIP="$(find plugins/dist -maxdepth 1 -type f -name "$PACKAGE_NAME-*-dev.$BUILD_NUMBER.zip" -print -quit)"
             test -n "$ZIP"
             (cd plugins/dist && sha256sum -c "$(basename "$ZIP").sha256")
-            VERSION="${ZIP##$PACKAGE_NAME-}"
+            VERSION="${ZIP##*$PACKAGE_NAME-}"
             VERSION="${VERSION%.zip}"
             TAG="$TAG_PREFIX-v$VERSION"
             gh release create "$TAG" "$ZIP" "$ZIP.sha256" \
               --target "$GITHUB_SHA" \
-              --title "$plugin Dev $VERSION" \
+              --title "${PACKAGE_NAME} Dev $VERSION" \
               --notes "Automatisches Dev-Release aus develop/sweetch. Quellcommit: $GITHUB_SHA. Dieses Prerelease ist ausschließlich für den WordPress-Dev-Kanal bestimmt." \
               --prerelease
           done

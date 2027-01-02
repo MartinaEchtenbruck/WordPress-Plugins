@@ -33,7 +33,7 @@ Das Dashboard liegt unter **Dashboard → SweetChaos Stats**. Es zeigt Zeiträum
 
 Eine Änderung an Titel, Auszug oder Inhalt eines veröffentlichten Beitrags bzw. einer Seite wird als aggregierter Tageswert markiert. Das ist ein redaktioneller Hinweis, kein Kausalnachweis.
 
-Bei der ersten Aktivierung wird die Tabelle mit WordPress-Tabellenpräfix und dem Namen `sweetchaos_stats` neu angelegt. Das Plugin war auf SweetChaos bislang nicht installiert; dort gibt es daher keine vorhandene Stats-Tabelle und keine historischen Plugin-Daten oder Altspalten, die migriert werden müssten. Falls wider Erwarten bereits eine Tabelle dieses Namens existiert, ergänzt `dbDelta` das Schema, ohne vorhandene Summen zu löschen. Die Summen bleiben bis zur manuellen Löschung erhalten. Die Tabelle wird bei Deinstallation nicht automatisch gelöscht. Das Plugin bietet in dieser Version keinerlei einwilligungsabhängiges Besuchertracking an.
+Bei der ersten Aktivierung wird die Tabelle mit WordPress-Tabellenpräfix und dem Namen `sweetchaos_stats` neu angelegt. Bei einer Erstinstallation wird die Stats-Tabelle neu angelegt. Bestehende Daten einer früheren Plugin-Installation werden nicht automatisch aus einer anderen Tabelle migriert. Falls wider Erwarten bereits eine Tabelle dieses Namens existiert, ergänzt `dbDelta` das Schema, ohne vorhandene Summen zu löschen. Die Summen bleiben bis zur manuellen Löschung erhalten. Die Tabelle wird bei Deinstallation nicht automatisch gelöscht. Das Plugin bietet in dieser Version keinerlei einwilligungsabhängiges Besuchertracking an.
 
 ## REST-API
 

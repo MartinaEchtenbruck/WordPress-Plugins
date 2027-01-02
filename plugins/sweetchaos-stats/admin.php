@@ -150,13 +150,13 @@ add_action('admin_menu',function(){add_dashboard_page('SweetChaos Stats','SweetC
 
 function gsc_dashboard_summary($days) {
     global $wpdb;
-    if (!function_exists(__NAMESPACE__ . '\\\\gsc_config') || !function_exists(__NAMESPACE__ . '\\\\gsc_table')) return;
+    if (!function_exists(__NAMESPACE__ . '\\gsc_config') || !function_exists(__NAMESPACE__ . '\\gsc_table')) return;
     $config = gsc_config();
     $property = $config['property'] ?? '';
     if (!$property) return;
-    $zone = new \\DateTimeZone('America/Los_Angeles');
-    $end = (new \\DateTimeImmutable('today', $zone))->modify('-3 days')->format('Y-m-d');
-    $start = (new \\DateTimeImmutable($end, $zone))->modify('-' . (max(1, (int)$days) - 1) . ' days')->format('Y-m-d');
+    $zone = new \DateTimeZone('America/Los_Angeles');
+    $end = (new \DateTimeImmutable('today', $zone))->modify('-3 days')->format('Y-m-d');
+    $start = (new \DateTimeImmutable($end, $zone))->modify('-' . (max(1, (int)$days) - 1) . ' days')->format('Y-m-d');
     $table = gsc_table();
     $totals = $wpdb->get_row($wpdb->prepare(
         "SELECT SUM(clicks) clicks, SUM(impressions) impressions, SUM(position*impressions)/NULLIF(SUM(impressions),0) position FROM $table WHERE property=%s AND stat_day BETWEEN %s AND %s AND dimension='page'",
@@ -275,5 +275,5 @@ function screen(){
     echo '<details><summary style="margin:16px 0;cursor:pointer">Tageswerte</summary><table class="widefat striped"><tr><th>Tag</th><th>Aufrufe ohne erkannte Bots</th><th>Erkannte Bots</th><th>Bearbeitet</th></tr>';
     foreach(array_reverse($r['daily'],true) as $date=>$v) echo '<tr><td>'.esc_html($date).'</td><td>'.$v['filtered'].'</td><td>'.$v['bots'].'</td><td>'.($v['edited']?'Ja':'–').'</td></tr>';
     echo '</table></details></div>';
-    if (function_exists(__NAMESPACE__ . '\\\\gsc_config')) gsc_dashboard_summary($days);
+    if (function_exists(__NAMESPACE__ . '\\gsc_config')) gsc_dashboard_summary($days);
 }

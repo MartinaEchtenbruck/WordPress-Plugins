@@ -80,6 +80,37 @@ add_action('admin_post_wd_stats_export',function(){
     fclose($f); exit;
 });
 
+add_action('admin_post_wd_stats_articles_export',function(){
+    if(!allowed()) wp_die('Kein Zugriff');
+    check_admin_referer('wd_stats_articles_export');
+    $days=period($_GET['days']??30);
+    $search=sanitize_text_field(wp_unslash($_GET['q']??''));
+    $sort=sanitize_key($_GET['sort']??'views_desc');
+    if(!in_array($sort,['views_desc','views_asc','delta_desc','delta_asc','title_asc','edited_desc'],true)) $sort='views_desc';
+    $r=report($days);
+    $posts=array_filter($r['articles'],function($a)use($search){return $search==='' || stripos(label($a['id']),$search)!==false;});
+    uasort($posts,function($a,$b)use($sort){
+        switch($sort){
+            case 'views_asc': return $a['now']<=>$b['now'];
+            case 'delta_desc': return $b['delta']<=>$a['delta'];
+            case 'delta_asc': return $a['delta']<=>$b['delta'];
+            case 'title_asc': return strcasecmp(label($a['id']),label($b['id']));
+            case 'edited_desc': return count($b['edits'])<=>count($a['edits']);
+            default: return $b['now']<=>$a['now'];
+        }
+    });
+    nocache_headers();
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="sweetchaos-stats-artikel.csv"');
+    $f=fopen('php://output','w');
+    fputcsv($f,['Beitrag','Aufrufe ohne erkannte Bots','Veränderung zum Vorzeitraum','Tage mit redaktionellen Änderungen','Zuletzt bearbeitet'],';','"','');
+    foreach($posts as $a){
+        $edits=$a['edits']; $last=$edits?$edits[count($edits)-1]:'';
+        fputcsv($f,[label($a['id']),$a['now'],$r['comparable']?$a['delta']:'',$edits?count($edits):0,$last],';','"','');
+    }
+    fclose($f); exit;
+});
+
 function chart($r,$metric='filtered',$granularity='daily'){
     $allowed=['filtered'=>'Aufrufe ohne erkannte Bots','hits'=>'Alle Abrufe','bots'=>'Erkannte Bots'];
     if(!isset($allowed[$metric])) $metric='filtered';
@@ -177,7 +208,8 @@ function screen(){
             echo '<details '.($title==='Alle erfassten Seiten'?'':'open').'><summary style="cursor:pointer;margin:16px 0;font-weight:bold">'.esc_html($title).'</summary>';
             if($title==='Alle erfassten Seiten'){
                 echo '<form method="get" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0"><input type="hidden" name="page" value="wd-stats"><input type="hidden" name="days" value="'.(int)$days.'"><input type="hidden" name="article" value="'.(int)$id.'"><label>Seite suchen <input type="search" name="q" value="'.esc_attr($search).'" placeholder="Titel enthält …"></label><label>Sortieren <select name="sort"><option value="views_desc" '.selected($sort,'views_desc',false).'>Meiste Aufrufe</option><option value="views_asc" '.selected($sort,'views_asc',false).'>Wenigste Aufrufe</option><option value="delta_desc" '.selected($sort,'delta_desc',false).'>Stärkster Zuwachs</option><option value="delta_asc" '.selected($sort,'delta_asc',false).'>Stärkster Rückgang</option><option value="title_asc" '.selected($sort,'title_asc',false).'>Titel A–Z</option><option value="edited_desc" '.selected($sort,'edited_desc',false).'>Meiste Änderungstage</option></select></label><button class="button">Anwenden</button> <a class="button" href="'.esc_url(link_to($id,$days)).'">Zurücksetzen</a></form>';
-                echo '<p>'.count($list).' passende Seiten. Sortierung und Suche betreffen diese Tabelle; der CSV-Export folgt dem oben gewählten Zeitraum und der ausgewählten einzelnen Seite.</p>';
+                $article_csv=wp_nonce_url(admin_url('admin-post.php?action=wd_stats_articles_export&days='.$days.'&sort='.rawurlencode($sort).'&q='.rawurlencode($search)),'wd_stats_articles_export');
+                echo '<p>'.count($list).' passende Seiten · <a class="button" href="'.esc_url($article_csv).'">Gefilterte Artikelliste als CSV</a></p>';
             }
             echo '<table class="widefat striped"><tr><th>Seite</th><th>Aufrufe ohne erkannte Bots</th><th>Veränderung</th><th>Tage mit redaktionellen Änderungen</th><th>Zuletzt bearbeitet</th></tr>';
             foreach($list as $a){

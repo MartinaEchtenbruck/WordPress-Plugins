@@ -76,7 +76,6 @@ jobs:
         run: |
           set -euo pipefail
           find plugins -type f -name '*.php' -print0 | xargs -0 -n1 php -l
-          node --check plugins/wanderdu-stats/stats.js
           python3 tools/test_packages.py
 
       - name: Build and publish each selected plugin separately

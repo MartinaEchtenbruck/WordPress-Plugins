@@ -80,18 +80,58 @@ add_action('admin_post_wd_stats_export',function(){
     fclose($f); exit;
 });
 
-function chart($r){
-    $data=$r['daily']; if(!$data) return;
-    $max=max(1,max(array_column($data,'filtered')));
-    $step=560/max(1,count($data)-1); $line=$markers=''; $i=0;
-    foreach($data as $date=>$v){
-        $x=(int)round(16+$step*$i++); $y=135-(int)round(120*$v['filtered']/$max);
-        $line.="$x,$y ";
-        if(!empty($v['edited'])) $markers.="<path d='M$x 6V138' stroke='#bc5800' stroke-dasharray='4 3'><title>$date · Überarbeitung</title></path>";
-        $markers.="<circle cx='$x' cy='$y' r='3' fill='#006b65'><title>$date · ".$v['filtered']." Aufrufe</title></circle>";
+add_action('admin_post_wd_stats_articles_export',function(){
+    if(!allowed()) wp_die('Kein Zugriff');
+    check_admin_referer('wd_stats_articles_export');
+    $days=period($_GET['days']??30);
+    $search=sanitize_text_field(wp_unslash($_GET['q']??''));
+    $sort=sanitize_key($_GET['sort']??'views_desc');
+    if(!in_array($sort,['views_desc','views_asc','delta_desc','delta_asc','title_asc','edited_desc'],true)) $sort='views_desc';
+    $r=report($days);
+    $posts=array_filter($r['articles'],function($a)use($search){return $search==='' || stripos(label($a['id']),$search)!==false;});
+    uasort($posts,function($a,$b)use($sort){
+        switch($sort){
+            case 'views_asc': return $a['now']<=>$b['now'];
+            case 'delta_desc': return $b['delta']<=>$a['delta'];
+            case 'delta_asc': return $a['delta']<=>$b['delta'];
+            case 'title_asc': return strcasecmp(label($a['id']),label($b['id']));
+            case 'edited_desc': return count($b['edits'])<=>count($a['edits']);
+            default: return $b['now']<=>$a['now'];
+        }
+    });
+    nocache_headers();
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="sweetchaos-stats-artikel.csv"');
+    $f=fopen('php://output','w');
+    fputcsv($f,['Beitrag','Aufrufe ohne erkannte Bots','Veränderung zum Vorzeitraum','Tage mit redaktionellen Änderungen','Zuletzt bearbeitet'],';','"','');
+    foreach($posts as $a){
+        $edits=$a['edits']; $last=$edits?$edits[count($edits)-1]:'';
+        fputcsv($f,[label($a['id']),$a['now'],$r['comparable']?$a['delta']:'',$edits?count($edits):0,$last],';','"','');
     }
-    echo '<svg viewBox="0 0 595 150" style="width:100%" role="img" aria-label="Gefilterte Seitenaufrufe je Tag"><path d="M16 135H576" stroke="#aaa"/><polyline fill="none" stroke="#006b65" stroke-width="2.5" points="'.esc_attr($line).'"/>'.$markers.'</svg>';
-    echo '<div style="display:flex;justify-content:space-between"><span>'.esc_html(array_key_first($data)).'</span><span>Maximum '.(int)$max.'</span><span>'.esc_html(array_key_last($data)).'</span></div>';
+    fclose($f); exit;
+});
+
+function chart($r,$metric='filtered',$granularity='daily'){
+    $allowed=['filtered'=>'Aufrufe ohne erkannte Bots','hits'=>'Alle Abrufe','bots'=>'Erkannte Bots'];
+    if(!isset($allowed[$metric])) $metric='filtered';
+    if(!in_array($granularity,['daily','weekly','monthly'],true)) $granularity='daily';
+    $source=$r['daily']; if(!$source) return;
+    $data=[];
+    foreach($source as $date=>$row){
+        $key=$date;
+        if($granularity==='weekly') $key=(new \DateTimeImmutable($date))->modify('monday this week')->format('Y-m-d');
+        elseif($granularity==='monthly') $key=substr($date,0,7);
+        if(!isset($data[$key])) $data[$key]=0;
+        $data[$key]+=(int)($row[$metric]??0);
+    }
+    $max=max(1,max($data)); $step=560/max(1,count($data)-1); $line=$markers=''; $i=0;
+    foreach($data as $date=>$value){
+        $x=(int)round(16+$step*$i++); $y=135-(int)round(120*$value/$max);
+        $line.="$x,$y ";
+        $markers.="<circle cx='$x' cy='$y' r='3' fill='#006b65'><title>$date · $value</title></circle>";
+    }
+    echo '<svg viewBox="0 0 595 150" style="width:100%" role="img" aria-label="'.esc_attr($allowed[$metric]).' · '.esc_attr($granularity).'"><path d="M16 135H576" stroke="#aaa"/><polyline fill="none" stroke="#006b65" stroke-width="2.5" points="'.esc_attr($line).'"/>'.$markers.'</svg>';
+    echo '<div style="display:flex;justify-content:space-between"><span>'.esc_html(array_key_first($data)).'</span><span>'.esc_html($allowed[$metric]).' · Maximum '.(int)$max.'</span><span>'.esc_html(array_key_last($data)).'</span></div>';
 }
 function link_to($id=-1,$days=30){return add_query_arg(['page'=>'wd-stats','article'=>$id,'days'=>$days],admin_url('index.php'));}
 
@@ -110,6 +150,13 @@ add_action('admin_menu',function(){add_dashboard_page('SweetChaos Stats','SweetC
 function screen(){
     if(!allowed()) return;
     $days=period($_GET['days']??30); $id=max(-1,(int)($_GET['article']??-1));
+    $sort=sanitize_key($_GET['sort']??'views_desc');
+    if(!in_array($sort,['views_desc','views_asc','delta_desc','delta_asc','title_asc','edited_desc'],true)) $sort='views_desc';
+    $search=sanitize_text_field(wp_unslash($_GET['q']??''));
+    $metric=sanitize_key($_GET['metric']??'filtered');
+    if(!in_array($metric,['filtered','hits','bots'],true)) $metric='filtered';
+    $granularity=sanitize_key($_GET['granularity']??'daily');
+    if(!in_array($granularity,['daily','weekly','monthly'],true)) $granularity='daily';
     $r=report($days,$id); $t=$r['total']; $cmp=$r['comparable'];
     echo '<div class="wrap" style="max-width:1080px"><h1>SweetChaos Stats</h1><h2>'.esc_html($id<0?'Gesamtübersicht':label($id)).'</h2><p>';
     foreach([7,30,90,365] as $n) echo '<a class="button '.($days===$n?'button-primary':'').'" href="'.esc_url(link_to($id,$n)).'">'.$n.' Tage</a> ';
@@ -125,24 +172,56 @@ function screen(){
     echo '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0">';
     foreach($cards as $card) echo '<div style="min-width:0;padding:7px 10px;border:1px solid #dcdcde;border-radius:4px"><div style="font-size:12px;line-height:1.35;color:#646970">'.esc_html($card[0]).'</div><div style="font-size:21px;line-height:1.2;font-weight:600;margin:3px 0">'.number_format_i18n((int)$card[1]).'</div><div style="font-size:11px;line-height:1.35;color:#646970">'.esc_html(trim($card[2])).'</div></div>';
     echo '</div><p style="font-size:11px;line-height:1.4;color:#646970;margin:8px 0 0">'.$t['hits'].' Abrufe insgesamt · '.($cmp?'Vorzeitraum: '.number_format_i18n($r['previous']['filtered']).' Aufrufe ohne erkannte Bots':'Vorperiodenvergleich erst nach vollständiger Vorlaufzeit verfügbar').'</p>';
-    chart($r);
-    echo '<p>Seit '.esc_html($r['since']).' · Der aktuelle Tag ist unvollständig. Orange Markierungen zeigen Tage mit redaktionellen Änderungen.</p></div>';
+    echo '<form method="get" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0">';
+    echo '<input type="hidden" name="page" value="wd-stats"><input type="hidden" name="days" value="'.(int)$days.'"><input type="hidden" name="article" value="'.(int)$id.'">';
+    echo '<label>Verlauf <select name="metric">';
+    foreach(['filtered'=>'Aufrufe ohne erkannte Bots','hits'=>'Alle Abrufe','bots'=>'Erkannte Bots'] as $value=>$label_text){
+        echo '<option value="'.esc_attr($value).'"'.selected($metric,$value,false).'>'.esc_html($label_text).'</option>';
+    }
+    echo '</select></label><label>Auflösung <select name="granularity">';
+    foreach(['daily'=>'Täglich','weekly'=>'Wöchentlich','monthly'=>'Monatlich'] as $value=>$label_text){
+        echo '<option value="'.esc_attr($value).'"'.selected($granularity,$value,false).'>'.esc_html($label_text).'</option>';
+    }
+    echo '</select></label><button class="button">Verlauf anzeigen</button></form>';
+    chart($r,$metric,$granularity);
+    echo '<p>Seit '.esc_html($r['since']).' · Der aktuelle Tag ist unvollständig. Wochen- und Monatswerte werden aus den Tageswerten aggregiert.</p></div>';
     echo '<h2>Bot-Klassifizierung</h2><p>Die User-Agent-Kennung wird nur während des Requests im Arbeitsspeicher geprüft und nicht gespeichert. Unbekannte Zugriffe bleiben in „Aufrufe ohne erkannte Bots“ enthalten; das sind nicht zwingend menschliche Besucher.</p>';
     echo '<table class="widefat striped"><tbody>';
     foreach(['bot_search'=>'Suchmaschinen-Crawler','bot_seo'=>'SEO-Crawler','bot_social'=>'Social-Media-Crawler','bot_other'=>'Sonstige erkannte Bots','suspected_bots'=>'Verdächtige / fehlende Kennung'] as $m=>$title)
         echo '<tr><td>'.esc_html($title).'</td><td>'.(int)$t[$m].'</td></tr>';
     echo '</tbody></table>';
     if($id<0){
-        $posts=$r['articles']; $lists=['Top 10'=>array_slice($posts,0,10)];
+        $posts=$r['articles'];
+        $posts=array_filter($posts,function($a)use($search){return $search==='' || stripos(label($a['id']),$search)!==false;});
+        $top=$posts; uasort($top,function($a,$b){return $b['now']<=>$a['now'];});
+        $lists=['Top 10'=>array_slice($top,0,10)];
         if($cmp){
-            usort($posts,function($a,$b){return $b['delta']<=>$a['delta'];});
-            foreach([1=>'Größte Zuwächse',-1=>'Größte Rückgänge'] as $sign=>$title)
-                $lists[$title]=array_slice(array_filter($sign===1?$posts:array_reverse($posts),function($v)use($sign){return $v['delta']*$sign>0;}),0,5);
+            $growth=$posts; uasort($growth,function($a,$b){return $b['delta']<=>$a['delta'];});
+            $declines=$posts; uasort($declines,function($a,$b){return $a['delta']<=>$b['delta'];});
+            $lists['Größte Zuwächse']=array_slice(array_filter($growth,function($v){return $v['delta']>0;}),0,5);
+            $lists['Größte Rückgänge']=array_slice(array_filter($declines,function($v){return $v['delta']<0;}),0,5);
         }
-        $lists['Alle erfassten Seiten']=$posts;
+        $all=$posts;
+        uasort($all,function($a,$b)use($sort){
+            switch($sort){
+                case 'views_asc': return $a['now']<=>$b['now'];
+                case 'delta_desc': return $b['delta']<=>$a['delta'];
+                case 'delta_asc': return $a['delta']<=>$b['delta'];
+                case 'title_asc': return strcasecmp(label($a['id']),label($b['id']));
+                case 'edited_desc': return count($b['edits'])<=>count($a['edits']);
+                default: return $b['now']<=>$a['now'];
+            }
+        });
+        $lists['Alle erfassten Seiten']=$all;
         foreach($lists as $title=>$list){
             if(!$list) continue;
-            echo '<details '.($title==='Alle erfassten Seiten'?'':'open').'><summary style="cursor:pointer;margin:16px 0;font-weight:bold">'.esc_html($title).'</summary><table class="widefat striped"><tr><th>Seite</th><th>Aufrufe ohne erkannte Bots</th><th>Veränderung</th><th>Redaktionelle Änderungen</th><th>Zuletzt bearbeitet</th></tr>';
+            echo '<details '.($title==='Alle erfassten Seiten'?'':'open').'><summary style="cursor:pointer;margin:16px 0;font-weight:bold">'.esc_html($title).'</summary>';
+            if($title==='Alle erfassten Seiten'){
+                echo '<form method="get" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0"><input type="hidden" name="page" value="wd-stats"><input type="hidden" name="days" value="'.(int)$days.'"><input type="hidden" name="article" value="'.(int)$id.'"><label>Seite suchen <input type="search" name="q" value="'.esc_attr($search).'" placeholder="Titel enthält …"></label><label>Sortieren <select name="sort"><option value="views_desc" '.selected($sort,'views_desc',false).'>Meiste Aufrufe</option><option value="views_asc" '.selected($sort,'views_asc',false).'>Wenigste Aufrufe</option><option value="delta_desc" '.selected($sort,'delta_desc',false).'>Stärkster Zuwachs</option><option value="delta_asc" '.selected($sort,'delta_asc',false).'>Stärkster Rückgang</option><option value="title_asc" '.selected($sort,'title_asc',false).'>Titel A–Z</option><option value="edited_desc" '.selected($sort,'edited_desc',false).'>Meiste Änderungstage</option></select></label><button class="button">Anwenden</button> <a class="button" href="'.esc_url(link_to($id,$days)).'">Zurücksetzen</a></form>';
+                $article_csv=wp_nonce_url(admin_url('admin-post.php?action=wd_stats_articles_export&days='.$days.'&sort='.rawurlencode($sort).'&q='.rawurlencode($search)),'wd_stats_articles_export');
+                echo '<p>'.count($list).' passende Seiten · <a class="button" href="'.esc_url($article_csv).'">Gefilterte Artikelliste als CSV</a></p>';
+            }
+            echo '<table class="widefat striped"><tr><th>Seite</th><th>Aufrufe ohne erkannte Bots</th><th>Veränderung</th><th>Tage mit redaktionellen Änderungen</th><th>Zuletzt bearbeitet</th></tr>';
             foreach($list as $a){
                 $edit_count=count($a['edits']);
                 $last_edit=$edit_count?end($a['edits']):'–';

@@ -325,7 +325,7 @@ function settings() {
         $actual_file = installed_file($key);
         $is_installed=isset($installed[$actual_file]);
         $active=function_exists('is_plugin_active') ? is_plugin_active($actual_file) : (function_exists('is_plugin_active_for_network') && is_plugin_active_for_network($actual_file));
-        $version=$is_installed?($installed[$actual_file]['Version']??''):'');
+        $version=$is_installed?($installed[$actual_file]['Version']??''):'';
         $latest=!is_wp_error($items) && isset($items[$key])?$items[$key]['version']:'';
         $update=$is_installed && $latest && version_compare($latest,$version,'>');
         echo '<article class="scu-plugin"><h3>'.esc_html($plugin['name']).'</h3><p>'.esc_html($plugin['description']).'</p>';

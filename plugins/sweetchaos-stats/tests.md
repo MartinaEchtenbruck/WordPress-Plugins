@@ -68,7 +68,11 @@ Die Integration ist noch nicht freigegeben. Folgende Offline-Regressionstests la
 - Dashboard-Rendering: Property, Zeitraum, Klicks, Impressionen, CTR, impressionsgewichtete Position sowie Landingpage-/Suchanfragen-Tabellen werden mit gemockten DB-Ergebnissen gerendert.
 - Gemockte Search-Analytics-Antworten prüfen getrennte page-/query-Aggregate, URL-kodierte Property, `dataState=final`, Dimensionen, `rowLimit=25000` und `startRow=0`.
 - Der tägliche Cron-Hook verweist auf eine auflösbare namespaced Callback-Funktion.
-- Das Stats-Paketmanifest enthält `includes/gsc.php`; dies wird durch `tools/test_packages.py` geprüft.
+- Das Stats-Paketmanifest enthält `includes/gsc.php` und `includes/abilities.php`; dies wird durch `tools/test_packages.py` geprüft.
+- `get-gsc-report`: Administratorberechtigung, Property, page/query-Dimension, erlaubte Zeiträume und Limit, aggregierte Klicks/Impressionen, CTR und impressionsgewichtete Position.
+- `sync-gsc`: Administratorberechtigung, standardmäßiger 90-Tage-Zeitraum, explizite Datumsgrenzen, maximal 90 Tage, nur finalisierte Daten, Ergebnisstatus und Zeilenanzahl.
+- Synchronisierungssperre verhindert parallele Läufe und wird nach Erfolg oder Fehler freigegeben.
+- Plugin-Status listet beide neuen GSC-Abilities.
 
 Noch nicht automatisiert und vor Freigabe zusätzlich zu prüfen:
 - OAuth-Callback akzeptiert nur gültigen, einmalig verwendbaren `state`; falscher State, Google-Abbruch und wiederverwendeter State werden abgewiesen.

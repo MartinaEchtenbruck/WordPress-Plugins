@@ -116,9 +116,17 @@ function screen(){
     echo '<a class="button" href="'.esc_url(link_to(-1,$days)).'">Alle Seiten</a> ';
     $url=wp_nonce_url(admin_url("admin-post.php?action=wd_stats_export&article=$id&days=$days"),'wd_stats_export');
     echo '<a class="button" href="'.esc_url($url).'">CSV</a></p><div class="card" style="max-width:none"><h2>'.$t['filtered'].' Aufrufe ohne erkannte Bots</h2>';
-    echo '<p>'.$t['hits'].' Abrufe insgesamt · '.$t['bots'].' erkannte Bots · '.($cmp?'Vorzeitraum '.$r['previous']['filtered']:'Vorzeitraum noch unvollständig').'</p>';
+    $cards=[
+        ['Aufrufe ohne erkannte Bots',$t['filtered'],'Keine bestätigten menschlichen Besucher'],
+        ['Alle erfassten Abrufe',$t['hits'],'Einschließlich erkannter Bots'],
+        ['Erkannte Bots',$t['bots'],' '.($t['hits']>0?number_format_i18n(100*$t['bots']/$t['hits'],1).'% aller Abrufe':'Noch keine Abrufe')],
+        ['Redaktionelle Änderungen',$t['edited'],'Änderungen an Titel, Auszug oder Inhalt'],
+    ];
+    echo '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0">';
+    foreach($cards as $card) echo '<div class="card" style="margin:0;max-width:none"><p style="margin:0;color:#646970">'.esc_html($card[0]).'</p><p style="font-size:28px;font-weight:600;margin:6px 0">'.number_format_i18n((int)$card[1]).'</p><small>'.esc_html(trim($card[2])).'</small></div>';
+    echo '</div><p>'.$t['hits'].' Abrufe insgesamt · '.($cmp?'Vorzeitraum: '.number_format_i18n($r['previous']['filtered']).' Aufrufe ohne erkannte Bots':'Vorperiodenvergleich erst nach vollständiger Vorlaufzeit verfügbar').'</p>';
     chart($r);
-    echo '<p>Seit '.esc_html($r['since']).' · Heute noch unvollständig · Orange zeigt Änderungen an Titel, Auszug oder Text.</p></div>';
+    echo '<p>Seit '.esc_html($r['since']).' · Der aktuelle Tag ist unvollständig. Orange Markierungen zeigen Tage mit redaktionellen Änderungen.</p></div>';
     echo '<h2>Bot-Klassifizierung</h2><p>Die User-Agent-Kennung wird nur während des Requests im Arbeitsspeicher geprüft und nicht gespeichert. Unbekannte Zugriffe bleiben in „Aufrufe ohne erkannte Bots“ enthalten; das sind nicht zwingend menschliche Besucher.</p>';
     echo '<table class="widefat striped"><tbody>';
     foreach(['bot_search'=>'Suchmaschinen-Crawler','bot_seo'=>'SEO-Crawler','bot_social'=>'Social-Media-Crawler','bot_other'=>'Sonstige erkannte Bots','suspected_bots'=>'Verdächtige / fehlende Kennung'] as $m=>$title)
@@ -134,8 +142,13 @@ function screen(){
         $lists['Alle erfassten Seiten']=$posts;
         foreach($lists as $title=>$list){
             if(!$list) continue;
-            echo '<details '.($title==='Alle erfassten Seiten'?'':'open').'><summary style="cursor:pointer;margin:16px 0;font-weight:bold">'.esc_html($title).'</summary><table class="widefat striped"><tr><th>Seite</th><th>Aufrufe</th><th>Änderung</th></tr>';
-            foreach($list as $a) echo '<tr><td><a href="'.esc_url(link_to($a['id'],$days)).'">'.esc_html(label($a['id'])).'</a></td><td>'.$a['now'].'</td><td>'.($cmp?sprintf('%+d',$a['delta']):'–').'</td></tr>';
+            echo '<details '.($title==='Alle erfassten Seiten'?'':'open').'><summary style="cursor:pointer;margin:16px 0;font-weight:bold">'.esc_html($title).'</summary><table class="widefat striped"><tr><th>Seite</th><th>Aufrufe ohne erkannte Bots</th><th>Veränderung</th><th>Redaktionelle Änderungen</th><th>Zuletzt bearbeitet</th></tr>';
+            foreach($list as $a){
+                $edit_count=count($a['edits']);
+                $last_edit=$edit_count?end($a['edits']):'–';
+                $delta=$cmp?sprintf('%+d',$a['delta']):'–';
+                echo '<tr><td><a href="'.esc_url(link_to($a['id'],$days)).'">'.esc_html(label($a['id'])).'</a></td><td>'.number_format_i18n((int)$a['now']).'</td><td>'.esc_html($delta).'</td><td>'.number_format_i18n($edit_count).'</td><td>'.esc_html($last_edit).'</td></tr>';
+            }
             echo '</table></details>';
         }
     }

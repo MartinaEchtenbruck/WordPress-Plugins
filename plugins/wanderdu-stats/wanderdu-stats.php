@@ -35,7 +35,7 @@ function install_schema(){
     add_option('wd_stats_since',current_time('Y-m-d'));
     update_option('wd_stats_schema_version','2');
 }
-register_activation_hook(__FILE__,__NAMESPACE__.'\\install_schema');
+register_activation_hook(__FILE__,__NAMESPACE__.'\install_schema');
 add_action('plugins_loaded',function(){
     if(get_option('wd_stats_schema_version')!=='2') install_schema();
 });

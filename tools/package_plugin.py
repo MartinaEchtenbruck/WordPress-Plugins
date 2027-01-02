@@ -9,7 +9,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'plugins/dist'
 REPO = 'https://github.com/MartinaEchtenbruck/WordPress-Plugins'
-NAMES = {'seo': 'Wander Dude SEO', 'stats': 'Wander Dude Stats', 'updater': 'SweetChaos Updater'}
+NAMES = {'seo': 'Wander Dude SEO', 'stats': 'SweetChaos Stats', 'updater': 'SweetChaos Updater'}
+RELEASE_IDS = {'seo': 'wander-dude-seo', 'stats': 'sweetchaos-stats', 'updater': 'wander-dude-updater'}
 EXTRA = {'seo': ['includes/editor.php', 'includes/abilities.php', 'includes/metadata.php', 'includes/schema.php', 'includes/social.php', 'CHANGELOG.md'],
          'stats': ['admin.php', 'includes/abilities.php'], 'updater': []}
 VERSION = r'(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)'
@@ -27,9 +28,14 @@ def number(version):
 
 
 def plan(key, floor):
-    prefix = f'wander-dude-{key}-v'
-    tags = [t for t in git('tag', '--list', prefix+'*').splitlines()
-            if re.fullmatch(VERSION, t[len(prefix):])]
+    prefix = RELEASE_IDS[key] + '-v'
+    legacy_prefix = f'wander-dude-{key}-v'
+    tag_names = git('tag', '--list', prefix+'*').splitlines()
+    if key == 'stats':
+        tag_names += git('tag', '--list', legacy_prefix+'*').splitlines()
+    tags = [t for t in tag_names if t.startswith(prefix) and re.fullmatch(VERSION, t[len(prefix):])]
+    if key == 'stats' and not tags:
+        tags = [t for t in tag_names if t.startswith(legacy_prefix) and re.fullmatch(VERSION, t[len(legacy_prefix):])]
     last = max(tags, key=lambda t: number(t[len(prefix):]), default=None)
     if key == 'updater' and not last:
         return floor, None
@@ -58,7 +64,7 @@ def package(key, version, ref):
         if path.is_file() and not rel.startswith('tests/') and rel not in files+['build.py','tests.md']:
             raise ValueError(f'Review package manifest for {rel}')
     OUT.mkdir(exist_ok=True, parents=True)
-    target = OUT / f'wander-dude-{key}-{version}.zip'
+    target = OUT / f'{RELEASE_IDS[key]}-{version}.zip'
     entries = {}
     for rel in sorted(files):
         content = (base / rel).read_text(encoding='utf-8')
@@ -103,9 +109,14 @@ def main(key=None):
     ref = git('rev-parse','HEAD')
     version, last = plan(key, floor) if not args.version and not args.dev_build else (args.version, None)
     if args.dev_build:
-        prefix = f'wander-dude-{key}-v'
-        stable_tags = [t for t in git('tag', '--list', prefix+'*').splitlines()
-                       if re.fullmatch(VERSION, t[len(prefix):])]
+        prefix = RELEASE_IDS[key] + '-v'
+        legacy_prefix = f'wander-dude-{key}-v'
+        tag_names = git('tag', '--list', prefix+'*').splitlines()
+        if key == 'stats':
+            tag_names += git('tag', '--list', legacy_prefix+'*').splitlines()
+        stable_tags = [t for t in tag_names if t.startswith(prefix) and re.fullmatch(VERSION, t[len(prefix):])]
+        if key == 'stats' and not stable_tags:
+            stable_tags = [t for t in tag_names if t.startswith(legacy_prefix) and re.fullmatch(VERSION, t[len(legacy_prefix):])]
         latest = max((t[len(prefix):] for t in stable_tags), key=number, default=floor)
         stable_base = max(floor, latest, key=number)
         if stable_base == latest and stable_tags:
@@ -121,7 +132,7 @@ def main(key=None):
     target = package(key, version, ref)
     print(target)
     if args.output:
-        tag = f'wander-dude-{key}-v{version}'
+        tag = f'{RELEASE_IDS[key]}-v{version}'
         base = f'{REPO}/tree/{ref}/plugins/wanderdu-{key}'
         notes = OUT / (tag+'.md')
         body = (f'## {NAMES[key]} {version}\n\n'

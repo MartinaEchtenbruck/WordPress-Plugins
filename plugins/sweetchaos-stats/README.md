@@ -64,6 +64,10 @@ Es gibt keine separate Test- oder Staging-Instanz. Die WordPress-Integrationstes
 
 Nach Einrichtung des SweetChaos Updaters werden freigegebene neue Versionen über die reguläre WordPress-Updatefunktion angeboten. Ohne Updater können Releases manuell installiert werden.
 
+## Roadmap
+
+Geplante und laufende Erweiterungen, einschließlich der Google-Search-Console-Integration, sind in [ROADMAP.md](ROADMAP.md) dokumentiert. Die dort als in Arbeit markierten Funktionen sind noch nicht Bestandteil eines veröffentlichten Releases.
+
 ## Entwicklung
 
 Mit Python 3 über `python3 plugins/sweetchaos-stats/build.py` paketieren. Prüfen: PHP-Syntax, Paketinhalt, Aktivierung und Schema-Upgrade, anonyme Aufrufe, angemeldete Aufrufe, Bot-Kategorien, CSV, REST-Berechtigungen und Abilities. Die Workflow-Pipeline baut separate Dev- und Stable-Releases gemäß Repository-Prozess.

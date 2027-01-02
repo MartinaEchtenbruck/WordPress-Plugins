@@ -78,8 +78,8 @@ $GLOBALS['wpdb'] = new TestWpdb();
 require __DIR__ . '/../includes/gsc.php';
 require __DIR__ . '/../includes/abilities.php';
 require __DIR__ . '/../admin.php';
-\\SweetChaosStats\\register_ability_category();
-\\SweetChaosStats\\register_abilities();
+\SweetChaosStats\register_ability_category();
+\SweetChaosStats\register_abilities();
 
 function check($condition,$message) {
     if (!$condition) { fwrite(STDERR,"FAIL: ".$message."\n"); exit(1); }

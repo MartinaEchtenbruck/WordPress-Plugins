@@ -254,7 +254,7 @@ add_action('admin_post_sweetchaos_stats_gsc_sync', function () {
     check_admin_referer('sweetchaos_stats_gsc_sync');
     $zone = new \DateTimeZone('America/Los_Angeles');
     $end = (new \DateTimeImmutable('today', $zone))->modify('-3 days')->format('Y-m-d');
-    $start = (new \DateTimeImmutable($end, $zone))->modify('-90 days')->format('Y-m-d');
+    $start = (new \DateTimeImmutable($end, $zone))->modify('-89 days')->format('Y-m-d');
     $result = gsc_sync_range($start, $end);
     gsc_notice(is_wp_error($result) ? $result->get_error_message() : sprintf('%d GSC-Datenzeilen synchronisiert.', $result), is_wp_error($result) ? 'error' : 'success');
     wp_safe_redirect(admin_url('index.php?page=wd-stats-gsc')); exit;

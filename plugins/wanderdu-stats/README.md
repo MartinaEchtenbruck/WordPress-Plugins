@@ -29,7 +29,7 @@ Das Dashboard liegt unter **Dashboard → Wander Dude Stats**. Es zeigt Zeiträu
 
 Eine Änderung an Titel, Auszug oder Inhalt eines veröffentlichten Beitrags bzw. einer Seite wird als aggregierter Tageswert markiert. Das ist ein redaktioneller Hinweis, kein Kausalnachweis.
 
-Die Summen bleiben bis zur manuellen Löschung erhalten. Die Tabelle wird bei Deinstallation nicht automatisch gelöscht. Beim Upgrade von einer früheren Version bleiben vorhandene historische Spalten der früheren freiwilligen Lesestatistik in der Datenbank erhalten, werden aber von dieser Version nicht mehr beschrieben oder ausgewertet. Das Plugin bietet in dieser Version keinerlei einwilligungsabhängiges Besuchertracking an.
+Bei der ersten Aktivierung wird die Tabelle mit WordPress-Tabellenpräfix und dem Namen `wanderdu_stats` neu angelegt. Das Plugin war auf SweetChaos bislang nicht installiert; dort gibt es daher keine vorhandene Stats-Tabelle und keine historischen Plugin-Daten oder Altspalten, die migriert werden müssten. Falls wider Erwarten bereits eine Tabelle dieses Namens existiert, ergänzt `dbDelta` das Schema, ohne vorhandene Summen zu löschen. Die Summen bleiben bis zur manuellen Löschung erhalten. Die Tabelle wird bei Deinstallation nicht automatisch gelöscht. Das Plugin bietet in dieser Version keinerlei einwilligungsabhängiges Besuchertracking an.
 
 ## REST-API
 
@@ -54,11 +54,13 @@ In dieser Version bewusst nicht enthalten: individuelle Wiedererkennung, Cookies
 
 ## Installation und Prüfung
 
-1. [Stats-ZIP aus den Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-stats) herunterladen. Datenbank sichern.
+1. [Stats-ZIP aus den Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-stats) herunterladen. Vorherige Sicherung und Rückfallmöglichkeit klären.
 2. Unter Plugins → Neues Plugin hinzufügen → Plugin hochladen installieren und aktivieren.
-3. Vollständige Seiten-Caches einschließlich CDN ausschließen bzw. leeren. PHP muss für jeden Seitenaufruf laufen.
+3. Vollständige Seiten-Caches einschließlich CDN ausschließen bzw. leeren. PHP muss für jeden gezählten Seitenaufruf laufen.
 4. Unter Dashboard → Wander Dude Stats einen öffentlichen Beitrag abgemeldet aufrufen. Nach Aktualisierung muss der Zähler steigen. Angemeldete Aufrufe dürfen nicht gezählt werden.
-5. Botfilter mit simulierten User-Agent-Kennungen prüfen; dabei kontrollieren, dass keine Kennung oder IP in der Plugin-Tabelle landet.
+5. Botfilter-Muster vorzugsweise automatisiert prüfen. Keine künstlichen Bot-Aufrufe auf produktive Beiträge erzeugen, wenn sie die Live-Statistik verfälschen würden.
+
+Es gibt keine separate Test- oder Staging-Instanz. Die WordPress-Integrationstests finden direkt auf dem Live-Blog `https://sweetchaos.de` statt; ausschließlich nicht destruktive und ausdrücklich freigegebene Prüfschritte.
 
 Nach Einrichtung des Wander Dude Updaters werden freigegebene neue Versionen über die reguläre WordPress-Updatefunktion angeboten. Ohne Updater können Releases manuell installiert werden.
 

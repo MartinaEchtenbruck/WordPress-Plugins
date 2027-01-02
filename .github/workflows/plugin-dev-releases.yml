@@ -109,9 +109,9 @@ jobs:
             VERSION="${ZIP##*$PACKAGE_NAME-}"
             VERSION="${VERSION%.zip}"
             TAG="$TAG_PREFIX-v$VERSION"
-            gh release create "$TAG" "$ZIP" "$ZIP.sha256" \\
-              --target "$GITHUB_SHA" \\
-              --title "${PACKAGE_NAME} Dev $VERSION" \\
-              --notes "Automatisches Dev-Release aus develop/sweetch. Quellcommit: $GITHUB_SHA. Dieses Prerelease ist ausschließlich für den WordPress-Dev-Kanal bestimmt." \\
+            gh release create "$TAG" "$ZIP" "$ZIP.sha256" \
+              --target "$GITHUB_SHA" \
+              --title "${PACKAGE_NAME} Dev $VERSION" \
+              --notes "Automatisches Dev-Release aus develop/sweetch. Quellcommit: $GITHUB_SHA. Dieses Prerelease ist ausschließlich für den WordPress-Dev-Kanal bestimmt." \
               --prerelease
           done

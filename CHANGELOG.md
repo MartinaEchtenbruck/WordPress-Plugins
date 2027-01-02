@@ -1,3 +1,11 @@
+## 2027-01-02 – SweetChaos Stats 1.0.5: Stable-Vorbereitung
+
+- Google-Search-Console-OAuth und Synchronisierung für Landingpages und Suchanfragen integriert; Daten bleiben getrennt von WordPress-Aufrufstatistiken.
+- Live-Test auf SweetChaos erfolgreich: OAuth-Verbindung, Property-Auswahl, manuelle Synchronisierung mit 49 Datenzeilen und Dashboard-Anzeige.
+- Paketpfad und Release-ID auf `sweetchaos-stats` umgestellt; historische `wander-dude-stats-v*`-Tags bleiben für die Versionshistorie berücksichtigt.
+- Legacy-Plugin-Quellordner entfernt; Updater-Kompatibilität für bisherige technische Plugin-Dateien wird durch SweetChaos Updater 1.0.7 bereitgestellt.
+- Stable-Paket und SHA-256 werden nach erfolgreicher CI durch den Main-Release-Workflow erzeugt.
+
 ## 2026-12-31 – Updater 1.0.5: unabhängige Dev-/Stable-Kanäle (Bootstrap)
 
 - SweetChaos Updater erhält pro Plugin eine gespeicherte Kanalwahl; Stable bleibt Standard.

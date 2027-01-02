@@ -2,7 +2,7 @@ name: WordPress plugins
 on:
   push:
     branches: [main, develop/sweetch]
-    paths: ['plugins/wanderdu-*/**', 'tools/**', '.github/workflows/plugins.yml']
+    paths: ['plugins/wanderdu-*/**', 'plugins/sweetchaos-stats/**', 'tools/**', '.github/workflows/plugins.yml']
   pull_request:
   workflow_dispatch:
 
@@ -21,7 +21,8 @@ jobs:
         run: |
           set -euo pipefail
           find plugins -type f -name '*.php' -print0 | xargs -0 -n1 php -l
-          node --check plugins/wanderdu-stats/stats.js
+      - name: SweetChaos Stats GSC regression tests
+        run: php plugins/sweetchaos-stats/tests/test_gsc.php
       - name: Verify packages and version rules
         run: python3 tools/test_packages.py
       - name: Build updater installation ZIP

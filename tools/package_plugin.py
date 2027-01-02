@@ -74,10 +74,6 @@ def package(key, version, ref):
             content, n = re.subn(r'(?m)^ \* Version: .+$', ' * Version: '+version, content)
             if n != 1:
                 raise ValueError('Expected exactly one version header')
-            if key == 'stats':
-                content, n = re.subn(r'\?v='+VERSION+r'(?:-dev\.\d+)?', '?v='+version, content)
-                if n != 1:
-                    raise ValueError('Missing stats.js cache version')
         if rel == 'README.md':
             content = (f'# {NAMES[key]} {version}\n\n'
                        f'[Quellstand]({REPO}/tree/{ref}/plugins/{slug}) · '

@@ -1,4 +1,4 @@
-# Wander Dude Stats
+# SweetChaos Stats
 
 Lokale, datensparsame Tagesstatistik für eine einzelne WordPress-Installation ab WordPress 6.2 und PHP 7.4. Lizenz GPL-2.0-or-later.
 
@@ -25,7 +25,7 @@ Die Statistik speichert ausschließlich aggregierte Summen je Kalendertag und Be
 
 Die Tabelle mit WordPress-Präfix und Namen `wanderdu_stats` speichert Tag, Objekt-ID und Summen: Aufrufe, erkannte Bots, Bot-Kategorien und redaktionelle Änderungen. Es gibt keine Einzelereignisse oder personenbezogenen Statistikdatensätze.
 
-Das Dashboard liegt unter **Dashboard → Wander Dude Stats**. Es zeigt Zeiträume von 7, 30, 90 und 365 Tagen, Gesamt- und Artikelwerte, Tagesverläufe, Bot-Kategorien, Vorperiodenvergleich und CSV-Export. Die Daten beginnen mit Aktivierung; eine GA4-Migration findet nicht statt. Der aktuelle Tag ist unvollständig. Frühere Vergleichszeiträume erscheinen erst nach vollständiger Vorlaufzeit.
+Das Dashboard liegt unter **Dashboard → SweetChaos Stats**. Es zeigt Zeiträume von 7, 30, 90 und 365 Tagen, Gesamt- und Artikelwerte, Tagesverläufe, Bot-Kategorien, Vorperiodenvergleich und CSV-Export. Die Daten beginnen mit Aktivierung; eine GA4-Migration findet nicht statt. Der aktuelle Tag ist unvollständig. Frühere Vergleichszeiträume erscheinen erst nach vollständiger Vorlaufzeit.
 
 Eine Änderung an Titel, Auszug oder Inhalt eines veröffentlichten Beitrags bzw. einer Seite wird als aggregierter Tageswert markiert. Das ist ein redaktioneller Hinweis, kein Kausalnachweis.
 
@@ -54,15 +54,15 @@ In dieser Version bewusst nicht enthalten: individuelle Wiedererkennung, Cookies
 
 ## Installation und Prüfung
 
-1. [Stats-ZIP aus den Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=wander-dude-stats) herunterladen. Vorherige Sicherung und Rückfallmöglichkeit klären.
+1. [Stats-ZIP aus den Releases](https://github.com/MartinaEchtenbruck/WordPress-Plugins/releases?q=sweetchaos-stats) herunterladen. Vorherige Sicherung und Rückfallmöglichkeit klären.
 2. Unter Plugins → Neues Plugin hinzufügen → Plugin hochladen installieren und aktivieren.
 3. Vollständige Seiten-Caches einschließlich CDN ausschließen bzw. leeren. PHP muss für jeden gezählten Seitenaufruf laufen.
-4. Unter Dashboard → Wander Dude Stats einen öffentlichen Beitrag abgemeldet aufrufen. Nach Aktualisierung muss der Zähler steigen. Angemeldete Aufrufe dürfen nicht gezählt werden.
+4. Unter Dashboard → SweetChaos Stats einen öffentlichen Beitrag abgemeldet aufrufen. Nach Aktualisierung muss der Zähler steigen. Angemeldete Aufrufe dürfen nicht gezählt werden.
 5. Botfilter-Muster vorzugsweise automatisiert prüfen. Keine künstlichen Bot-Aufrufe auf produktive Beiträge erzeugen, wenn sie die Live-Statistik verfälschen würden.
 
 Es gibt keine separate Test- oder Staging-Instanz. Die WordPress-Integrationstests finden direkt auf dem Live-Blog `https://sweetchaos.de` statt; ausschließlich nicht destruktive und ausdrücklich freigegebene Prüfschritte.
 
-Nach Einrichtung des Wander Dude Updaters werden freigegebene neue Versionen über die reguläre WordPress-Updatefunktion angeboten. Ohne Updater können Releases manuell installiert werden.
+Nach Einrichtung des SweetChaos Updaters werden freigegebene neue Versionen über die reguläre WordPress-Updatefunktion angeboten. Ohne Updater können Releases manuell installiert werden.
 
 ## Entwicklung
 

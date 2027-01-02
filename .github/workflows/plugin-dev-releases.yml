@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
-            printf 'plugins=%s\\n' "$SELECTED_PLUGIN" >> "$GITHUB_OUTPUT"
+            printf 'plugins=%s\n' "$SELECTED_PLUGIN" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if [[ -z "$BEFORE_SHA" || "$BEFORE_SHA" =~ ^0+$ ]]; then
@@ -71,9 +71,9 @@ jobs:
           fi
           if (("${#SELECTED[@]}" == 0)); then
             echo "Keine Plugin-Laufzeitdateien geändert; kein Dev-Release nötig."
-            printf 'plugins=\\n' >> "$GITHUB_OUTPUT"
+            printf 'plugins=\n' >> "$GITHUB_OUTPUT"
           else
-            printf 'plugins=%s\\n' "$(IFS=,; echo "${SELECTED[*]}")" >> "$GITHUB_OUTPUT"
+            printf 'plugins=%s\n' "$(IFS=,; echo "${SELECTED[*]}")" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Validate source and package manifests

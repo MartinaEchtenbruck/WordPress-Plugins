@@ -209,8 +209,6 @@ check(strpos($dashboard,'Landingpages')!==false && strpos($dashboard,'Suchanfrag
 check(strpos($dashboard,'Noch keine Daten synchronisiert.')===false, 'GSC dashboard renders populated result tables when aggregate rows exist');
 
 
-echo "All GSC regression tests passed.\n";
-
 
 // Abilities registration, access control, GSC report aggregation and remote sync.
 $registered=\SweetChaosStats\get_plugin_status_ability();
@@ -256,3 +254,5 @@ $busy=\SweetChaosStats\gsc_sync_range('2026-12-20','2026-12-21');
 check(is_wp_error($busy) && $busy->get_error_code()==='gsc_sync_busy', 'GSC sync prevents concurrent runs');
 unset($GLOBALS['options']['sweetchaos_stats_gsc_sync_lock']);
 
+
+echo "All GSC regression tests passed.\n";

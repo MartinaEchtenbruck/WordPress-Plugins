@@ -12,7 +12,7 @@ function register_ability_category(){
         'description'=>__('Read aggregated, non-user-specific WordPress traffic statistics.','wanderdu-stats'),
     ]);
 }
-add_action('wp_abilities_api_categories_init',__NAMESPACE__.'\\register_ability_category');
+add_action('wp_abilities_api_categories_init',__NAMESPACE__.'\register_ability_category');
 
 function register_abilities(){
     if(!function_exists('wp_register_ability')) return;
@@ -42,7 +42,7 @@ function register_abilities(){
             'required'=>['since','days','daily','articles','total','previous','comparable'],
             'additionalProperties'=>false,
         ],
-        'execute_callback'=>__NAMESPACE__.'\\get_report_ability',
+        'execute_callback'=>__NAMESPACE__.'\get_report_ability',
         'permission_callback'=>'__return_true',
         'required_capabilities'=>['manage_options'],
         'meta'=>['public'=>true,'annotations'=>['readonly'=>true,'destructive'=>false,'idempotent'=>true]],
@@ -64,24 +64,24 @@ function register_abilities(){
             'required'=>['plugin','version','abilities_api','registered_abilities','consent_tracking'],
             'additionalProperties'=>false,
         ],
-        'execute_callback'=>__NAMESPACE__.'\\get_plugin_status_ability',
+        'execute_callback'=>__NAMESPACE__.'\get_plugin_status_ability',
         'permission_callback'=>'__return_true',
         'required_capabilities'=>['manage_options'],
         'meta'=>['public'=>true,'annotations'=>['readonly'=>true,'destructive'=>false,'idempotent'=>true]],
     ]);
 }
-add_action('wp_abilities_api_init',__NAMESPACE__.'\\register_abilities');
+add_action('wp_abilities_api_init',__NAMESPACE__.'\register_abilities');
 
 function get_report_ability($input){
-    if(!current_user_can('manage_options')) return new \\WP_Error('wanderdu_stats_forbidden',__('You are not allowed to read statistics.','wanderdu-stats'),['status'=>403]);
+    if(!current_user_can('manage_options')) return new \WP_Error('wanderdu_stats_forbidden',__('You are not allowed to read statistics.','wanderdu-stats'),['status'=>403]);
     $days=isset($input['days'])?(int)$input['days']:30;
-    if(!in_array($days,[7,30,90,365],true)) return new \\WP_Error('wanderdu_stats_invalid_period',__('Unsupported report period.','wanderdu-stats'),['status'=>400]);
+    if(!in_array($days,[7,30,90,365],true)) return new \WP_Error('wanderdu_stats_invalid_period',__('Unsupported report period.','wanderdu-stats'),['status'=>400]);
     $article=isset($input['article'])?(int)$input['article']:-1;
-    if($article>=0 && $article!==0 && !available($article)) return new \\WP_Error('wanderdu_stats_invalid_article',__('Only public, published posts and pages can be reported.','wanderdu-stats'),['status'=>404]);
+    if($article>=0 && $article!==0 && !available($article)) return new \WP_Error('wanderdu_stats_invalid_article',__('Only public, published posts and pages can be reported.','wanderdu-stats'),['status'=>404]);
     return report($days,$article);
 }
 function get_plugin_status_ability(){
-    if(!current_user_can('manage_options')) return new \\WP_Error('wanderdu_stats_forbidden',__('Administrator access required.','wanderdu-stats'),['status'=>403]);
+    if(!current_user_can('manage_options')) return new \WP_Error('wanderdu_stats_forbidden',__('Administrator access required.','wanderdu-stats'),['status'=>403]);
     $header=function_exists('get_file_data')?get_file_data(__DIR__.'/../wanderdu-stats.php',['Version'=>'Version']):[];
     $names=['wander-dude-stats/get-report','wander-dude-stats/get-plugin-status'];
     $registered=[];

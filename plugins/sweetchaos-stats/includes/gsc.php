@@ -130,27 +130,29 @@ function gsc_api($path, $method = 'GET', $body = null) {
     }
     return is_array($data) ? $data : [];
 }
+function gsc_process_oauth_callback($query) {
+    $key = 'sweetchaos_stats_gsc_state_' . get_current_user_id();
+    $expected = get_transient($key);
+    delete_transient($key);
+    $state = sanitize_text_field(wp_unslash($query['state'] ?? ''));
+    if (!$expected || !hash_equals($expected, $state) || !empty($query['error']) || empty($query['code'])) {
+        return new \\WP_Error('gsc_oauth_state', 'Google-Verbindung wurde abgebrochen oder konnte nicht bestätigt werden.');
+    }
+    $data = gsc_token_request(['grant_type'=>'authorization_code','code'=>sanitize_text_field(wp_unslash($query['code'])),'redirect_uri'=>gsc_redirect_uri()]);
+    if (is_wp_error($data)) return $data;
+    $config = gsc_config();
+    $config['access_token_enc'] = gsc_encrypt($data['access_token']);
+    if (!empty($data['refresh_token'])) $config['refresh_token_enc'] = gsc_encrypt($data['refresh_token']);
+    $config['expires_at'] = time() + (int)($data['expires_in'] ?? 3600);
+    $config['connected_at'] = time();
+    update_option(GSC_OPTION, $config, false);
+    return true;
+}
 add_action('admin_post_sweetchaos_stats_gsc_callback', function () {
     if (!current_user_can('manage_options')) wp_die('Kein Zugriff');
-    $expected = get_transient('sweetchaos_stats_gsc_state_' . get_current_user_id());
-    delete_transient('sweetchaos_stats_gsc_state_' . get_current_user_id());
-    $state = sanitize_text_field(wp_unslash($_GET['state'] ?? ''));
-    if (!$expected || !hash_equals($expected, $state) || !empty($_GET['error']) || empty($_GET['code'])) {
-        gsc_notice('Google-Verbindung wurde abgebrochen oder konnte nicht bestätigt werden.', 'error');
-        wp_safe_redirect(admin_url('index.php?page=wd-stats-gsc')); exit;
-    }
-    $data = gsc_token_request(['grant_type'=>'authorization_code','code'=>sanitize_text_field(wp_unslash($_GET['code'])),'redirect_uri'=>gsc_redirect_uri()]);
-    if (is_wp_error($data)) {
-        gsc_notice($data->get_error_message(), 'error');
-    } else {
-        $config = gsc_config();
-        $config['access_token_enc'] = gsc_encrypt($data['access_token']);
-        if (!empty($data['refresh_token'])) $config['refresh_token_enc'] = gsc_encrypt($data['refresh_token']);
-        $config['expires_at'] = time() + (int)($data['expires_in'] ?? 3600);
-        $config['connected_at'] = time();
-        update_option(GSC_OPTION, $config, false);
-        gsc_notice('Google-Konto wurde verbunden. Wähle jetzt die Search-Console-Property aus.');
-    }
+    $result = gsc_process_oauth_callback($_GET);
+    if (is_wp_error($result)) gsc_notice($result->get_error_message(), 'error');
+    else gsc_notice('Google-Konto wurde verbunden. Wähle jetzt die Search-Console-Property aus.');
     wp_safe_redirect(admin_url('index.php?page=wd-stats-gsc')); exit;
 });
 add_action('admin_post_sweetchaos_stats_gsc_save', function () {

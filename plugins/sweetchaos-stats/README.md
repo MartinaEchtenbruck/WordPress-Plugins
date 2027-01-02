@@ -43,14 +43,16 @@ Ohne `article` wird die gesamte Website ausgewertet. Gültige Zeiträume sind 7,
 
 ## WordPress Abilities API
 
-Ab WordPress 6.9 registriert das Plugin zwei schreibgeschützte Abilities. Auf älteren WordPress-Versionen bleibt die Statistik funktionsfähig; die Abilities werden dort nicht registriert.
+Ab WordPress 6.9 registriert das Plugin vier Abilities: drei schreibgeschützte Lese-Abilities und eine explizite Synchronisierungs-Ability. Auf älteren WordPress-Versionen bleibt die Statistik funktionsfähig; die Abilities werden dort nicht registriert.
 
 | Ability | Berechtigung | Zweck |
 |---|---|---|
 | `sweetchaos-stats/get-report` | `manage_options` | Aggregierte Tageswerte für die Website oder einen öffentlichen Beitrag/eine Seite lesen |
 | `sweetchaos-stats/get-plugin-status` | `manage_options` | Plugin-Version und Abilities-Registrierung prüfen |
+| `sweetchaos-stats/get-gsc-report` | `manage_options` | Aggregierte Search-Console-Kennzahlen nach Landingpage (`page`) oder Suchanfrage (`query`) lesen; Zeiträume 7/30/90/365 Tage, maximal 100 Zeilen. Klicks, Impressionen, CTR und impressionsgewichtete Position. |
+| `sweetchaos-stats/sync-gsc` | `manage_options` | GSC-Synchronisierung der ausgewählten Property auslösen; standardmäßig die letzten 90 finalisierten Tage, optional ein Zeitraum bis maximal 90 Tage. Letztes mögliches Enddatum ist drei Tage vor heute (Pacific Time). Parallele Synchronisierungen werden blockiert. |
 
-Die Abilities liefern ausschließlich aggregierte Statistikdaten. Es gibt keine Schreib-Ability und keine Möglichkeit, Besucher- oder Rohdaten auszulesen. Ein MCP-Server muss die gewünschten Abilities zusätzlich für die verwendete WordPress-Rolle freigeben. Die Abilities sind nicht anonym ausführbar.
+Die Lese-Abilities liefern ausschließlich aggregierte Statistikdaten. Die einzige zustandsverändernde Ability löst ausschließlich den begrenzten GSC-Import für die ausgewählte Property aus; sie bietet keinen Zugriff auf Besucher- oder Rohdaten und keine beliebigen Schreiboperationen. Ein MCP-Server muss die gewünschten Abilities zusätzlich für die verwendete WordPress-Rolle freigeben. Die Abilities sind nicht anonym ausführbar.
 
 ## Einwilligungsabhängige Funktionen
 

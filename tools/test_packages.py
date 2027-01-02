@@ -42,7 +42,10 @@ class Packages(TestCase):
                     if key == 'stats':
                         self.assertIn(folder+'includes/abilities.php', z.namelist())
                         self.assertIn(folder+'includes/gsc.php', z.namelist())
-                        self.assertIn('sweetchaos-stats/get-report', z.read(folder+'includes/abilities.php').decode())
+                        abilities = z.read(folder+'includes/abilities.php').decode()
+                        self.assertIn('sweetchaos-stats/get-report', abilities)
+                        self.assertIn('sweetchaos-stats/get-gsc-report', abilities)
+                        self.assertIn('sweetchaos-stats/sync-gsc', abilities)
                         self.assertIn('Version: 1.2.3', header)
                         self.assertIn('sweetchaos-stats-1.2.3.zip', target.name)
                 subprocess.run(['sha256sum','-c',target.name+'.sha256'],cwd=tmp,check=True)

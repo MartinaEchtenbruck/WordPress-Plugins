@@ -136,7 +136,7 @@ function gsc_process_oauth_callback($query) {
     delete_transient($key);
     $state = sanitize_text_field(wp_unslash($query['state'] ?? ''));
     if (!$expected || !hash_equals($expected, $state) || !empty($query['error']) || empty($query['code'])) {
-        return new \\WP_Error('gsc_oauth_state', 'Google-Verbindung wurde abgebrochen oder konnte nicht bestätigt werden.');
+        return new \WP_Error('gsc_oauth_state', 'Google-Verbindung wurde abgebrochen oder konnte nicht bestätigt werden.');
     }
     $data = gsc_token_request(['grant_type'=>'authorization_code','code'=>sanitize_text_field(wp_unslash($query['code'])),'redirect_uri'=>gsc_redirect_uri()]);
     if (is_wp_error($data)) return $data;

@@ -172,7 +172,17 @@ function screen(){
     echo '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0">';
     foreach($cards as $card) echo '<div style="min-width:0;padding:7px 10px;border:1px solid #dcdcde;border-radius:4px"><div style="font-size:12px;line-height:1.35;color:#646970">'.esc_html($card[0]).'</div><div style="font-size:21px;line-height:1.2;font-weight:600;margin:3px 0">'.number_format_i18n((int)$card[1]).'</div><div style="font-size:11px;line-height:1.35;color:#646970">'.esc_html(trim($card[2])).'</div></div>';
     echo '</div><p style="font-size:11px;line-height:1.4;color:#646970;margin:8px 0 0">'.$t['hits'].' Abrufe insgesamt · '.($cmp?'Vorzeitraum: '.number_format_i18n($r['previous']['filtered']).' Aufrufe ohne erkannte Bots':'Vorperiodenvergleich erst nach vollständiger Vorlaufzeit verfügbar').'</p>';
-    echo '<form method="get" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0"><input type="hidden" name="page" value="wd-stats"><input type="hidden" name="days" value="'.(int)$days.'"><input type="hidden" name="article" value="'.(int)$id.'"><label>Verlauf <select name="metric"><option value="filtered" '.selected($metric,'filtered',false).'>Aufrufe ohne erkannte Bots</option><option value="hits" '.selected($metric,'hits',false).'>Alle Abrufe</option><option value="bots" '.selected($metric,'bots',false).'>Erkannte Bots</option></select></label><label>Auflösung <select name="granularity"><option value="daily" '.selected($granularity,'daily',false).'>Täglich</option><option value="weekly" '.selected($granularity,'weekly',false).'>Wöchentlich</option><option value="monthly" '.selected($granularity,'monthly',false).'>Monatlich</option></select></label><button class="button">Verlauf anzeigen</button></form>');
+    echo '<form method="get" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0">';
+    echo '<input type="hidden" name="page" value="wd-stats"><input type="hidden" name="days" value="'.(int)$days.'"><input type="hidden" name="article" value="'.(int)$id.'">';
+    echo '<label>Verlauf <select name="metric">';
+    foreach(['filtered'=>'Aufrufe ohne erkannte Bots','hits'=>'Alle Abrufe','bots'=>'Erkannte Bots'] as $value=>$label_text){
+        echo '<option value="'.esc_attr($value).'"'.selected($metric,$value,false).'>'.esc_html($label_text).'</option>';
+    }
+    echo '</select></label><label>Auflösung <select name="granularity">';
+    foreach(['daily'=>'Täglich','weekly'=>'Wöchentlich','monthly'=>'Monatlich'] as $value=>$label_text){
+        echo '<option value="'.esc_attr($value).'"'.selected($granularity,$value,false).'>'.esc_html($label_text).'</option>';
+    }
+    echo '</select></label><button class="button">Verlauf anzeigen</button></form>';
     chart($r,$metric,$granularity);
     echo '<p>Seit '.esc_html($r['since']).' · Der aktuelle Tag ist unvollständig. Wochen- und Monatswerte werden aus den Tageswerten aggregiert.</p></div>';
     echo '<h2>Bot-Klassifizierung</h2><p>Die User-Agent-Kennung wird nur während des Requests im Arbeitsspeicher geprüft und nicht gespeichert. Unbekannte Zugriffe bleiben in „Aufrufe ohne erkannte Bots“ enthalten; das sind nicht zwingend menschliche Besucher.</p>';

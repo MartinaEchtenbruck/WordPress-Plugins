@@ -4,6 +4,7 @@
  * Run with: php plugins/sweetchaos-stats/tests/test_gsc.php
  */
 define('ABSPATH', __DIR__ . '/');
+define('ARRAY_A', 'ARRAY_A');
 define('AUTH_KEY', 'local-test-key-not-for-production');
 define('MINUTE_IN_SECONDS', 60);
 define('HOUR_IN_SECONDS', 3600);

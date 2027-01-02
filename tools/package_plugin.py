@@ -10,8 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'plugins/dist'
 REPO = 'https://github.com/MartinaEchtenbruck/WordPress-Plugins'
 NAMES = {'seo': 'SweetChaos SEO', 'stats': 'SweetChaos Stats', 'updater': 'SweetChaos Updater'}
+RELEASE_IDS = {'seo': 'wander-dude-seo', 'stats': 'sweetchaos-stats', 'updater': 'wander-dude-updater'}
 EXTRA = {'seo': ['includes/editor.php', 'includes/abilities.php', 'includes/metadata.php', 'includes/schema.php', 'includes/social.php', 'CHANGELOG.md'],
-         'stats': ['admin.php', 'stats.js'], 'updater': []}
+         'stats': ['admin.php', 'includes/abilities.php', 'includes/gsc.php'], 'updater': []}
 VERSION = r'(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)'
 
 
@@ -27,9 +28,14 @@ def number(version):
 
 
 def plan(key, floor):
-    prefix = f'wander-dude-{key}-v'
-    tags = [t for t in git('tag', '--list', prefix+'*').splitlines()
-            if re.fullmatch(VERSION, t[len(prefix):])]
+    prefix = RELEASE_IDS[key] + '-v'
+    legacy_prefix = f'wander-dude-{key}-v'
+    tag_names = git('tag', '--list', prefix+'*').splitlines()
+    if key == 'stats':
+        tag_names += git('tag', '--list', legacy_prefix+'*').splitlines()
+    tags = [t for t in tag_names if
+            (t.startswith(prefix) and re.fullmatch(VERSION, t[len(prefix):])) or
+            (key == 'stats' and t.startswith(legacy_prefix) and re.fullmatch(VERSION, t[len(legacy_prefix):]))]
     last = max(tags, key=lambda t: number(t[len(prefix):]), default=None)
     if key == 'updater' and not last:
         return floor, None
@@ -37,7 +43,7 @@ def plan(key, floor):
     if last:
         if subprocess.run(['git', 'merge-base', '--is-ancestor', last, 'HEAD'], cwd=ROOT).returncode:
             raise RuntimeError(f'{last} is not an ancestor of HEAD')
-        folder = 'plugins/wanderdu-'+key
+        folder = 'plugins/sweetchaos-stats' if key == 'stats' else 'plugins/wanderdu-'+key
         paths = git('diff', '--name-only', last, 'HEAD', '--', folder).splitlines()
         if not any('/tests/' not in p and Path(p).suffix != '.md' for p in paths):
             return None, last
@@ -47,9 +53,10 @@ def plan(key, floor):
 
 def package(key, version, ref):
     number(version)
-    slug = 'wanderdu-'+key
+    slug = 'sweetchaos-stats' if key == 'stats' else 'wanderdu-'+key
+    entry = 'sweetchaos-stats.php' if key == 'stats' else slug+'.php'
     base = ROOT / 'plugins' / slug
-    files = [slug+'.php', 'README.md', *EXTRA[key]]
+    files = [entry, 'README.md', *EXTRA[key]]
     for path in base.rglob('*'):
         if path.is_symlink():
             raise ValueError(f'Symlink rejected: {path}')
@@ -57,11 +64,11 @@ def package(key, version, ref):
         if path.is_file() and not rel.startswith('tests/') and rel not in files+['build.py','tests.md']:
             raise ValueError(f'Review package manifest for {rel}')
     OUT.mkdir(exist_ok=True, parents=True)
-    target = OUT / f'wander-dude-{key}-{version}.zip'
+    target = OUT / f'{RELEASE_IDS[key]}-{version}.zip'
     entries = {}
     for rel in sorted(files):
         content = (base / rel).read_text(encoding='utf-8')
-        if rel == slug+'.php':
+        if rel == entry:
             if f'Plugin Name: {NAMES[key]}\n' not in content:
                 raise ValueError('Wrong plugin header')
             content, n = re.subn(r'(?m)^ \* Version: .+$', ' * Version: '+version, content)
@@ -100,7 +107,9 @@ def main(key=None):
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     key = key or args.plugin
-    header = (ROOT / f'plugins/wanderdu-{key}/wanderdu-{key}.php').read_text()
+    slug = 'sweetchaos-stats' if key == 'stats' else 'wanderdu-'+key
+    entry = 'sweetchaos-stats.php' if key == 'stats' else slug+'.php'
+    header = (ROOT / f'plugins/{slug}/{entry}').read_text()
     floor = re.search(r'(?m)^ \* Version: (.+)$',header).group(1)
     number(floor)
     ref = git('rev-parse','HEAD')
@@ -119,8 +128,8 @@ def main(key=None):
     target = package(key, version, ref)
     print(target)
     if args.output:
-        tag = f'wander-dude-{key}-v{version}'
-        base = f'{REPO}/tree/{ref}/plugins/wanderdu-{key}'
+        tag = f'{RELEASE_IDS[key]}-v{version}'
+        base = f'{REPO}/tree/{ref}/plugins/{slug}'
         notes = OUT / (tag+'.md')
         body = (f'## {NAMES[key]} {version}\n\n'
                 f'[README und Installation]({base}/README.md) · [Quellstand]({base})\n\n'

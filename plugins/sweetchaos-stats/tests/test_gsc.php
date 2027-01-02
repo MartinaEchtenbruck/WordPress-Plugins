@@ -149,6 +149,7 @@ $refreshRequest=$GLOBALS['http_requests'][0];
 parse_str(http_build_query($refreshRequest['args']['body']),$refreshBody);
 check(($refreshBody['grant_type']??'')==='refresh_token' && ($refreshBody['refresh_token']??'')==='valid-refresh', 'refresh request uses the decrypted refresh token');
 
+$config['property']='sc-domain:example.test';
 $GLOBALS['options'][\SweetChaosStats\GSC_OPTION]=$config;
 $GLOBALS['http_requests']=[];
 $GLOBALS['wpdb']->replaced=[];
@@ -166,7 +167,7 @@ $GLOBALS['http_handler']=function($url,$args) {
     return ['response'=>['code'=>200],'body'=>'{"rows":[]}'];
 };
 $result=\SweetChaosStats\gsc_sync_range('2026-12-20','2026-12-20');
-check($result===25001, 'pagination count actual=' . var_export($result,true));
+check($result===25001, 'pagination imports rows from both the first and second API pages plus the query dimension');
 $offsets=[];
 foreach($GLOBALS['http_requests'] as $request) { $payload=json_decode($request['args']['body']??'{}',true); $offsets[]=$payload['startRow']??null; }
 check(in_array(25000,$offsets,true), 'pagination requests the next 25,000-row page using startRow=25000');

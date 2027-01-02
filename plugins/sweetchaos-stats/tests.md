@@ -31,3 +31,14 @@ Es gibt keine separate Test- oder Staging-Instanz. Diese Schritte dürfen erst n
 - Bot-Kategorien ohne Änderung produktiver Inhalte prüfen. Bevorzugt lokale/automatisierte Unit-Tests für User-Agent-Muster verwenden. Auf dem Live-Blog keine künstlichen Bot-Aufrufe auf echte Beiträge erzeugen, wenn sie die produktive Statistik verfälschen würden.
 - Dashboard, REST-API-Berechtigung, CSV-Export und Abilities mit Administratorrechten prüfen.
 - Bei einem Fehler Plugin deaktivieren und Zustand dokumentieren; keine produktive Tabelle oder Inhalte ohne Freigabe löschen.
+
+
+## Dashboard und redaktionelle Auswertung
+
+- Dashboard zeigt getrennte Kennzahlen für Aufrufe ohne erkannte Bots, alle Abrufe, erkannte Bots und redaktionelle Änderungen.
+- Kennzahlen und Diagramm reagieren auf den gewählten Zeitraum und optionalen Beitragsfilter.
+- Vergleichswerte werden erst angezeigt, wenn der gesamte Vorzeitraum seit Plugin-Aktivierung verfügbar ist.
+- Beitragsübersicht zeigt Aufrufe ohne erkannte Bots, Veränderung zum Vorzeitraum, Anzahl der Tage mit redaktionellen Änderungen und das letzte Änderungsdatum.
+- Top-Beiträge, Zuwächse und Rückgänge sind bei vorhandener Vergleichsbasis nachvollziehbar sortiert.
+- Redaktionelle Änderung und Aufrufentwicklung werden nur nebeneinander dargestellt; daraus wird keine kausale Wirkung abgeleitet.
+- Leere Zeiträume und noch nicht verfügbare Vergleichsdaten werden verständlich gekennzeichnet.

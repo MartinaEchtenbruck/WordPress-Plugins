@@ -39,12 +39,16 @@ function report($days,$id=-1){
         $articles[$key]['now']+=$row['filtered'];
         if(!empty($row['edited'])) $articles[$key]['edits'][]=$day;
     }
+    $total['filtered']=$total['hits']-$total['bots'];
+    $total['human_or_unknown']=$total['filtered'];
+    $previous['filtered']=$previous['hits']-$previous['bots'];
+    $previous['human_or_unknown']=$previous['filtered'];
     foreach($daily as &$dayrow){$dayrow['filtered']=$dayrow['hits']-$dayrow['bots'];$dayrow['human_or_unknown']=$dayrow['filtered'];}
     unset($dayrow);
     foreach($articles as &$a) $a['delta']=$a['now']-$a['before'];
     unset($a);
     uasort($articles,function($a,$b){return $b['now']<=>$a['now'];});
-    $comparable=$since && $since<$from->format('Y-m-d');
+    $comparable=$since && $since<=$from->format('Y-m-d');
     return compact('since','days','daily','articles','total','previous','comparable');
 }
 

@@ -59,8 +59,15 @@ Es gibt keine separate Test- oder Staging-Instanz. Diese Schritte dürfen erst n
 
 ## Google-Search-Console-Integration (Feature-Branch)
 
-Die Integration ist noch nicht freigegeben. Vor Dev-Release automatisiert bzw. mit gemockten HTTP-Antworten prüfen:
-- PHP-Syntax für alle Plugin-Dateien und Paketmanifest enthält `includes/gsc.php`.
+Die Integration ist noch nicht freigegeben. Folgende Offline-Regressionstests laufen automatisiert in CI (`php plugins/sweetchaos-stats/tests/test_gsc.php`):
+- AES-256-GCM-Verschlüsselung und -Entschlüsselung; manipulierte Ciphertexte werden abgewiesen.
+- Synchronisierung ohne Property, fehlerhafte Datumsformate und umgekehrte Zeiträume werden abgewiesen.
+- Gemockte Search-Analytics-Antworten prüfen getrennte page-/query-Aggregate, URL-kodierte Property, `dataState=final`, Dimensionen, `rowLimit=25000` und `startRow=0`.
+- Der tägliche Cron-Hook verweist auf eine auflösbare namespaced Callback-Funktion.
+- Das Stats-Paketmanifest enthält `includes/gsc.php`; dies wird durch `tools/test_packages.py` geprüft.
+
+Noch nicht automatisiert und vor Freigabe zusätzlich zu prüfen:
+- OAuth-Callback akzeptiert nur gültigen, einmalig verwendbaren `state`; falscher/abgelaufener State und Google-Abbruch werden abgewiesen.
 - OAuth-Callback akzeptiert nur gültigen, einmalig verwendbaren `state`; falscher/abgelaufener State und Google-Abbruch werden abgewiesen.
 - OAuth-Anfrage verwendet ausschließlich `webmasters.readonly`; keine schreibenden Search-Console-Endpunkte werden aufgerufen.
 - Client-Secret, Access Token und Refresh Token werden nie im HTML, in Fehlermeldungen oder Logs ausgegeben; AES-256-GCM-Tokens lassen sich mit unverändertem `AUTH_KEY` entschlüsseln, manipulierte Ciphertexte nicht.

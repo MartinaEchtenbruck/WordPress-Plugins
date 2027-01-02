@@ -27,7 +27,7 @@ function gsc_encrypt($value) {
     return $encrypted === false ? '' : base64_encode($iv . $tag . $encrypted);
 }
 function gsc_decrypt($value) {
-    if (!$value || !defined('AUTH_KEY')) return '';
+    if (!$value || !defined('AUTH_KEY') || !function_exists('openssl_decrypt')) return '';
     $raw = base64_decode($value, true);
     if (!$raw || strlen($raw) < 29) return '';
     return (string) openssl_decrypt(substr($raw, 28), 'aes-256-gcm', hash('sha256', AUTH_KEY, true), OPENSSL_RAW_DATA, substr($raw, 0, 12), substr($raw, 12, 16));
@@ -238,7 +238,7 @@ function gsc_sync_recent() {
     if (empty($config['property']) || empty($config['refresh_token_enc'])) return;
     $zone = new \DateTimeZone('America/Los_Angeles');
     $end = (new \DateTimeImmutable('today', $zone))->modify('-3 days')->format('Y-m-d');
-    $start = (new \DateTimeImmutable($end, $zone))->modify('-90 days')->format('Y-m-d');
+    $start = (new \DateTimeImmutable($end, $zone))->modify('-89 days')->format('Y-m-d');
     $result = gsc_sync_range($start, $end);
     if (is_wp_error($result)) {
         $config['last_sync_error'] = $result->get_error_message();

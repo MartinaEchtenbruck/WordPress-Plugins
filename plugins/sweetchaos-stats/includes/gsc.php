@@ -21,15 +21,16 @@ function gsc_table() {
 function gsc_encrypt($value) {
     if (!$value || !defined('AUTH_KEY') || AUTH_KEY === 'put your unique phrase here') return '';
     $key = hash('sha256', AUTH_KEY, true);
-    $iv = random_bytes(16);
-    $encrypted = openssl_encrypt($value, 'aes-256-cbc', $key, OPENSSL_RAW_DATA, $iv);
-    return $encrypted === false ? '' : base64_encode($iv . $encrypted);
+    $iv = random_bytes(12);
+    $tag = '';
+    $encrypted = openssl_encrypt($value, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag);
+    return $encrypted === false ? '' : base64_encode($iv . $tag . $encrypted);
 }
 function gsc_decrypt($value) {
     if (!$value || !defined('AUTH_KEY')) return '';
     $raw = base64_decode($value, true);
-    if (!$raw || strlen($raw) < 17) return '';
-    return (string) openssl_decrypt(substr($raw, 16), 'aes-256-cbc', hash('sha256', AUTH_KEY, true), OPENSSL_RAW_DATA, substr($raw, 0, 16));
+    if (!$raw || strlen($raw) < 29) return '';
+    return (string) openssl_decrypt(substr($raw, 28), 'aes-256-gcm', hash('sha256', AUTH_KEY, true), OPENSSL_RAW_DATA, substr($raw, 0, 12), substr($raw, 12, 16));
 }
 function gsc_redirect_uri() {
     return admin_url('admin-post.php?action=sweetchaos_stats_gsc_callback');
@@ -189,6 +190,77 @@ add_action('admin_post_sweetchaos_stats_gsc_property', function () {
     gsc_notice('Search-Console-Property gespeichert.');
     wp_safe_redirect(admin_url('index.php?page=wd-stats-gsc')); exit;
 });
+
+function gsc_sync_range($start, $end) {
+    global $wpdb;
+    $config = gsc_config();
+    $property = $config['property'] ?? '';
+    if (!$property) return new \\WP_Error('gsc_property', 'Bitte zuerst eine Search-Console-Property auswählen.');
+    $start = gmdate('Y-m-d', strtotime($start));
+    $end = gmdate('Y-m-d', strtotime($end));
+    if (!$start || !$end || $start > $end) return new \\WP_Error('gsc_dates', 'Ungültiger Synchronisierungszeitraum.');
+    $total = 0;
+    foreach (['page', 'query'] as $dimension) {
+        $offset = 0;
+        do {
+            $result = gsc_api('sites/' . rawurlencode($property) . '/searchAnalytics/query', 'POST', [
+                'startDate'=>$start, 'endDate'=>$end, 'dimensions'=>['date', $dimension],
+                'rowLimit'=>25000, 'startRow'=>$offset, 'dataState'=>'final'
+            ]);
+            if (is_wp_error($result)) return $result;
+            $rows = $result['rows'] ?? [];
+            foreach ($rows as $row) {
+                if (count($row['keys'] ?? []) !== 2) continue;
+                $day = $row['keys'][0];
+                $value = $row['keys'][1];
+                if (!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $day) || $value === '') continue;
+                $wpdb->replace(gsc_table(), [
+                    'stat_day'=>$day, 'property'=>$property, 'dimension'=>$dimension,
+                    'dimension_value'=>$value, 'clicks'=>(int)($row['clicks'] ?? 0),
+                    'impressions'=>(int)($row['impressions'] ?? 0),
+                    'ctr'=>(float)($row['ctr'] ?? 0), 'position'=>(float)($row['position'] ?? 0)
+                ], ['%s','%s','%s','%s','%d','%d','%f','%f']);
+                if ($wpdb->last_error) return new \\WP_Error('gsc_db', 'GSC-Daten konnten nicht gespeichert werden.');
+                $total++;
+            }
+            $offset += count($rows);
+        } while (count($rows) === 25000 && $offset < 100000);
+    }
+    $config['last_sync'] = time();
+    $config['last_sync_rows'] = $total;
+    update_option(GSC_OPTION, $config, false);
+    return $total;
+}
+function gsc_sync_recent() {
+    $config = gsc_config();
+    if (empty($config['property']) || empty($config['refresh_token_enc'])) return;
+    $end = gmdate('Y-m-d', strtotime('-3 days'));
+    $start = gmdate('Y-m-d', strtotime('-93 days'));
+    $result = gsc_sync_range($start, $end);
+    if (is_wp_error($result)) {
+        $config['last_sync_error'] = $result->get_error_message();
+        update_option(GSC_OPTION, $config, false);
+    } else {
+        unset($config['last_sync_error']);
+        update_option(GSC_OPTION, $config, false);
+    }
+}
+add_action('sweetchaos_stats_gsc_daily_sync', __NAMESPACE__ . '\\\\gsc_sync_recent');
+add_action('admin_post_sweetchaos_stats_gsc_sync', function () {
+    if (!current_user_can('manage_options')) wp_die('Kein Zugriff');
+    check_admin_referer('sweetchaos_stats_gsc_sync');
+    $end = gmdate('Y-m-d', strtotime('-3 days'));
+    $start = gmdate('Y-m-d', strtotime('-93 days'));
+    $result = gsc_sync_range($start, $end);
+    gsc_notice(is_wp_error($result) ? $result->get_error_message() : sprintf('%d GSC-Datenzeilen synchronisiert.', $result), is_wp_error($result) ? 'error' : 'success');
+    wp_safe_redirect(admin_url('index.php?page=wd-stats-gsc')); exit;
+});
+add_action('init', function () {
+    if (!wp_next_scheduled('sweetchaos_stats_gsc_daily_sync')) {
+        wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', 'sweetchaos_stats_gsc_daily_sync');
+    }
+});
+
 function gsc_settings_screen() {
     if (!current_user_can('manage_options')) return;
     $config = gsc_config();
@@ -209,6 +281,8 @@ function gsc_settings_screen() {
         echo '<div class="notice notice-error"><p>'.esc_html($properties->get_error_message()).'</p></div>';
     } else {
         echo '<h2>Verbindung</h2><p>Google-Konto verbunden. Die API-Verbindung kann die verfügbaren Properties lesen.</p>';
+        if (!empty($config['last_sync'])) echo '<p>Letzte Synchronisierung: '.esc_html(wp_date('d.m.Y H:i', (int)$config['last_sync'])).' · '.esc_html((string)($config['last_sync_rows'] ?? 0)).' Datenzeilen.</p>';
+        if (!empty($config['last_sync_error'])) echo '<div class="notice notice-error"><p>'.esc_html($config['last_sync_error']).'</p></div>';
         echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="sweetchaos_stats_gsc_property">';
         wp_nonce_field('sweetchaos_stats_gsc_property');
         echo '<label for="gsc-property">Search-Console-Property </label><select id="gsc-property" name="property">';
@@ -217,10 +291,16 @@ function gsc_settings_screen() {
             echo '<option value="'.esc_attr($value).'"'.selected($config['property'] ?? '',$value,false).'>'.esc_html($value.' · '.($site['permissionLevel'] ?? '')).'</option>';
         }
         echo '</select> <button class="button">Property speichern</button></form>';
+        if (!empty($config['property'])) {
+            echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'" style="margin-top:16px"><input type="hidden" name="action" value="sweetchaos_stats_gsc_sync">';
+            wp_nonce_field('sweetchaos_stats_gsc_sync');
+            echo '<button class="button button-primary">Letzte 90 Tage synchronisieren</button></form>';
+        }
         echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'" style="margin-top:16px"><input type="hidden" name="action" value="sweetchaos_stats_gsc_disconnect">';
         wp_nonce_field('sweetchaos_stats_gsc_disconnect');
         echo '<button class="button">Google-Verbindung trennen</button></form>';
     }
+    echo '<p>Synchronisiert täglich die letzten 90 Tage bis drei Tage vor heute. Google stellt Search-Analytics-Daten mit Verzögerung bereit. Gespeichert werden getrennte Tagesaggregate für Landingpages und Suchanfragen.</p>';
     echo '<p><strong>Weiterleitungs-URI:</strong> <code>'.esc_html(gsc_redirect_uri()).'</code></p></div>';
 }
 add_action('admin_menu', function () {

@@ -51,14 +51,15 @@ function gsc_install_schema() {
     $charset = $wpdb->get_charset_collate();
     dbDelta("CREATE TABLE " . gsc_table() . " (
         stat_day date NOT NULL,
-        property varchar(255) NOT NULL,
+        property varchar(2048) NOT NULL,
         dimension varchar(20) NOT NULL,
         dimension_value varchar(2048) NOT NULL,
+        value_hash char(64) NOT NULL,
         clicks bigint unsigned NOT NULL DEFAULT 0,
         impressions bigint unsigned NOT NULL DEFAULT 0,
         ctr double NOT NULL DEFAULT 0,
         position double NOT NULL DEFAULT 0,
-        PRIMARY KEY  (stat_day,property(100),dimension,dimension_value(190)),
+        PRIMARY KEY  (stat_day,property(100),dimension,value_hash),
         KEY property_day (property(100),stat_day)
     ) $charset;");
 }
@@ -216,10 +217,10 @@ function gsc_sync_range($start, $end) {
                 if (!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $day) || $value === '') continue;
                 $wpdb->replace(gsc_table(), [
                     'stat_day'=>$day, 'property'=>$property, 'dimension'=>$dimension,
-                    'dimension_value'=>$value, 'clicks'=>(int)($row['clicks'] ?? 0),
+                    'dimension_value'=>$value, 'value_hash'=>hash('sha256', $value), 'clicks'=>(int)($row['clicks'] ?? 0),
                     'impressions'=>(int)($row['impressions'] ?? 0),
                     'ctr'=>(float)($row['ctr'] ?? 0), 'position'=>(float)($row['position'] ?? 0)
-                ], ['%s','%s','%s','%s','%d','%d','%f','%f']);
+                ], ['%s','%s','%s','%s','%s','%d','%d','%f','%f']);
                 if ($wpdb->last_error) return new \\WP_Error('gsc_db', 'GSC-Daten konnten nicht gespeichert werden.');
                 $total++;
             }
@@ -234,8 +235,9 @@ function gsc_sync_range($start, $end) {
 function gsc_sync_recent() {
     $config = gsc_config();
     if (empty($config['property']) || empty($config['refresh_token_enc'])) return;
-    $end = gmdate('Y-m-d', strtotime('-3 days'));
-    $start = gmdate('Y-m-d', strtotime('-93 days'));
+    $zone = new \\DateTimeZone('America/Los_Angeles');
+    $end = (new \\DateTimeImmutable('today', $zone))->modify('-3 days')->format('Y-m-d');
+    $start = (new \\DateTimeImmutable($end, $zone))->modify('-90 days')->format('Y-m-d');
     $result = gsc_sync_range($start, $end);
     if (is_wp_error($result)) {
         $config['last_sync_error'] = $result->get_error_message();
@@ -249,8 +251,9 @@ add_action('sweetchaos_stats_gsc_daily_sync', __NAMESPACE__ . '\\\\gsc_sync_rece
 add_action('admin_post_sweetchaos_stats_gsc_sync', function () {
     if (!current_user_can('manage_options')) wp_die('Kein Zugriff');
     check_admin_referer('sweetchaos_stats_gsc_sync');
-    $end = gmdate('Y-m-d', strtotime('-3 days'));
-    $start = gmdate('Y-m-d', strtotime('-93 days'));
+    $zone = new \\DateTimeZone('America/Los_Angeles');
+    $end = (new \\DateTimeImmutable('today', $zone))->modify('-3 days')->format('Y-m-d');
+    $start = (new \\DateTimeImmutable($end, $zone))->modify('-90 days')->format('Y-m-d');
     $result = gsc_sync_range($start, $end);
     gsc_notice(is_wp_error($result) ? $result->get_error_message() : sprintf('%d GSC-Datenzeilen synchronisiert.', $result), is_wp_error($result) ? 'error' : 'success');
     wp_safe_redirect(admin_url('index.php?page=wd-stats-gsc')); exit;

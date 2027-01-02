@@ -1,4 +1,4 @@
-## 2027-01-02 – SweetChaos Stats: vollständige technische Umbenennung
+## 2027-01-02 – SweetChaos Stats: Google Search Console OAuth und Synchronisierung (Feature-Branch)\n\n- Direkte OAuth-2.0-Verbindung mit `webmasters.readonly` ergänzt; kein Windsor.ai-Zwischendienst.\n- Admin-Einstellungsseite, Redirect-URI, CSRF-State, Nonces, Property-Auswahl und Token-Erneuerung ergänzt.\n- OAuth-Secret und Tokens werden AES-256-GCM-verschlüsselt mit WordPress-`AUTH_KEY` gespeichert.\n- Separate GSC-Tabelle und wiederholbare manuelle/tägliche Synchronisierung der letzten 90 finalisierten Tage für Landingpages und Suchanfragen ergänzt; letzte drei Tage wegen API-Datenverzögerung ausgelassen.\n- Noch offen: Kennzahlen und Top-Ergebnisse im Stats-Dashboard, URL-Zuordnung, automatisierte GSC-Tests, CI und Dev-Release. Keine Änderung an `main` oder Live-WordPress.\n\n## 2027-01-02 – SweetChaos Stats: vollständige technische Umbenennung
 
 - Plugin-Pfad und Einstiegspunkt auf `plugins/sweetchaos-stats/sweetchaos-stats.php` umgestellt.
 - Datenbanktabelle `sweetchaos_stats`, REST-Namespace `sweetchaos-stats/v1`, Ability-Kategorie und Ability-IDs auf `sweetchaos-stats` umgestellt.

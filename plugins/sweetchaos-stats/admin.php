@@ -147,6 +147,47 @@ add_action('wp_dashboard_setup',function(){
 });
 add_action('admin_menu',function(){add_dashboard_page('SweetChaos Stats','SweetChaos Stats','manage_options','wd-stats',__NAMESPACE__.'\screen');});
 
+
+function gsc_dashboard_summary($days) {
+    global $wpdb;
+    if (!function_exists(__NAMESPACE__ . '\\gsc_config') || !function_exists(__NAMESPACE__ . '\\gsc_table')) return;
+    $config = gsc_config();
+    $property = $config['property'] ?? '';
+    if (!$property) return;
+    $zone = new \DateTimeZone('America/Los_Angeles');
+    $end = (new \DateTimeImmutable('today', $zone))->modify('-3 days')->format('Y-m-d');
+    $start = (new \DateTimeImmutable($end, $zone))->modify('-' . (max(1, (int)$days) - 1) . ' days')->format('Y-m-d');
+    $table = gsc_table();
+    $totals = $wpdb->get_row($wpdb->prepare(
+        "SELECT SUM(clicks) clicks, SUM(impressions) impressions, SUM(position*impressions)/NULLIF(SUM(impressions),0) position FROM $table WHERE property=%s AND stat_day BETWEEN %s AND %s AND dimension='page'",
+        $property, $start, $end
+    ), ARRAY_A);
+    $pages = $wpdb->get_results($wpdb->prepare(
+        "SELECT dimension_value, SUM(clicks) clicks, SUM(impressions) impressions, SUM(position*impressions)/NULLIF(SUM(impressions),0) position FROM $table WHERE property=%s AND stat_day BETWEEN %s AND %s AND dimension='page' GROUP BY dimension_value ORDER BY clicks DESC LIMIT 10",
+        $property, $start, $end
+    ), ARRAY_A);
+    $queries = $wpdb->get_results($wpdb->prepare(
+        "SELECT dimension_value, SUM(clicks) clicks, SUM(impressions) impressions, SUM(position*impressions)/NULLIF(SUM(impressions),0) position FROM $table WHERE property=%s AND stat_day BETWEEN %s AND %s AND dimension='query' GROUP BY dimension_value ORDER BY clicks DESC LIMIT 10",
+        $property, $start, $end
+    ), ARRAY_A);
+    $clicks = (int)($totals['clicks'] ?? 0);
+    $impressions = (int)($totals['impressions'] ?? 0);
+    echo '<h2>Google Search Console</h2><div class="card" style="max-width:none;padding:12px 16px">';
+    echo '<p><strong>Property:</strong> ' . esc_html($property) . ' · ' . esc_html($start) . ' bis ' . esc_html($end) . '</p>';
+    echo '<div style="display:flex;gap:24px;flex-wrap:wrap"><span><strong>' . number_format_i18n($clicks) . '</strong> Klicks</span><span><strong>' . number_format_i18n($impressions) . '</strong> Impressionen</span><span><strong>' . ($impressions ? number_format_i18n(100*$clicks/$impressions, 2) . '%' : '–') . '</strong> CTR</span><span><strong>' . (!empty($totals['position']) ? number_format_i18n((float)$totals['position'], 1) : '–') . '</strong> Ø Position*</span></div>';
+    foreach (['Landingpages'=>$pages, 'Suchanfragen'=>$queries] as $title=>$rows) {
+        echo '<h3>' . esc_html($title) . '</h3>';
+        if (!$rows) { echo '<p>Noch keine Daten synchronisiert.</p>'; continue; }
+        echo '<table class="widefat striped"><thead><tr><th>' . esc_html($title === 'Landingpages' ? 'URL' : 'Suchanfrage') . '</th><th>Klicks</th><th>Impressionen</th><th>CTR</th><th>Ø Position</th></tr></thead><tbody>';
+        foreach ($rows as $row) {
+            $impr = (int)$row['impressions'];
+            echo '<tr><td>' . esc_html($row['dimension_value']) . '</td><td>' . number_format_i18n((int)$row['clicks']) . '</td><td>' . number_format_i18n($impr) . '</td><td>' . ($impr ? number_format_i18n(100*(int)$row['clicks']/$impr, 2) . '%' : '–') . '</td><td>' . number_format_i18n((float)$row['position'], 1) . '</td></tr>';
+        }
+        echo '</tbody></table>';
+    }
+    echo '<p><small>* Die durchschnittliche Position wird impressionsgewichtet aus den gespeicherten Tagesaggregaten berechnet. Die Daten sind von WordPress-Aufrufen getrennt. </small><a href="' . esc_url(admin_url('index.php?page=wd-stats-gsc')) . '">GSC-Verbindung verwalten</a></p></div>';
+}
+
 function screen(){
     if(!allowed()) return;
     $days=period($_GET['days']??30); $id=max(-1,(int)($_GET['article']??-1));
@@ -234,4 +275,5 @@ function screen(){
     echo '<details><summary style="margin:16px 0;cursor:pointer">Tageswerte</summary><table class="widefat striped"><tr><th>Tag</th><th>Aufrufe ohne erkannte Bots</th><th>Erkannte Bots</th><th>Bearbeitet</th></tr>';
     foreach(array_reverse($r['daily'],true) as $date=>$v) echo '<tr><td>'.esc_html($date).'</td><td>'.$v['filtered'].'</td><td>'.$v['bots'].'</td><td>'.($v['edited']?'Ja':'–').'</td></tr>';
     echo '</table></details></div>';
+    if (function_exists(__NAMESPACE__ . '\\gsc_config')) gsc_dashboard_summary($days);
 }

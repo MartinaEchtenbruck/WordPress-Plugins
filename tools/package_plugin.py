@@ -56,7 +56,8 @@ def package(key, version, ref):
         raise ValueError(f'Invalid package version {version}')
     slug = 'sweetchaos-stats' if key == 'stats' else 'wanderdu-'+key
     base = ROOT / 'plugins' / slug
-    files = [slug+'.php', 'README.md', *EXTRA[key]]
+    entry = 'sweetchaos-stats.php' if key == 'stats' else slug+'.php'
+    files = [entry, 'README.md', *EXTRA[key]]
     for path in base.rglob('*'):
         if path.is_symlink():
             raise ValueError(f'Symlink rejected: {path}')
@@ -68,7 +69,7 @@ def package(key, version, ref):
     entries = {}
     for rel in sorted(files):
         content = (base / rel).read_text(encoding='utf-8')
-        if rel == slug+'.php':
+        if rel == entry:
             if f'Plugin Name: {NAMES[key]}\n' not in content:
                 raise ValueError('Wrong plugin header')
             content, n = re.subn(r'(?m)^ \* Version: .+$', ' * Version: '+version, content)

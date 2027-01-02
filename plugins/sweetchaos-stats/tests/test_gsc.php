@@ -161,6 +161,8 @@ $refreshError=\SweetChaosStats\gsc_access_token();
 check(is_wp_error($refreshError) && $refreshError->get_error_code()==='gsc_token', 'revoked refresh token returns a controlled OAuth error');
 check(\SweetChaosStats\gsc_decrypt(\SweetChaosStats\gsc_config()['refresh_token_enc'])==='revoked-refresh', 'failed refresh does not overwrite or expose the stored refresh token');
 
+$config['access_token_enc']=\SweetChaosStats\gsc_encrypt('valid-pagination-access');
+$config['expires_at']=time()+3600;
 $GLOBALS['options'][\SweetChaosStats\GSC_OPTION]=$config;
 $GLOBALS['http_handler']=function($url,$args) {
     $payload=json_decode($args['body']??'{}',true);

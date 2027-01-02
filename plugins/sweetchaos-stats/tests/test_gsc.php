@@ -150,33 +150,18 @@ parse_str(http_build_query($refreshRequest['args']['body']),$refreshBody);
 check(($refreshBody['grant_type']??'')==='refresh_token' && ($refreshBody['refresh_token']??'')==='valid-refresh', 'refresh request uses the decrypted refresh token');
 
 $config['property']='sc-domain:example.test';
-$config['property']='sc-domain:example.test';
-$config['access_token_enc']=\\SweetChaosStats\\gsc_encrypt('expired-access');
-$config['refresh_token_enc']=\\SweetChaosStats\\gsc_encrypt('revoked-refresh');
+$config['access_token_enc']=\SweetChaosStats\gsc_encrypt('expired-access');
+$config['refresh_token_enc']=\SweetChaosStats\gsc_encrypt('revoked-refresh');
 $config['expires_at']=time()-10;
-$GLOBALS['options'][\\SweetChaosStats\\GSC_OPTION]=$config;
+$GLOBALS['options'][\SweetChaosStats\GSC_OPTION]=$config;
 $GLOBALS['http_handler']=function($url,$args) {
     return ['response'=>['code'=>400],'body'=>json_encode(['error'=>'invalid_grant','error_description'=>'Refresh token revoked'])];
 };
-$refreshError=\\SweetChaosStats\\gsc_access_token();
+$refreshError=\SweetChaosStats\gsc_access_token();
 check(is_wp_error($refreshError) && $refreshError->get_error_code()==='gsc_token', 'revoked refresh token returns a controlled OAuth error');
-check(\\SweetChaosStats\\gsc_decrypt(\\SweetChaosStats\\gsc_config()['refresh_token_enc'])==='revoked-refresh', 'failed refresh does not overwrite or expose the stored refresh token');
+check(\SweetChaosStats\gsc_decrypt(\SweetChaosStats\gsc_config()['refresh_token_enc'])==='revoked-refresh', 'failed refresh does not overwrite or expose the stored refresh token');
 
-$GLOBALS['options'][\\SweetChaosStats\\GSC_OPTION]=$config;
-$GLOBALS['http_handler']=function($url,$args) {
-    $payload=json_decode($args['body']??'{}',true);
-    $offset=$payload['startRow']??0;
-    if (($payload['dimensions'][1]??'')==='page' && $offset===0) {
-        $rows=[];
-        for($i=0;$i<25000;$i++) $rows[]=['keys'=>['2026-12-20','https://example.test/page/'.$i],'clicks'=>1,'impressions'=>2,'ctr'=>0.5,'position'=>4];
-        return ['response'=>['code'=>200],'body'=>json_encode(['rows'=>$rows])];
-    }
-    if (($payload['dimensions'][1]??'')==='page' && $offset===25000) {
-        return ['response'=>['code'=>200],'body'=>json_encode(['rows'=>[['keys'=>['2026-12-20','https://example.test/page/25000'],'clicks'=>2,'impressions'=>4,'ctr'=>0.5,'position'=>3]]])];
-    }
-    return ['response'=>['code'=>200],'body'=>'{"rows":[]}'];
-};
-
+$GLOBALS['options'][\SweetChaosStats\GSC_OPTION]=$config;
 $GLOBALS['http_handler']=function($url,$args) {
     $payload=json_decode($args['body']??'{}',true);
     $offset=$payload['startRow']??0;

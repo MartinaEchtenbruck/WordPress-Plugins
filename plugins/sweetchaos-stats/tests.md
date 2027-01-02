@@ -49,7 +49,8 @@ Es gibt keine separate Test- oder Staging-Instanz. Diese Schritte dürfen erst n
 - Artikelsuche filtert die vollständige Beitragsübersicht anhand des Titels; Sonderzeichen und leere Suchbegriffe verursachen keine PHP-Warnungen.
 - Sortierung der Beitragsübersicht: meiste/wenigste Aufrufe, stärkster Zuwachs/Rückgang (nur bei vollständiger Vergleichsbasis), Titel A–Z und meiste Tage mit redaktionellen Änderungen.
 - Top-10- und Zuwachs-/Rückgangslisten behalten ihre eigene fachliche Sortierung und werden nicht durch die Sortierung der Gesamttabelle verfälscht.
-- Einzelbeitragsansicht und Zeitraumfilter funktionieren weiterhin; CSV verwendet den gewählten Zeitraum und die ausgewählte einzelne Seite.
+- Einzelbeitragsansicht und Zeitraumfilter funktionieren weiterhin; der tägliche Zeitreihen-CSV-Export folgt Zeitraum und ausgewählter einzelner Seite.
+- Artikel-CSV übernimmt dieselbe Titelsuche, Sortierung und Zeitraumwahl wie die Artikeltabelle; Vergleichswerte bleiben leer, wenn keine vollständige Vergleichsbasis besteht.
 - Zeitreihenmetrik kann zwischen Aufrufen ohne erkannte Bots, allen Abrufen und erkannten Bots wechseln.
 - Zeitreihenauflösung kann täglich, wöchentlich oder monatlich gewählt werden. Wochen- und Monatswerte entsprechen der Summe der zugrunde liegenden Tagesaggregate.
 - Bei allen Auflösungen stimmen Summen und Zeitgrenzen mit den Tagesdaten überein; fehlende Tage werden entsprechend dem bisherigen Dashboard-Verhalten als Nullwerte behandelt.

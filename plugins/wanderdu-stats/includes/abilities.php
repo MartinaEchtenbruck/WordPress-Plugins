@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
 function register_ability_category(){
     if(!function_exists('wp_register_ability_category')) return;
     wp_register_ability_category('wander-dude-stats',[
-        'label'=>__('Wander Dude Stats','wanderdu-stats'),
+        'label'=>__('SweetChaos Stats','wanderdu-stats'),
         'description'=>__('Read aggregated, non-user-specific WordPress traffic statistics.','wanderdu-stats'),
     ]);
 }
@@ -87,7 +87,7 @@ function get_plugin_status_ability(){
     $registered=[];
     foreach($names as $name) if(function_exists('wp_get_ability') && wp_get_ability($name)) $registered[]=$name;
     return [
-        'plugin'=>'Wander Dude Stats',
+        'plugin'=>'SweetChaos Stats',
         'version'=>$header['Version']??'unknown',
         'abilities_api'=>function_exists('wp_register_ability'),
         'registered_abilities'=>$registered,

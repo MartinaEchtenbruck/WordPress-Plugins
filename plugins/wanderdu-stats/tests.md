@@ -1,4 +1,4 @@
-# Prüffälle für die datensparsame Statistik
+# SweetChaos Stats – Prüffälle für die datensparsame Statistik
 
 ## Automatisierte Prüfungen
 

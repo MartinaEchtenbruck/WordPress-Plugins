@@ -85,6 +85,8 @@ class Packages(TestCase):
                     if key == 'stats':
                         self.assertIn(folder+'includes/abilities.php', z.namelist())
                         self.assertIn('wander-dude-stats/get-report', z.read(folder+'includes/abilities.php').decode())
+                        self.assertIn('SweetChaos Stats 1.2.3', readme)
+                        self.assertIn('sweetchaos-stats-1.2.3.zip', target.name)
                         stats_main = z.read(folder+'wanderdu-stats.php').decode()
                         stats_admin = z.read(folder+'admin.php').decode()
                         stats_abilities = z.read(folder+'includes/abilities.php').decode()
@@ -110,7 +112,8 @@ class Packages(TestCase):
             self.assertEqual(build.plan('seo','1.0.1')[0],'1.0.2')
             self.assertEqual(build.plan('updater','1.0.0')[0],'1.0.0')
             for key in build.NAMES:
-                git('tag','wander-dude-'+key+'-v1.0.9')
+                git('tag',build.RELEASE_IDS[key]+'-v1.0.9')
+            git('tag','wander-dude-stats-v1.0.5')
             git('tag','wander-dude-seo-v1.0.10')
             p=Path(tmp)/'plugins/wanderdu-seo'
             p.mkdir(parents=True)

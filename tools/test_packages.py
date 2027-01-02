@@ -18,7 +18,7 @@ class Packages(TestCase):
                 data = target.read_bytes()
                 self.assertEqual(data, build.package(key,'1.2.3','test').read_bytes())
                 with ZipFile(target) as z:
-                    folder = 'wanderdu-'+key+'/'
+                    folder = ('sweetchaos-stats/' if key == 'stats' else 'wanderdu-'+key+'/')
                     self.assertTrue(all(n.startswith(folder) and '..' not in n and
                                         not n.endswith(('.py','tests.md','smoke.php')) for n in z.namelist()))
                     readme = z.read(folder+'README.md').decode()
@@ -79,9 +79,10 @@ class Packages(TestCase):
                         self.assertIn("'additionalProperties' => false", abilities)
                     self.assertIn(name+' 1.2.3', readme)
                     self.assertIn(build.REPO+'/tree/test/', readme)
-                    header = z.read(folder+'wanderdu-'+key+'.php').decode()
+                    entry = 'sweetchaos-stats.php' if key == 'stats' else 'wanderdu-'+key+'.php'
+                    header = z.read(folder+entry).decode()
                     self.assertIn('Version: 1.2.3', header)
-                    self.assertIn('Update URI: '+build.REPO+'/tree/main/plugins/wanderdu-'+key, header)
+                    self.assertIn('Update URI: '+build.REPO+'/tree/main/plugins/'+('sweetchaos-stats' if key == 'stats' else 'wanderdu-'+key), header)
                     if key == 'stats':
                         self.assertIn(folder+'includes/abilities.php', z.namelist())
                         self.assertIn('sweetchaos-stats/get-report', z.read(folder+'includes/abilities.php').decode())

@@ -16,7 +16,7 @@ function report($days,$id=-1){
     $zero=array_fill_keys(array_merge(METRICS,['filtered','human_or_unknown']),0);
     $daily=$articles=[];
     $total=$previous=$zero;
-    $since=get_option('wd_stats_since');
+    $since=get_option('sweetchaos_stats_since');
     for($d=$start;$d<=$today;$d=$d->modify('+1 day')){
         $day=$d->format('Y-m-d');
         if($day >= $since) $daily[$day]=$zero;

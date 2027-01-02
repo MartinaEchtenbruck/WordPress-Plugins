@@ -1,8 +1,10 @@
-## 2027-01-02 – SweetChaos Stats: Umbenennung und Release-Kennzeichnung
+## 2027-01-02 – SweetChaos Stats: vollständige technische Umbenennung
 
-- Anzeigename des Plugins auf SweetChaos Stats geändert; technischer Plugin-Slug `wanderdu-stats`, Datenbanktabellenname und bestehende interne Ability-IDs bleiben aus Kompatibilitätsgründen unverändert.
-- Dev- und Stable-Releases verwenden künftig das eindeutige Tag-Präfix `sweetchaos-stats-v` und ZIP-Namen `sweetchaos-stats-<version>.zip`. Die bisherige Tag-Historie `wander-dude-stats-v*` bleibt als Versionsbasis erhalten.
-- Dev-Release wird nach Merge und erfolgreicher CI automatisch erstellt.
+- Plugin-Pfad und Einstiegspunkt auf `plugins/sweetchaos-stats/sweetchaos-stats.php` umgestellt.
+- Datenbanktabelle `sweetchaos_stats`, REST-Namespace `sweetchaos-stats/v1`, Ability-Kategorie und Ability-IDs auf `sweetchaos-stats` umgestellt.
+- Paketname und Release-Tags verwenden `sweetchaos-stats`; historische Tags `wander-dude-stats-v*` bleiben ausschließlich als Versionshistorie erhalten.
+- Paketgenerator, Regressionstests, Dokumentation und Dev-Workflow auf den neuen Pfad ausgerichtet.
+- Vor Veröffentlichung müssen Syntax-, Paket- und Workflowprüfungen erfolgreich sein.
 
 ## 2027-01-02 – Wander Dude Stats: datensparsame Basisstatistik (Dev 1.0.5-dev.2201 veröffentlicht)
 

@@ -18,7 +18,7 @@ class Packages(TestCase):
                 data = target.read_bytes()
                 self.assertEqual(data, build.package(key,'1.2.3','test').read_bytes())
                 with ZipFile(target) as z:
-                    folder = 'wanderdu-'+key+'/'
+                    folder = ('sweetchaos-stats/' if key == 'stats' else 'wanderdu-'+key+'/')
                     self.assertTrue(all(n.startswith(folder) and '..' not in n and
                                         not n.endswith(('.py','tests.md','smoke.php')) for n in z.namelist()))
                     readme = z.read(folder+'README.md').decode()
@@ -79,15 +79,16 @@ class Packages(TestCase):
                         self.assertIn("'additionalProperties' => false", abilities)
                     self.assertIn(name+' 1.2.3', readme)
                     self.assertIn(build.REPO+'/tree/test/', readme)
-                    header = z.read(folder+'wanderdu-'+key+'.php').decode()
+                    entry = 'sweetchaos-stats.php' if key == 'stats' else 'wanderdu-'+key+'.php'
+                    header = z.read(folder+entry).decode()
                     self.assertIn('Version: 1.2.3', header)
-                    self.assertIn('Update URI: '+build.REPO+'/tree/main/plugins/wanderdu-'+key, header)
+                    self.assertIn('Update URI: '+build.REPO+'/tree/main/plugins/'+('sweetchaos-stats' if key == 'stats' else 'wanderdu-'+key), header)
                     if key == 'stats':
                         self.assertIn(folder+'includes/abilities.php', z.namelist())
-                        self.assertIn('wander-dude-stats/get-report', z.read(folder+'includes/abilities.php').decode())
+                        self.assertIn('sweetchaos-stats/get-report', z.read(folder+'includes/abilities.php').decode())
                         self.assertIn('SweetChaos Stats 1.2.3', readme)
                         self.assertIn('sweetchaos-stats-1.2.3.zip', target.name)
-                        stats_main = z.read(folder+'wanderdu-stats.php').decode()
+                        stats_main = z.read(folder+'sweetchaos-stats.php').decode()
                         stats_admin = z.read(folder+'admin.php').decode()
                         stats_abilities = z.read(folder+'includes/abilities.php').decode()
                         for category in ['bot_search', 'bot_seo', 'bot_social', 'bot_other', 'suspected_bots']:
@@ -95,8 +96,8 @@ class Packages(TestCase):
                         self.assertIn('ON DUPLICATE KEY UPDATE', stats_main)
                         self.assertIn('CREATE TABLE', stats_main)
                         self.assertIn("'filtered'", stats_admin)
-                        self.assertIn('wander-dude-stats/get-report', stats_abilities)
-                        self.assertIn('wander-dude-stats/get-plugin-status', stats_abilities)
+                        self.assertIn('sweetchaos-stats/get-report', stats_abilities)
+                        self.assertIn('sweetchaos-stats/get-plugin-status', stats_abilities)
                         self.assertNotIn('wp_enqueue_script', stats_main)
                         self.assertNotIn('setcookie(', stats_main.lower())
                         self.assertFalse(any(n.endswith('.js') for n in z.namelist()))
@@ -113,7 +114,7 @@ class Packages(TestCase):
             self.assertEqual(build.plan('updater','1.0.0')[0],'1.0.0')
             for key in build.NAMES:
                 git('tag',build.RELEASE_IDS[key]+'-v1.0.9')
-            git('tag','wander-dude-stats-v1.0.5')
+            git('tag','sweetchaos-stats-v1.0.5')
             git('tag','wander-dude-seo-v1.0.10')
             p=Path(tmp)/'plugins/wanderdu-seo'
             p.mkdir(parents=True)

@@ -6,16 +6,16 @@
  * Requires PHP: 7.4
  * Requires at least: 6.2
  * License: GPL-2.0-or-later
- * Update URI: https://github.com/MartinaEchtenbruck/WordPress-Plugins/tree/main/plugins/wanderdu-stats
+ * Update URI: https://github.com/MartinaEchtenbruck/WordPress-Plugins/tree/main/plugins/sweetchaos-stats
  */
-namespace WanderduStats;
+namespace SweetChaosStats;
 defined('ABSPATH') || exit;
 
 const METRICS = ['hits','bots','bot_search','bot_seo','bot_social','bot_other','suspected_bots','edited'];
 
 function table() {
     global $wpdb;
-    return $wpdb->prefix.'wanderdu_stats';
+    return $wpdb->prefix.'sweetchaos_stats';
 }
 
 function install_schema(){
@@ -32,12 +32,12 @@ function install_schema(){
     if ($wpdb->get_var("SHOW TABLES LIKE '".$wpdb->esc_like(table())."'") !== table()) {
         wp_die('Statistiktabelle konnte nicht angelegt werden.');
     }
-    add_option('wd_stats_since',current_time('Y-m-d'));
-    update_option('wd_stats_schema_version','2');
+    add_option('sweetchaos_stats_since',current_time('Y-m-d'));
+    update_option('sweetchaos_stats_schema_version','2');
 }
 register_activation_hook(__FILE__,__NAMESPACE__.'\install_schema');
 add_action('plugins_loaded',function(){
-    if(get_option('wd_stats_schema_version')!=='2') install_schema();
+    if(get_option('sweetchaos_stats_schema_version')!=='2') install_schema();
 });
 
 function count_events($id,$fields){

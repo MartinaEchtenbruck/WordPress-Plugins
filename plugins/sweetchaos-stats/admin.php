@@ -1,5 +1,5 @@
 <?php
-namespace WanderduStats;
+namespace SweetChaosStats;
 defined('ABSPATH') || exit;
 
 function allowed(){return current_user_can('manage_options');}
@@ -16,7 +16,7 @@ function report($days,$id=-1){
     $zero=array_fill_keys(array_merge(METRICS,['filtered','human_or_unknown']),0);
     $daily=$articles=[];
     $total=$previous=$zero;
-    $since=get_option('wd_stats_since');
+    $since=get_option('sweetchaos_stats_since');
     for($d=$start;$d<=$today;$d=$d->modify('+1 day')){
         $day=$d->format('Y-m-d');
         if($day >= $since) $daily[$day]=$zero;
@@ -53,7 +53,7 @@ function report($days,$id=-1){
 }
 
 add_action('rest_api_init',function(){
-    register_rest_route('wanderdu-stats/v1','/daily',[
+    register_rest_route('sweetchaos-stats/v1','/daily',[
         'methods'=>'GET','permission_callback'=>__NAMESPACE__.'\allowed',
         'callback'=>function($r){
             $result=report($r['days']??30,isset($r['article'])?absint($r['article']):-1);

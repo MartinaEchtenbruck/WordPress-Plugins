@@ -54,12 +54,12 @@ jobs:
           fi
           CHANGED="$(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA")"
           SELECTED=()
-          # Prefer plugins with changed runtime files. A packager-only change
-          # affects all packages; paired with a focused plugin change, release
-          # only that plugin.
           for plugin in seo stats updater; do
             if [[ "$plugin" == "stats" ]]; then
-              PLUGIN_CHANGES="$(grep -E '^plugins/(wanderdu-stats|sweetchaos-stats)/' <<< "$CHANGED" | grep -Ev '(^|/)tests/|[.]md
+              PLUGIN_CHANGES="$(grep -E '^plugins/(wanderdu-stats|sweetchaos-stats)/' <<< "$CHANGED" | grep -Ev '(^|/)tests/|[.]md$' || true)"
+            else
+              PLUGIN_CHANGES="$(grep -E "^plugins/wanderdu-$plugin/" <<< "$CHANGED" | grep -Ev '(^|/)tests/|[.]md$' || true)"
+            fi
             if [[ -n "$PLUGIN_CHANGES" ]]; then
               SELECTED+=("$plugin")
             fi
@@ -68,117 +68,6 @@ jobs:
             if grep -Fxq 'tools/package_plugin.py' <<< "$CHANGED" || grep -Fxq '.github/workflows/plugin-dev-releases.yml' <<< "$CHANGED"; then
               SELECTED=(stats)
             fi
-          fi
-          if (("${#SELECTED[@]}" == 0)); then
-            echo "Keine Plugin-Laufzeitdateien geändert; kein Dev-Release nötig."
-            printf 'plugins=\n' >> "$GITHUB_OUTPUT"
-          else
-            printf 'plugins=%s\n' "$(IFS=,; echo "${SELECTED[*]}")" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Validate source and package manifests
-        if: steps.selection.outputs.plugins != ''
-        run: |
-          set -euo pipefail
-          find plugins -type f -name '*.php' -print0 | xargs -0 -n1 php -l
-          python3 tools/test_packages.py
-
-      - name: Build and publish each selected plugin separately
-        if: steps.selection.outputs.plugins != ''
-        env:
-          PLUGINS: ${{ steps.selection.outputs.plugins }}
-          GH_TOKEN: ${{ github.token }}
-          RUN_NUMBER: ${{ github.run_number }}
-          RUN_ATTEMPT: ${{ github.run_attempt }}
-        run: |
-          set -euo pipefail
-          BUILD_NUMBER=$((RUN_NUMBER * 100 + RUN_ATTEMPT))
-          IFS=',' read -r -a SELECTED <<< "$PLUGINS"
-          for plugin in "${SELECTED[@]}"; do
-            python3 tools/package_plugin.py "$plugin" --dev-build "$BUILD_NUMBER"
-            if [[ "$plugin" == "stats" ]]; then
-              PACKAGE_NAME="sweetchaos-stats"
-              TAG_PREFIX="sweetchaos-stats"
-            else
-              PACKAGE_NAME="wander-dude-$plugin"
-              TAG_PREFIX="wander-dude-$plugin"
-            fi
-            ZIP="$(find plugins/dist -maxdepth 1 -type f -name "$PACKAGE_NAME-*-dev.$BUILD_NUMBER.zip" -print -quit)"
-            test -n "$ZIP"
-            (cd plugins/dist && sha256sum -c "$(basename "$ZIP").sha256")
-            VERSION="${ZIP##*$PACKAGE_NAME-}"
-            VERSION="${VERSION%.zip}"
-            TAG="$TAG_PREFIX-v$VERSION"
-            gh release create "$TAG" "$ZIP" "$ZIP.sha256" \
-              --target "$GITHUB_SHA" \
-              --title "${PACKAGE_NAME} Dev $VERSION" \
-              --notes "Automatisches Dev-Release aus develop/sweetch. Quellcommit: $GITHUB_SHA. Dieses Prerelease ist ausschließlich für den WordPress-Dev-Kanal bestimmt." \
-              --prerelease
-          done
- || true)"
-            else
-              PLUGIN_CHANGES="$(grep -E "^plugins/wanderdu-${plugin}/" <<< "$CHANGED" | grep -Ev '(^|/)tests/|[.]md
-            if [[ -n "$PLUGIN_CHANGES" ]]; then
-              SELECTED+=("$plugin")
-            fi
-          done
-          if grep -Fxq 'tools/package_plugin.py' <<< "$CHANGED" && (("${#SELECTED[@]}" == 0)); then
-            SELECTED=(seo stats updater)
-          fi
-          if (("${#SELECTED[@]}" == 0)); then
-            echo "Keine Plugin-Laufzeitdateien geändert; kein Dev-Release nötig."
-            printf 'plugins=\n' >> "$GITHUB_OUTPUT"
-          else
-            printf 'plugins=%s\n' "$(IFS=,; echo "${SELECTED[*]}")" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Validate source and package manifests
-        if: steps.selection.outputs.plugins != ''
-        run: |
-          set -euo pipefail
-          find plugins -type f -name '*.php' -print0 | xargs -0 -n1 php -l
-          python3 tools/test_packages.py
-
-      - name: Build and publish each selected plugin separately
-        if: steps.selection.outputs.plugins != ''
-        env:
-          PLUGINS: ${{ steps.selection.outputs.plugins }}
-          GH_TOKEN: ${{ github.token }}
-          RUN_NUMBER: ${{ github.run_number }}
-          RUN_ATTEMPT: ${{ github.run_attempt }}
-        run: |
-          set -euo pipefail
-          BUILD_NUMBER=$((RUN_NUMBER * 100 + RUN_ATTEMPT))
-          IFS=',' read -r -a SELECTED <<< "$PLUGINS"
-          for plugin in "${SELECTED[@]}"; do
-            python3 tools/package_plugin.py "$plugin" --dev-build "$BUILD_NUMBER"
-            if [[ "$plugin" == "stats" ]]; then
-              PACKAGE_NAME="sweetchaos-stats"
-              TAG_PREFIX="sweetchaos-stats"
-            else
-              PACKAGE_NAME="wander-dude-$plugin"
-              TAG_PREFIX="wander-dude-$plugin"
-            fi
-            ZIP="$(find plugins/dist -maxdepth 1 -type f -name "$PACKAGE_NAME-*-dev.$BUILD_NUMBER.zip" -print -quit)"
-            test -n "$ZIP"
-            (cd plugins/dist && sha256sum -c "$(basename "$ZIP").sha256")
-            VERSION="${ZIP##*$PACKAGE_NAME-}"
-            VERSION="${VERSION%.zip}"
-            TAG="$TAG_PREFIX-v$VERSION"
-            gh release create "$TAG" "$ZIP" "$ZIP.sha256" \
-              --target "$GITHUB_SHA" \
-              --title "${PACKAGE_NAME} Dev $VERSION" \
-              --notes "Automatisches Dev-Release aus develop/sweetch. Quellcommit: $GITHUB_SHA. Dieses Prerelease ist ausschließlich für den WordPress-Dev-Kanal bestimmt." \
-              --prerelease
-          done
- || true)"
-            fi
-            if [[ -n "$PLUGIN_CHANGES" ]]; then
-              SELECTED+=("$plugin")
-            fi
-          done
-          if grep -Fxq 'tools/package_plugin.py' <<< "$CHANGED" && (("${#SELECTED[@]}" == 0)); then
-            SELECTED=(seo stats updater)
           fi
           if (("${#SELECTED[@]}" == 0)); then
             echo "Keine Plugin-Laufzeitdateien geändert; kein Dev-Release nötig."

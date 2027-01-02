@@ -23,17 +23,17 @@ Die Statistik speichert ausschließlich aggregierte Summen je Kalendertag und Be
 
 ## Daten und Auswertung
 
-Die Tabelle mit WordPress-Präfix und Namen `wanderdu_stats` speichert Tag, Objekt-ID und Summen: Aufrufe, erkannte Bots, Bot-Kategorien und redaktionelle Änderungen. Es gibt keine Einzelereignisse oder personenbezogenen Statistikdatensätze.
+Die Tabelle mit WordPress-Präfix und Namen `sweetchaos_stats` speichert Tag, Objekt-ID und Summen: Aufrufe, erkannte Bots, Bot-Kategorien und redaktionelle Änderungen. Es gibt keine Einzelereignisse oder personenbezogenen Statistikdatensätze.
 
 Das Dashboard liegt unter **Dashboard → SweetChaos Stats**. Es zeigt Zeiträume von 7, 30, 90 und 365 Tagen, Gesamt- und Artikelwerte, Tagesverläufe, Bot-Kategorien, Vorperiodenvergleich und CSV-Export. Die Daten beginnen mit Aktivierung; eine GA4-Migration findet nicht statt. Der aktuelle Tag ist unvollständig. Frühere Vergleichszeiträume erscheinen erst nach vollständiger Vorlaufzeit.
 
 Eine Änderung an Titel, Auszug oder Inhalt eines veröffentlichten Beitrags bzw. einer Seite wird als aggregierter Tageswert markiert. Das ist ein redaktioneller Hinweis, kein Kausalnachweis.
 
-Bei der ersten Aktivierung wird die Tabelle mit WordPress-Tabellenpräfix und dem Namen `wanderdu_stats` neu angelegt. Das Plugin war auf SweetChaos bislang nicht installiert; dort gibt es daher keine vorhandene Stats-Tabelle und keine historischen Plugin-Daten oder Altspalten, die migriert werden müssten. Falls wider Erwarten bereits eine Tabelle dieses Namens existiert, ergänzt `dbDelta` das Schema, ohne vorhandene Summen zu löschen. Die Summen bleiben bis zur manuellen Löschung erhalten. Die Tabelle wird bei Deinstallation nicht automatisch gelöscht. Das Plugin bietet in dieser Version keinerlei einwilligungsabhängiges Besuchertracking an.
+Bei der ersten Aktivierung wird die Tabelle mit WordPress-Tabellenpräfix und dem Namen `sweetchaos_stats` neu angelegt. Das Plugin war auf SweetChaos bislang nicht installiert; dort gibt es daher keine vorhandene Stats-Tabelle und keine historischen Plugin-Daten oder Altspalten, die migriert werden müssten. Falls wider Erwarten bereits eine Tabelle dieses Namens existiert, ergänzt `dbDelta` das Schema, ohne vorhandene Summen zu löschen. Die Summen bleiben bis zur manuellen Löschung erhalten. Die Tabelle wird bei Deinstallation nicht automatisch gelöscht. Das Plugin bietet in dieser Version keinerlei einwilligungsabhängiges Besuchertracking an.
 
 ## REST-API
 
-`GET /wp-json/wanderdu-stats/v1/daily?days=30&article=2467`
+`GET /wp-json/sweetchaos-stats/v1/daily?days=30&article=2467`
 
 Ohne `article` wird die gesamte Website ausgewertet. Gültige Zeiträume sind 7, 30, 90 und 365 Tage. Die REST-API erfordert `manage_options` und liefert keine Besucher-Einzelinformationen. Für externe Auswertung WordPress-Authentifizierung über HTTPS verwenden.
 
@@ -43,8 +43,8 @@ Ab WordPress 6.9 registriert das Plugin zwei schreibgeschützte Abilities. Auf �
 
 | Ability | Berechtigung | Zweck |
 |---|---|---|
-| `wander-dude-stats/get-report` | `manage_options` | Aggregierte Tageswerte für die Website oder einen öffentlichen Beitrag/eine Seite lesen |
-| `wander-dude-stats/get-plugin-status` | `manage_options` | Plugin-Version und Abilities-Registrierung prüfen |
+| `sweetchaos-stats/get-report` | `manage_options` | Aggregierte Tageswerte für die Website oder einen öffentlichen Beitrag/eine Seite lesen |
+| `sweetchaos-stats/get-plugin-status` | `manage_options` | Plugin-Version und Abilities-Registrierung prüfen |
 
 Die Abilities liefern ausschließlich aggregierte Statistikdaten. Es gibt keine Schreib-Ability und keine Möglichkeit, Besucher- oder Rohdaten auszulesen. Ein MCP-Server muss die gewünschten Abilities zusätzlich für die verwendete WordPress-Rolle freigeben. Die Abilities sind nicht anonym ausführbar.
 
@@ -66,4 +66,4 @@ Nach Einrichtung des SweetChaos Updaters werden freigegebene neue Versionen übe
 
 ## Entwicklung
 
-Mit Python 3 über `python3 plugins/wanderdu-stats/build.py` paketieren. Prüfen: PHP-Syntax, Paketinhalt, Aktivierung und Schema-Upgrade, anonyme Aufrufe, angemeldete Aufrufe, Bot-Kategorien, CSV, REST-Berechtigungen und Abilities. Die Workflow-Pipeline baut separate Dev- und Stable-Releases gemäß Repository-Prozess.
+Mit Python 3 über `python3 plugins/sweetchaos-stats/build.py` paketieren. Prüfen: PHP-Syntax, Paketinhalt, Aktivierung und Schema-Upgrade, anonyme Aufrufe, angemeldete Aufrufe, Bot-Kategorien, CSV, REST-Berechtigungen und Abilities. Die Workflow-Pipeline baut separate Dev- und Stable-Releases gemäß Repository-Prozess.

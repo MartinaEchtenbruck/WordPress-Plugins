@@ -119,28 +119,28 @@ function register_abilities(){
 add_action('wp_abilities_api_init',__NAMESPACE__.'\\register_abilities');
 
 function get_report_ability($input){
-    if(!current_user_can('manage_options')) return new \\WP_Error('sweetchaos_stats_forbidden',__('You are not allowed to read statistics.','sweetchaos-stats'),['status'=>403]);
+    if(!current_user_can('manage_options')) return new \WP_Error('sweetchaos_stats_forbidden',__('You are not allowed to read statistics.','sweetchaos-stats'),['status'=>403]);
     $days=isset($input['days'])?(int)$input['days']:30;
-    if(!in_array($days,[7,30,90,365],true)) return new \\WP_Error('sweetchaos_stats_invalid_period',__('Unsupported report period.','sweetchaos-stats'),['status'=>400]);
+    if(!in_array($days,[7,30,90,365],true)) return new \WP_Error('sweetchaos_stats_invalid_period',__('Unsupported report period.','sweetchaos-stats'),['status'=>400]);
     $article=isset($input['article'])?(int)$input['article']:-1;
-    if($article>=0 && $article!==0 && !available($article)) return new \\WP_Error('sweetchaos_stats_invalid_article',__('Only public, published posts and pages can be reported.','sweetchaos-stats'),['status'=>404]);
+    if($article>=0 && $article!==0 && !available($article)) return new \WP_Error('sweetchaos_stats_invalid_article',__('Only public, published posts and pages can be reported.','sweetchaos-stats'),['status'=>404]);
     return report($days,$article);
 }
 function get_gsc_report_ability($input){
-    if(!current_user_can('manage_options')) return new \\WP_Error('sweetchaos_stats_forbidden',__('Administrator access required.','sweetchaos-stats'),['status'=>403]);
+    if(!current_user_can('manage_options')) return new \WP_Error('sweetchaos_stats_forbidden',__('Administrator access required.','sweetchaos-stats'),['status'=>403]);
     $dimension=$input['dimension']??'page';
     $days=isset($input['days'])?(int)$input['days']:30;
     $limit=isset($input['limit'])?(int)$input['limit']:50;
     if(!in_array($dimension,['page','query'],true) || !in_array($days,[7,30,90,365],true) || $limit<1 || $limit>100)
-        return new \\WP_Error('sweetchaos_stats_gsc_invalid_input',__('Invalid GSC report parameters.','sweetchaos-stats'),['status'=>400]);
+        return new \WP_Error('sweetchaos_stats_gsc_invalid_input',__('Invalid GSC report parameters.','sweetchaos-stats'),['status'=>400]);
     return gsc_report($dimension,$days,$limit);
 }
 function sync_gsc_ability($input){
-    if(!current_user_can('manage_options')) return new \\WP_Error('sweetchaos_stats_forbidden',__('Administrator access required.','sweetchaos-stats'),['status'=>403]);
+    if(!current_user_can('manage_options')) return new \WP_Error('sweetchaos_stats_forbidden',__('Administrator access required.','sweetchaos-stats'),['status'=>403]);
     return gsc_sync_ability($input);
 }
 function get_plugin_status_ability(){
-    if(!current_user_can('manage_options')) return new \\WP_Error('sweetchaos_stats_forbidden',__('Administrator access required.','sweetchaos-stats'),['status'=>403]);
+    if(!current_user_can('manage_options')) return new \WP_Error('sweetchaos_stats_forbidden',__('Administrator access required.','sweetchaos-stats'),['status'=>403]);
     $header=function_exists('get_file_data')?get_file_data(__DIR__.'/../sweetchaos-stats.php',['Version'=>'Version']):[];
     $names=['sweetchaos-stats/get-report','sweetchaos-stats/get-plugin-status','sweetchaos-stats/get-gsc-report','sweetchaos-stats/sync-gsc'];
     $registered=[];

@@ -57,11 +57,26 @@ Es gibt keine separate Test- oder Staging-Instanz. Diese Schritte dürfen erst n
 - HTML-Ausgabe der Filter-/Sortierparameter ist escaped; unbekannte Sortier-, Metrik- und Auflösungswerte fallen auf sichere Standardwerte zurück.
 - Die zusätzlichen Ansichten erzeugen keine neuen personenbezogenen Daten und speichern keine zusätzlichen Rohdaten.
 
-## Geplante Google-Search-Console-Integration
+## Google-Search-Console-Integration (Feature-Branch)
 
-Noch keine Implementierung vorhanden. Sobald dieser Roadmap-Punkt umgesetzt wird, zusätzlich prüfen:
-- OAuth-Flow, minimale read-only Berechtigung und sicherer Umgang mit Refresh Tokens (AES-256-GCM).
-- Property-Auswahl, insbesondere Domain-/URL-Präfix-Properties und fehlende Zugriffsrechte.
-- API-Fehler, Quoten, Token-Widerruf/-Erneuerung und wiederholte Synchronisierung.
-- Aggregation und Zuordnung von Landingpage-URLs zu WordPress-Beiträgen (Dashboard-Auswertung noch offen).
-- Search-Console-Metriken werden klar von WordPress-Aufrufen getrennt dargestellt.
+Die Integration ist noch nicht freigegeben. Vor Dev-Release automatisiert bzw. mit gemockten HTTP-Antworten prüfen:
+- PHP-Syntax für alle Plugin-Dateien und Paketmanifest enthält `includes/gsc.php`.
+- OAuth-Callback akzeptiert nur gültigen, einmalig verwendbaren `state`; falscher/abgelaufener State und Google-Abbruch werden abgewiesen.
+- OAuth-Anfrage verwendet ausschließlich `webmasters.readonly`; keine schreibenden Search-Console-Endpunkte werden aufgerufen.
+- Client-Secret, Access Token und Refresh Token werden nie im HTML, in Fehlermeldungen oder Logs ausgegeben; AES-256-GCM-Tokens lassen sich mit unverändertem `AUTH_KEY` entschlüsseln, manipulierte Ciphertexte nicht.
+- Fehlende oder geänderte `AUTH_KEY`, fehlende OpenSSL-Funktion und fehlende Zugangsdaten führen zu verständlichen Fehlern und nicht zu Klartextspeicherung.
+- Abgelaufener Access Token wird mit Refresh Token erneuert; widerrufener/ungültiger Refresh Token zeigt einen verständlichen Fehler.
+- Property-Liste unterstützt URL-Präfix-Properties und Domain-Properties (Property-Wert exakt wie von `sites.list` geliefert); fehlende Zugriffsrechte werden angezeigt.
+- Search Analytics API-Abfragen verwenden die ausgewählte Property, Dimensionen `date,page` bzw. `date,query`, `dataState=final` und `rowLimit=25000`; weitere Seiten werden über `startRow` geladen.
+- Wiederholte Synchronisierung ersetzt denselben Tag/Property/Dimension/Wert und erzeugt keine Duplikate; Hash-Key verhindert Kollisionen durch lange Suchanfragen.
+- Leere API-Antworten, HTTP-Fehler, Quotenfehler und Datenbankfehler werden behandelt; Fehlertexte enthalten keine Zugangsdaten.
+- Datumsgrenzen werden in der Google-Zeitzone (Pacific Time) berechnet; die letzten drei Tage werden nicht importiert.
+- Täglicher WP-Cron-Task läuft nur bei verbundener Property und Refresh Token; manuelle Synchronisierung erfordert Administratorrechte und gültige Nonce.
+- GSC-Daten bleiben in einer separaten Tabelle. Dashboard-CTR wird aus Klicks/Impressionen gebildet; Ø Position ist impressionsgewichtet. GSC-Klicks werden nicht als WordPress-Aufrufe bezeichnet.
+- GSC-Dashboard zeigt ausgewählte Property, Zeitraum, Gesamtkennzahlen und Top-Landingpages/Suchanfragen; bei fehlenden Daten wird ein leerer Zustand angezeigt.
+
+Live-Test erst nach erfolgreicher CI und ausdrücklich freigegebener manueller Installation auf SweetChaos:
+- OAuth-Client-ID, Client-Secret und Redirect-URI in Google Cloud konfigurieren.
+- Google-Konto verbinden, Property auswählen und zunächst manuell synchronisieren.
+- Klicks/Impressionen/CTR/Position und ausgewählte Landingpages/Suchanfragen gegen denselben Zeitraum in der Search Console plausibilisieren. Abweichungen wegen API-Limits/Top-Row-Verhalten dokumentieren.
+- Tägliche Synchronisierung, Token-Erneuerung und Trennen der Verbindung prüfen.

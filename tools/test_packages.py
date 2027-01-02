@@ -145,6 +145,15 @@ class Packages(TestCase):
             self.assertEqual(build.plan('updater','1.0.2')[0],'1.0.2')
 
 
+    def test_updater_stats_rename_compatibility(self):
+        source = (build.ROOT / 'plugins/wanderdu-updater/wanderdu-updater.php').read_text()
+        self.assertIn("'slug'=>'sweetchaos-stats', 'file'=>'sweetchaos-stats/sweetchaos-stats.php'", source)
+        self.assertIn("'stats' => ['wanderdu-stats/wanderdu-stats.php']", source)
+        self.assertIn("sweetchaos-stats)-v", source)
+        self.assertIn("$prefix-$version.zip", source)
+        self.assertIn("in_array($extra['plugin'],plugin_files($candidate),true)", source)
+        self.assertIn("installed_file($key)", source)
+
     def test_updater_api_routes(self):
         source = (build.ROOT / 'plugins/wanderdu-updater/wanderdu-updater.php').read_text()
         self.assertIn("const API = 'https://api.github.com/repos/MartinaEchtenbruck/WordPress-Plugins';", source)

@@ -205,9 +205,9 @@ function gsc_sync_range($start, $end) {
     }
     $lock='sweetchaos_stats_gsc_sync_lock';
     $locked=get_option($lock,0);
-    if($locked && (int)$locked > time()-20*MINUTE_IN_SECONDS) return new \\WP_Error('gsc_sync_busy','Eine GSC-Synchronisierung läuft bereits.');
+    if($locked && (int)$locked > time()-20*MINUTE_IN_SECONDS) return new \WP_Error('gsc_sync_busy','Eine GSC-Synchronisierung läuft bereits.');
     if($locked) delete_option($lock);
-    if(!add_option($lock,time(),'','no')) return new \\WP_Error('gsc_sync_busy','Eine GSC-Synchronisierung läuft bereits.');
+    if(!add_option($lock,time(),'','no')) return new \WP_Error('gsc_sync_busy','Eine GSC-Synchronisierung läuft bereits.');
     try {
     $total = 0;
     foreach (['page', 'query'] as $dimension) {
@@ -248,17 +248,18 @@ function gsc_sync_range($start, $end) {
 function gsc_sync_ability($input) {
     $config=gsc_config();
     $property=$config['property']??'';
-    if(!$property) return new \\WP_Error('gsc_property','Bitte zuerst eine Search-Console-Property auswählen.',['status'=>400]);
-    $zone=new \\DateTimeZone('America/Los_Angeles');
-    $latest=(new \\DateTimeImmutable('today',$zone))->modify('-3 days')->format('Y-m-d');
+    if(!$property) return new \WP_Error('gsc_property','Bitte zuerst eine Search-Console-Property auswählen.',['status'=>400]);
+    $zone=new \DateTimeZone('America/Los_Angeles');
+    $latest=(new \DateTimeImmutable('today',$zone))->modify('-3 days')->format('Y-m-d');
     $end=$input['end_date']??$latest;
-    $start=$input['start_date']??(new \\DateTimeImmutable($end,$zone))->modify('-89 days')->format('Y-m-d');
+    $start=$input['start_date']??(new \DateTimeImmutable($end,$zone))->modify('-89 days')->format('Y-m-d');
     foreach(['start_date'=>$start,'end_date'=>$end] as $label=>$date){
-        $parsed=\\DateTimeImmutable::createFromFormat('!Y-m-d',$date,$zone);
-        if(!$parsed || $parsed->format('Y-m-d')!==$date) return new \\WP_Error('gsc_dates','Ungültiges Datumsformat; erwartet wird YYYY-MM-DD.',['status'=>400]);
+        if(!is_string($date)) return new \WP_Error('gsc_dates','Ungültiges Datumsformat; erwartet wird YYYY-MM-DD.',['status'=>400]);
+        $parsed=\DateTimeImmutable::createFromFormat('!Y-m-d',$date,$zone);
+        if(!$parsed || $parsed->format('Y-m-d')!==$date) return new \WP_Error('gsc_dates','Ungültiges Datumsformat; erwartet wird YYYY-MM-DD.',['status'=>400]);
     }
-    $span=(int)$start && (int)$end ? (int)((new \\DateTimeImmutable($start,$zone))->diff(new \\DateTimeImmutable($end,$zone))->days) : 0;
-    if($start>$end || $end>$latest || $span>89) return new \\WP_Error('gsc_dates','Der Zeitraum muss höchstens 90 Tage umfassen und darf nur finalisierte Daten enthalten.',['status'=>400]);
+    $span=(int)(new \DateTimeImmutable($start,$zone))->diff(new \DateTimeImmutable($end,$zone))->days;
+    if($start>$end || $end>$latest || $span>89) return new \WP_Error('gsc_dates','Der Zeitraum muss höchstens 90 Tage umfassen und darf nur finalisierte Daten enthalten.',['status'=>400]);
     $result=gsc_sync_range($start,$end);
     if(is_wp_error($result)) return $result;
     $config=gsc_config();
@@ -271,10 +272,10 @@ function gsc_report($dimension='page',$days=30,$limit=50) {
     global $wpdb;
     $config=gsc_config();
     $property=$config['property']??'';
-    if(!$property) return new \\WP_Error('gsc_property','Bitte zuerst eine Search-Console-Property auswählen.',['status'=>400]);
-    $zone=new \\DateTimeZone('America/Los_Angeles');
-    $until=(new \\DateTimeImmutable('today',$zone))->modify('-3 days')->format('Y-m-d');
-    $since=(new \\DateTimeImmutable($until,$zone))->modify('-'.($days-1).' days')->format('Y-m-d');
+    if(!$property) return new \WP_Error('gsc_property','Bitte zuerst eine Search-Console-Property auswählen.',['status'=>400]);
+    $zone=new \DateTimeZone('America/Los_Angeles');
+    $until=(new \DateTimeImmutable('today',$zone))->modify('-3 days')->format('Y-m-d');
+    $since=(new \DateTimeImmutable($until,$zone))->modify('-'.($days-1).' days')->format('Y-m-d');
     $table=gsc_table();
     $sql=$wpdb->prepare("SELECT dimension_value, SUM(clicks) AS clicks, SUM(impressions) AS impressions, CASE WHEN SUM(impressions)>0 THEN SUM(position*impressions)/SUM(impressions) ELSE 0 END AS position FROM {$table} WHERE property=%s AND dimension=%s AND stat_day BETWEEN %s AND %s GROUP BY dimension_value ORDER BY clicks DESC, impressions DESC LIMIT %d",$property,$dimension,$since,$until,$limit);
     $raw=$wpdb->get_results($sql,ARRAY_A);

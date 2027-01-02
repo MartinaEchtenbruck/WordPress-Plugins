@@ -2,7 +2,7 @@
 
 Lokale, datensparsame Tagesstatistik für eine einzelne WordPress-Installation ab WordPress 6.2 und PHP 7.4. Lizenz GPL-2.0-or-later.
 
-## Umfang der aktuellen Version
+## Google Search Console (Feature-Branch, noch kein Release)\n\nEine direkte optionale OAuth-Verbindung mit dem ausschließlich lesenden Scope `webmasters.readonly` wird entwickelt. Sie wird über Dashboard → Google Search Console konfiguriert. Für die Einrichtung ist ein Google-Cloud-Projekt mit aktivierter Search Console API und OAuth-Webanwendung erforderlich. Die Seite zeigt die exakte Redirect-URI. Nach Auswahl einer Property kann eine manuelle Synchronisierung der letzten 90 finalisierten Tage gestartet werden; zusätzlich ist eine tägliche WP-Cron-Synchronisierung vorgesehen. Die letzten drei Tage bleiben wegen der Datenverzögerung außen vor. GSC-Aggregate für Landingpages und Suchanfragen liegen in einer separaten Tabelle und werden nicht mit WordPress-Aufrufen vermischt. OAuth-Secret und Tokens werden AES-256-GCM-verschlüsselt mit dem WordPress-`AUTH_KEY` gespeichert. Diese Funktion ist noch nicht Teil des installierbaren Releases.\n\n## Umfang der aktuellen Version
 
 Die Basisstatistik zählt öffentliche GET-Aufrufe der Start-/Blogübersicht sowie veröffentlichter Beiträge und Seiten. Sie zählt im Footer-Hook, schließt angemeldete Konten, passwortgeschützte Inhalte, Vorabrufe, Archive, Fehlerseiten und Vorschauen aus. Vollständige Seiten-Caches müssen den Statistikaufruf zulassen; PHP muss für jeden gezählten Seitenaufruf ausgeführt werden.
 

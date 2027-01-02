@@ -92,3 +92,5 @@ add_action('wp_footer',function(){
 
 require_once __DIR__.'/admin.php';
 require_once __DIR__.'/includes/abilities.php';
+
+require_once __DIR__.'/includes/gsc.php';

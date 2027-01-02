@@ -196,10 +196,10 @@ function gsc_sync_range($start, $end) {
     global $wpdb;
     $config = gsc_config();
     $property = $config['property'] ?? '';
-    if (!$property) return new \\WP_Error('gsc_property', 'Bitte zuerst eine Search-Console-Property auswählen.');
+    if (!$property) return new \WP_Error('gsc_property', 'Bitte zuerst eine Search-Console-Property auswählen.');
     $start = gmdate('Y-m-d', strtotime($start));
     $end = gmdate('Y-m-d', strtotime($end));
-    if (!$start || !$end || $start > $end) return new \\WP_Error('gsc_dates', 'Ungültiger Synchronisierungszeitraum.');
+    if (!$start || !$end || $start > $end) return new \WP_Error('gsc_dates', 'Ungültiger Synchronisierungszeitraum.');
     $total = 0;
     foreach (['page', 'query'] as $dimension) {
         $offset = 0;
@@ -214,14 +214,14 @@ function gsc_sync_range($start, $end) {
                 if (count($row['keys'] ?? []) !== 2) continue;
                 $day = $row['keys'][0];
                 $value = $row['keys'][1];
-                if (!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $day) || $value === '') continue;
+                if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) || $value === '') continue;
                 $wpdb->replace(gsc_table(), [
                     'stat_day'=>$day, 'property'=>$property, 'dimension'=>$dimension,
                     'dimension_value'=>$value, 'value_hash'=>hash('sha256', $value), 'clicks'=>(int)($row['clicks'] ?? 0),
                     'impressions'=>(int)($row['impressions'] ?? 0),
                     'ctr'=>(float)($row['ctr'] ?? 0), 'position'=>(float)($row['position'] ?? 0)
                 ], ['%s','%s','%s','%s','%s','%d','%d','%f','%f']);
-                if ($wpdb->last_error) return new \\WP_Error('gsc_db', 'GSC-Daten konnten nicht gespeichert werden.');
+                if ($wpdb->last_error) return new \WP_Error('gsc_db', 'GSC-Daten konnten nicht gespeichert werden.');
                 $total++;
             }
             $offset += count($rows);
@@ -235,9 +235,9 @@ function gsc_sync_range($start, $end) {
 function gsc_sync_recent() {
     $config = gsc_config();
     if (empty($config['property']) || empty($config['refresh_token_enc'])) return;
-    $zone = new \\DateTimeZone('America/Los_Angeles');
-    $end = (new \\DateTimeImmutable('today', $zone))->modify('-3 days')->format('Y-m-d');
-    $start = (new \\DateTimeImmutable($end, $zone))->modify('-90 days')->format('Y-m-d');
+    $zone = new \DateTimeZone('America/Los_Angeles');
+    $end = (new \DateTimeImmutable('today', $zone))->modify('-3 days')->format('Y-m-d');
+    $start = (new \DateTimeImmutable($end, $zone))->modify('-90 days')->format('Y-m-d');
     $result = gsc_sync_range($start, $end);
     if (is_wp_error($result)) {
         $config['last_sync_error'] = $result->get_error_message();
@@ -247,13 +247,13 @@ function gsc_sync_recent() {
         update_option(GSC_OPTION, $config, false);
     }
 }
-add_action('sweetchaos_stats_gsc_daily_sync', __NAMESPACE__ . '\\\\gsc_sync_recent');
+add_action('sweetchaos_stats_gsc_daily_sync', __NAMESPACE__ . '\\gsc_sync_recent');
 add_action('admin_post_sweetchaos_stats_gsc_sync', function () {
     if (!current_user_can('manage_options')) wp_die('Kein Zugriff');
     check_admin_referer('sweetchaos_stats_gsc_sync');
-    $zone = new \\DateTimeZone('America/Los_Angeles');
-    $end = (new \\DateTimeImmutable('today', $zone))->modify('-3 days')->format('Y-m-d');
-    $start = (new \\DateTimeImmutable($end, $zone))->modify('-90 days')->format('Y-m-d');
+    $zone = new \DateTimeZone('America/Los_Angeles');
+    $end = (new \DateTimeImmutable('today', $zone))->modify('-3 days')->format('Y-m-d');
+    $start = (new \DateTimeImmutable($end, $zone))->modify('-90 days')->format('Y-m-d');
     $result = gsc_sync_range($start, $end);
     gsc_notice(is_wp_error($result) ? $result->get_error_message() : sprintf('%d GSC-Datenzeilen synchronisiert.', $result), is_wp_error($result) ? 'error' : 'success');
     wp_safe_redirect(admin_url('index.php?page=wd-stats-gsc')); exit;
@@ -307,5 +307,5 @@ function gsc_settings_screen() {
     echo '<p><strong>Weiterleitungs-URI:</strong> <code>'.esc_html(gsc_redirect_uri()).'</code></p></div>';
 }
 add_action('admin_menu', function () {
-    add_dashboard_page('Google Search Console', 'Google Search Console', 'manage_options', 'wd-stats-gsc', __NAMESPACE__ . '\\gsc_settings_screen');
+    add_dashboard_page('Google Search Console', 'Google Search Console', 'manage_options', 'wd-stats-gsc', __NAMESPACE__ . '\gsc_settings_screen');
 });

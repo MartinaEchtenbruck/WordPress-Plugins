@@ -19,7 +19,7 @@ function gsc_table() {
     return $wpdb->prefix . GSC_TABLE_SUFFIX;
 }
 function gsc_encrypt($value) {
-    if (!$value || !defined('AUTH_KEY') || AUTH_KEY === 'put your unique phrase here') return '';
+    if (!$value || !defined('AUTH_KEY') || AUTH_KEY === 'put your unique phrase here' || !function_exists('openssl_encrypt')) return '';
     $key = hash('sha256', AUTH_KEY, true);
     $iv = random_bytes(12);
     $tag = '';
@@ -197,9 +197,10 @@ function gsc_sync_range($start, $end) {
     $config = gsc_config();
     $property = $config['property'] ?? '';
     if (!$property) return new \WP_Error('gsc_property', 'Bitte zuerst eine Search-Console-Property auswählen.');
-    $start = gmdate('Y-m-d', strtotime($start));
-    $end = gmdate('Y-m-d', strtotime($end));
-    if (!$start || !$end || $start > $end) return new \WP_Error('gsc_dates', 'Ungültiger Synchronisierungszeitraum.');
+    if (!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', (string)$start) ||
+        !preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', (string)$end) || $start > $end) {
+        return new \WP_Error('gsc_dates', 'Ungültiger Synchronisierungszeitraum.');
+    }
     $total = 0;
     foreach (['page', 'query'] as $dimension) {
         $offset = 0;

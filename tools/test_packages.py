@@ -83,7 +83,9 @@ class Packages(TestCase):
                     self.assertIn('Version: 1.2.3', header)
                     self.assertIn('Update URI: '+build.REPO+'/tree/main/plugins/wanderdu-'+key, header)
                     if key == 'stats':
-                        self.assertIn('?v=1.2.3',header)
+                        self.assertIn(folder+'includes/abilities.php', z.namelist())
+                        self.assertIn('wander-dude-stats/get-report', z.read(folder+'includes/abilities.php').decode())
+                        self.assertIn('bot_search', z.read(folder+'wanderdu-stats.php').decode())
                 subprocess.run(['sha256sum','-c',target.name+'.sha256'],cwd=tmp,check=True)
 
     def test_tags(self):

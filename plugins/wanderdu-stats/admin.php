@@ -50,7 +50,7 @@ function report($days,$id=-1){
 
 add_action('rest_api_init',function(){
     register_rest_route('wanderdu-stats/v1','/daily',[
-        'methods'=>'GET','permission_callback'=>__NAMESPACE__.'\\allowed',
+        'methods'=>'GET','permission_callback'=>__NAMESPACE__.'\allowed',
         'callback'=>function($r){
             $result=report($r['days']??30,isset($r['article'])?absint($r['article']):-1);
             $response=rest_ensure_response($result);
@@ -101,7 +101,7 @@ add_action('wp_dashboard_setup',function(){
         echo '<p>Bekannte Bots abgezogen. Unbekannte Kennungen werden nicht als sicher menschlich klassifiziert.</p><a href="'.esc_url(link_to()).'">Artikel, Zeiträume und Export →</a>';
     });
 });
-add_action('admin_menu',function(){add_dashboard_page('Wander Dude Stats','Wander Dude Stats','manage_options','wd-stats',__NAMESPACE__.'\\screen');});
+add_action('admin_menu',function(){add_dashboard_page('Wander Dude Stats','Wander Dude Stats','manage_options','wd-stats',__NAMESPACE__.'\screen');});
 
 function screen(){
     if(!allowed()) return;

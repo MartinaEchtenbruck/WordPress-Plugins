@@ -1,35 +1,35 @@
 # SweetChaos Stats – Roadmap
 
-## Als nächstes: Google Search Console Integration
+## Google Search Console Integration
 
-**Status:** Geplant, nächster eigenständiger Entwicklungsblock (Stats 3.0). Noch nicht implementiert.
+**Status:** Implementierung auf `feature/stats-google-search-console-oauth`; noch nicht in `develop/sweetch` integriert und nicht als Release verfügbar.
 
-Ziel ist eine direkte, optionale Verbindung der WordPress-Installation mit der Google Search Console über die Plugin-Einstellungen.
+Bereits im Feature-Branch umgesetzt:
+- Einstellungsseite unter Dashboard → Google Search Console.
+- OAuth 2.0 mit ausschließlich lesendem Scope `webmasters.readonly`.
+- OAuth-Client-ID und -Secret werden in WordPress konfiguriert; Secret und Tokens werden mit AES-256-GCM unter Verwendung des WordPress-`AUTH_KEY` verschlüsselt gespeichert.
+- CSRF-Schutz über OAuth-`state`, Admin-Berechtigungsprüfung und Nonces für Einstellungsaktionen.
+- Abruf und Auswahl der verfügbaren Search-Console-Properties.
+- Token-Erneuerung über Refresh Token.
+- Getrennte Datenbanktabelle für tägliche Aggregate nach Landingpage und Suchanfrage.
+- Manuelle und tägliche Synchronisierung der letzten 90 finalisierten Tage; die letzten drei Tage werden wegen der Google-Datenverzögerung ausgelassen.
+- Synchronisierung kann wiederholt werden; Daten werden anhand von Tag, Property, Dimension und SHA-256-Wert ersetzt statt dupliziert.
+- OAuth-Client-Secret und Tokens werden nicht in UI oder Logs ausgegeben.
 
-Geplanter Umfang:
-- Einstellungsbereich „Google Search Console“ im SweetChaos-Stats-Plugin.
-- OAuth-2.0-Verbindung über Google mit minimal erforderlichen, ausschließlich lesenden Berechtigungen.
-- Sichere Speicherung und Erneuerung der Zugangsdaten (Refresh Token); keine Ausgabe von Tokens in UI, Logs oder Fehlermeldungen.
-- Anzeige und Auswahl der verfügbaren Search-Console-Property, insbesondere der passenden Property für `https://sweetchaos.de/`.
-- Verbindungsstatus, Zeitpunkt der letzten erfolgreichen Synchronisierung, manuelle Synchronisierung und Möglichkeit zum Trennen der Verbindung.
-- Regelmäßiger, API-konformer Abruf und lokale Speicherung aggregierter Daten: Klicks, Impressionen, CTR, durchschnittliche Position, Suchanfragen und Landingpages.
-- Dashboard-Auswertung mit Zuordnung der Landingpages zu WordPress-Beiträgen, soweit die URL eindeutig zugeordnet werden kann.
-- Search-Console-Daten und WordPress-Aufrufe bleiben technisch getrennt gespeichert und werden erst in der Auswertung nebeneinander gestellt. Die Kennzahlen messen unterschiedliche Sachverhalte und dürfen nicht als identische Besucherzahlen interpretiert werden.
+Noch offen:
+- GSC-Kennzahlen im Stats-Dashboard (Klicks, Impressionen, CTR, Position sowie Top-Landingpages und Suchanfragen).
+- Zuordnung von Landingpage-URLs zu WordPress-Beiträgen.
+- Tests für OAuth-Fehlerfälle, Token-Erneuerung, API-Pagination, leere Properties, Datenbankfehler und wiederholte Synchronisierung.
+- Review der API-Quoten und der maximal zurückgegebenen Datenzeilen; Search Analytics garantiert nicht, dass alle Datenzeilen geliefert werden.
+- CI, Paketprüfung, Dev-Release und nicht destruktive Live-QA nach ausdrücklicher Freigabe.
 
-Voraussetzungen und offene technische Entscheidungen:
-- Google Cloud Projekt mit aktivierter Search Console API und OAuth-Client-Konfiguration.
-- Festlegung des OAuth-Redirect-Flows und der sicheren Token-Speicherung für die WordPress-Installation.
-- API-Quoten, Datenverzögerungen, Datenschutz und Fehler-/Widerrufsverhalten berücksichtigen.
-- Kein Google-Passwort und kein dauerhaftes Google-Zugriffstoken als manuell einzutragender Klartext in einer normalen Plugin-Einstellung.
-- Die Verbindung ist optional; ohne Google-Verbindung bleibt die lokale Stats-Funktion vollständig nutzbar.
+Voraussetzungen für die spätere Einrichtung:
+- Google Cloud-Projekt mit aktivierter Search Console API und OAuth-Webanwendung.
+- Als autorisierte Weiterleitungs-URI exakt die URI verwenden, die die Plugin-Einstellungsseite anzeigt.
+- Google-Konto benötigt mindestens Leserechte auf die gewählte Search-Console-Property.
+- Google Cloud dient hier nur zur Registrierung der OAuth-Anwendung; Windsor.ai ist nicht erforderlich.
 
-Abnahmekriterien:
-- Verbindung kann durch einen Administrator eingerichtet, geprüft und widerrufen werden.
-- Es werden nur Search-Console-Daten gelesen.
-- Synchronisierung ist wiederholbar und verändert keine WordPress-Inhalte.
-- Fehlende Berechtigungen, abgelaufene Tokens, API-Fehler und leere Properties werden verständlich angezeigt.
-- Importierte Kennzahlen sind mit Property, Zeitraum und Datenquelle gekennzeichnet.
-- Tests decken OAuth-Fehlerfälle, Token-Erneuerung, API-Antworten, Property-Auswahl und Datenaggregation ab.
+Daten aus Search Console und WordPress-Stats bleiben getrennt gespeichert und werden nur nebeneinander ausgewertet. Klicks sind keine WordPress-Seitenaufrufe und dürfen nicht als dieselbe Kennzahl interpretiert werden.
 
 ## Laufende Umsetzung: Artikelübersicht und Zeitreihen
 

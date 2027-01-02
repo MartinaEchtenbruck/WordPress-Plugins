@@ -63,7 +63,7 @@ Die Integration ist noch nicht freigegeben. Folgende Offline-Regressionstests la
 - AES-256-GCM-Verschlüsselung und -Entschlüsselung; manipulierte Ciphertexte werden abgewiesen.
 - Synchronisierung ohne Property, fehlerhafte Datumsformate und umgekehrte Zeiträume werden abgewiesen.
 - OAuth-Callback-Lebenszyklus: ungültiger State, Google-Abbruch, erfolgreicher Code-Austausch, verschlüsselte Speicherung der Tokens und Replay-Schutz.
-- Token-Erneuerung: abgelaufener Access Token wird mit Refresh Token erneuert; neuer Token und Ablaufzeit werden verschlüsselt gespeichert.
+- Token-Erneuerung: abgelaufener Access Token wird mit Refresh Token erneuert; neuer Token und Ablaufzeit werden verschlüsselt gespeichert. Ein widerrufener Refresh Token (`invalid_grant`) wird als kontrollierter OAuth-Fehler behandelt, ohne gespeichertes Token zu überschreiben.
 - Search-Analytics-Paginierung: bei 25.000 Ergebnissen wird die nächste Seite mit `startRow=25000` geladen.
 - Dashboard-Rendering: Property, Zeitraum, Klicks, Impressionen, CTR, impressionsgewichtete Position sowie Landingpage-/Suchanfragen-Tabellen werden mit gemockten DB-Ergebnissen gerendert.
 - Gemockte Search-Analytics-Antworten prüfen getrennte page-/query-Aggregate, URL-kodierte Property, `dataState=final`, Dimensionen, `rowLimit=25000` und `startRow=0`.

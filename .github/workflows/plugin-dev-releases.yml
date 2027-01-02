@@ -105,9 +105,14 @@ jobs:
             fi
             ZIP="$(find plugins/dist -maxdepth 1 -type f -name "$PACKAGE_NAME-*-dev.$BUILD_NUMBER.zip" -print -quit)"
             test -n "$ZIP"
-            (cd plugins/dist && sha256sum -c "$(basename "$ZIP").sha256")
-            VERSION="${ZIP##*$PACKAGE_NAME-}"
+            ZIP_NAME="$(basename "$ZIP")"
+            (cd plugins/dist && sha256sum -c "$ZIP_NAME.sha256")
+            VERSION="${ZIP_NAME#"$PACKAGE_NAME-"}"
             VERSION="${VERSION%.zip}"
+            if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-dev\.[0-9]+$ ]]; then
+              echo "Ungültige Dev-Version aus Paketdatei '$ZIP_NAME' extrahiert: '$VERSION'" >&2
+              exit 1
+            fi
             TAG="$TAG_PREFIX-v$VERSION"
             gh release create "$TAG" "$ZIP" "$ZIP.sha256" \
               --target "$GITHUB_SHA" \

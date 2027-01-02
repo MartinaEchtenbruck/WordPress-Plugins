@@ -159,7 +159,7 @@ function gsc_dashboard_summary($days) {
     $start = (new \\DateTimeImmutable($end, $zone))->modify('-' . (max(1, (int)$days) - 1) . ' days')->format('Y-m-d');
     $table = gsc_table();
     $totals = $wpdb->get_row($wpdb->prepare(
-        "SELECT SUM(clicks) clicks, SUM(impressions) impressions, AVG(position) position FROM $table WHERE property=%s AND stat_day BETWEEN %s AND %s AND dimension='page'",
+        "SELECT SUM(clicks) clicks, SUM(impressions) impressions, SUM(position*impressions)/NULLIF(SUM(impressions),0) position FROM $table WHERE property=%s AND stat_day BETWEEN %s AND %s AND dimension='page'",
         $property, $start, $end
     ), ARRAY_A);
     $pages = $wpdb->get_results($wpdb->prepare(
@@ -185,7 +185,7 @@ function gsc_dashboard_summary($days) {
         }
         echo '</tbody></table>';
     }
-    echo '<p><small>* Die durchschnittliche Position in dieser Übersicht ist ein ungewichteter Mittelwert der gespeicherten Tageswerte. Die Daten sind von WordPress-Aufrufen getrennt. </small><a href="' . esc_url(admin_url('index.php?page=wd-stats-gsc')) . '">GSC-Verbindung verwalten</a></p></div>';
+    echo '<p><small>* Die durchschnittliche Position wird impressionsgewichtet aus den gespeicherten Tagesaggregaten berechnet. Die Daten sind von WordPress-Aufrufen getrennt. </small><a href="' . esc_url(admin_url('index.php?page=wd-stats-gsc')) . '">GSC-Verbindung verwalten</a></p></div>';
 }
 
 function screen(){

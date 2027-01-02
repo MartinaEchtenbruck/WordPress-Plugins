@@ -56,6 +56,11 @@ class TestWpdb {
     public $prefix='wp_';
     public $last_error='';
     public $replaced=[];
+    public $rows=[];
+    public $row=[];
+    public function prepare($sql,...$args) { return $sql; }
+    public function get_row($sql,$format=null) { return $this->row; }
+    public function get_results($sql,$format=null) { return $this->rows; }
     public function replace($table,$data,$formats=[]) { $this->replaced[]=['table'=>$table,'data'=>$data,'formats'=>$formats]; return 1; }
 }
 $GLOBALS['wpdb'] = new TestWpdb();

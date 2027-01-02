@@ -122,7 +122,7 @@ Für jeden ausgeführten Prüffall festhalten:
 
 ## Abschlusskriterien
 
-Der SEO-Kernumfang gilt erst dann als manuell abgenommen, wenn die anwendbaren Fälle QA-01 bis QA-24 dokumentiert sind, insbesondere der öffentliche HTML-/JSON-LD-Quelltext und die Konfliktbehandlung. Offene oder nicht anwendbare Fälle sind ausdrücklich zu kennzeichnen. Erst nach dieser Abnahme wird über einen Merge nach `main` und ein Stable-Release entschieden.
+Der SEO-Kernumfang gilt erst dann als manuell abgenommen, wenn die anwendbaren Fälle QA-01 bis QA-25 dokumentiert sind, insbesondere der öffentliche HTML-/JSON-LD-Quelltext, die Konfliktbehandlung und die aktive Theme-/Plugin-Kombination. QA-25 belegt die Standard-Beitragsansicht unter Flexblog Child/Parent, ersetzt aber keine Prüfung weiterer Templates oder Seitentypen. Offene oder nicht anwendbare Fälle sind ausdrücklich zu kennzeichnen. Erst nach dieser Abnahme wird über einen Merge nach `main` und ein Stable-Release entschieden.
 
 ## Bewusst nicht Teil dieser QA
 
@@ -161,3 +161,26 @@ Der SEO-Kernumfang gilt erst dann als manuell abgenommen, wenn die anwendbaren F
 ### Bewertung der QA-Dokumentation
 
 Die vorstehenden Ergebnisse ergänzen die Prüffälle QA-12, QA-15 bis QA-18 sowie QA-22 bis QA-24. Die Aussagen zu Theme-Kompatibilität gelten nur im oben beschriebenen Umfang. Offen bleiben insbesondere die manuelle Gutenberg-Metabox-Vorschau, die Prüfung weiterer Theme-Templates/Seitentypen sowie eine externe Schema-Validator-Prüfung. PR #26 bleibt offen; dieser Nachtrag ist kein Merge- oder Release-Auftrag.
+
+
+## Konsolidierter Stand – 2027-01-02
+
+Die Ergebnisse aus den Live-Prüfungen und dem nachfolgenden QA-Nachtrag sind zusammenzuführen; ältere Abschnitte mit dem damaligen Zwischenstand bleiben als zeitlich eingeordnete Prüfprotokolle erhalten.
+
+**Nachgewiesen:**
+- SEO-Abilities auf einem eigens angelegten QA-Entwurf: Lesen, gültige Mehrfeld-Updates, selektive Updates, Zurücksetzen von Werten und Ablehnung ungültiger Canonical-/Social-Image-Werte einschließlich Verhinderung partieller Speicherung.
+- Fallbacks für SEO-Titel, Meta Description und Canonical sowie Standardverhalten `index` ohne `nofollow`.
+- Öffentlicher HTML-Quelltext eines veröffentlichten Beitrags: keine doppelten Title-, Description-, Canonical-, Robots-, Open-Graph- oder X-Card-Ausgaben.
+- BlogPosting-JSON-LD im Frontend syntaktisch geparst; zentrale URL-, Headline-, Beschreibungs-, Datums-, Sprach-, Autor-, Publisher-, Bild- und Kategorieangaben geprüft.
+- Individuelles Social-Bild und `noindex` auf dem eigens angelegten, vorübergehend öffentlich erreichbaren QA-Beitrag 2925; OG/X-Bild und JSON-LD-Bild stimmten überein. Beitrag wurde nicht als allgemeiner Produktionsinhalt verwendet.
+- CI-Smoke-Tests im isolierten GitHub-Actions-WordPress-System erfolgreich; der dokumentierte Lauf bestand alle 18 Fälle. Diese Tests sind von Live-WordPress-Prüfungen getrennt zu betrachten.
+
+**Weiterhin offen bzw. nicht vollständig nachgewiesen:**
+- Manuelle Gutenberg-Metabox- und Vorschauprüfung im aktuellen Pluginstand.
+- Direkter REST-Schreibzugriff über die WordPress-REST-Route; in der verfügbaren Verbindung war nur GET freigegeben.
+- Berechtigungsprüfung mit einem nicht berechtigten Benutzer.
+- Externe Schema.org-/Rich-Results-Validator-Prüfung des BlogPosting-Markups.
+- Prüfung weiterer Theme-Templates, Archive, Seiten, Widgets und möglicher zukünftiger Plugin-/Theme-Konflikte. QA-25 gilt nur für die dort beschriebene Beitragsansicht.
+- Vollständige QA aller anwendbaren Prüffälle QA-01 bis QA-25.
+
+**Freigabestatus:** Die QA enthält belastbare positive Nachweise für den zentralen SEO-Ausgabeumfang und die getesteten Abilities. Sie ist dennoch nicht als vollständig abgeschlossen oder als formale Stable-Freigabe zu kennzeichnen, solange die oben genannten relevanten Punkte offen sind. Die Dokumentation ändert weder Plugin-Code noch den bereits veröffentlichten Stable-Stand.

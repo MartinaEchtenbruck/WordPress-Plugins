@@ -197,8 +197,8 @@ function gsc_sync_range($start, $end) {
     $config = gsc_config();
     $property = $config['property'] ?? '';
     if (!$property) return new \WP_Error('gsc_property', 'Bitte zuerst eine Search-Console-Property auswählen.');
-    if (!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', (string)$start) ||
-        !preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', (string)$end) || $start > $end) {
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$start) ||
+        !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$end) || $start > $end) {
         return new \WP_Error('gsc_dates', 'Ungültiger Synchronisierungszeitraum.');
     }
     $total = 0;

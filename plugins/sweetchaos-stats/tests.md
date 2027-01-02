@@ -60,8 +60,8 @@ Es gibt keine separate Test- oder Staging-Instanz. Diese Schritte dürfen erst n
 ## Geplante Google-Search-Console-Integration
 
 Noch keine Implementierung vorhanden. Sobald dieser Roadmap-Punkt umgesetzt wird, zusätzlich prüfen:
-- OAuth-Flow, minimale read-only Berechtigung und sicherer Umgang mit Refresh Tokens.
+- OAuth-Flow, minimale read-only Berechtigung und sicherer Umgang mit Refresh Tokens (AES-256-GCM).
 - Property-Auswahl, insbesondere Domain-/URL-Präfix-Properties und fehlende Zugriffsrechte.
 - API-Fehler, Quoten, Token-Widerruf/-Erneuerung und wiederholte Synchronisierung.
-- Aggregation und Zuordnung von Landingpage-URLs zu WordPress-Beiträgen.
+- Aggregation und Zuordnung von Landingpage-URLs zu WordPress-Beiträgen (Dashboard-Auswertung noch offen).
 - Search-Console-Metriken werden klar von WordPress-Aufrufen getrennt dargestellt.

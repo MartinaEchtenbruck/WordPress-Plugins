@@ -122,18 +122,18 @@ $GLOBALS['http_handler']=function($url,$args) {
 };
 $state_key='sweetchaos_stats_gsc_state_7';
 $GLOBALS['options']['transient_'.$state_key]='expected-state';
-$error=\SweetChaosStats\\gsc_process_oauth_callback(['state'=>'wrong','code'=>'auth-code']);
+$error=\SweetChaosStats\gsc_process_oauth_callback(['state'=>'wrong','code'=>'auth-code']);
 check(is_wp_error($error) && $error->get_error_code()==='gsc_oauth_state', 'OAuth callback rejects an invalid state');
 check(!get_transient($state_key), 'OAuth state is consumed even after an invalid callback');
 $GLOBALS['options']['transient_'.$state_key]='expired-state';
-$error=\SweetChaosStats\\gsc_process_oauth_callback(['state'=>'expired-state','error'=>'access_denied']);
+$error=\SweetChaosStats\gsc_process_oauth_callback(['state'=>'expired-state','error'=>'access_denied']);
 check(is_wp_error($error), 'OAuth callback rejects a Google user-abort response');
 $GLOBALS['options']['transient_'.$state_key]='valid-once';
-$ok=\SweetChaosStats\\gsc_process_oauth_callback(['state'=>'valid-once','code'=>'auth-code']);
+$ok=\SweetChaosStats\gsc_process_oauth_callback(['state'=>'valid-once','code'=>'auth-code']);
 check($ok===true, 'OAuth callback accepts a valid state and exchanges the authorization code');
-$config=\SweetChaosStats\\gsc_config();
-check(\SweetChaosStats\\gsc_decrypt($config['access_token_enc'])==='oauth-access' && \SweetChaosStats\\gsc_decrypt($config['refresh_token_enc'])==='oauth-refresh', 'OAuth callback stores access and refresh tokens encrypted');
-$error=\SweetChaosStats\\gsc_process_oauth_callback(['state'=>'valid-once','code'=>'replayed-code']);
+$config=\SweetChaosStats\gsc_config();
+check(\SweetChaosStats\gsc_decrypt($config['access_token_enc'])==='oauth-access' && \SweetChaosStats\gsc_decrypt($config['refresh_token_enc'])==='oauth-refresh', 'OAuth callback stores access and refresh tokens encrypted');
+$error=\SweetChaosStats\gsc_process_oauth_callback(['state'=>'valid-once','code'=>'replayed-code']);
 check(is_wp_error($error), 'OAuth state cannot be replayed after successful use');
 
 $config['access_token_enc']=\SweetChaosStats\gsc_encrypt('expired-access');
@@ -141,10 +141,10 @@ $config['refresh_token_enc']=\SweetChaosStats\gsc_encrypt('valid-refresh');
 $config['expires_at']=time()-10;
 $GLOBALS['options'][\SweetChaosStats\GSC_OPTION]=$config;
 $GLOBALS['http_requests']=[];
-$token=\SweetChaosStats\\gsc_access_token();
+$token=\SweetChaosStats\gsc_access_token();
 check($token==='refreshed-access', 'expired access token is refreshed successfully');
-$config=\SweetChaosStats\\gsc_config();
-check(\SweetChaosStats\\gsc_decrypt($config['access_token_enc'])==='refreshed-access' && $config['expires_at']>time(), 'refreshed access token is encrypted and expiry is updated');
+$config=\SweetChaosStats\gsc_config();
+check(\SweetChaosStats\gsc_decrypt($config['access_token_enc'])==='refreshed-access' && $config['expires_at']>time(), 'refreshed access token is encrypted and expiry is updated');
 $refreshRequest=$GLOBALS['http_requests'][0];
 parse_str(http_build_query($refreshRequest['args']['body']),$refreshBody);
 check(($refreshBody['grant_type']??'')==='refresh_token' && ($refreshBody['refresh_token']??'')==='valid-refresh', 'refresh request uses the decrypted refresh token');
@@ -165,7 +165,7 @@ $GLOBALS['http_handler']=function($url,$args) {
     }
     return ['response'=>['code'=>200],'body'=>'{"rows":[]}'];
 };
-$result=\SweetChaosStats\\gsc_sync_range('2026-12-20','2026-12-20');
+$result=\SweetChaosStats\gsc_sync_range('2026-12-20','2026-12-20');
 check($result===25001, 'pagination imports rows from both the first and second API pages plus the query dimension');
 $offsets=[];
 foreach($GLOBALS['http_requests'] as $request) { $payload=json_decode($request['args']['body']??'{}',true); $offsets[]=$payload['startRow']??null; }
@@ -176,7 +176,7 @@ $GLOBALS['wpdb']->rows=[
     ['dimension_value'=>'https://example.test/post/','clicks'=>8,'impressions'=>100,'position'=>3.5]
 ];
 ob_start();
-\SweetChaosStats\\gsc_dashboard_summary(30);
+\SweetChaosStats\gsc_dashboard_summary(30);
 $dashboard=ob_get_clean();
 check(strpos($dashboard,'Google Search Console')!==false && strpos($dashboard,'sc-domain:example.test')!==false, 'GSC dashboard renders the selected property and section heading');
 check(strpos($dashboard,'12')!==false && strpos($dashboard,'240')!==false && strpos($dashboard,'5.3')!==false, 'GSC dashboard renders aggregate clicks, impressions and weighted position');

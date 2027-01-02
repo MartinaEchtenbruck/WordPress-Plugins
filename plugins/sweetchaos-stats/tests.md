@@ -62,19 +62,22 @@ Es gibt keine separate Test- oder Staging-Instanz. Diese Schritte dürfen erst n
 Die Integration ist noch nicht freigegeben. Folgende Offline-Regressionstests laufen automatisiert in CI (`php plugins/sweetchaos-stats/tests/test_gsc.php`):
 - AES-256-GCM-Verschlüsselung und -Entschlüsselung; manipulierte Ciphertexte werden abgewiesen.
 - Synchronisierung ohne Property, fehlerhafte Datumsformate und umgekehrte Zeiträume werden abgewiesen.
+- OAuth-Callback-Lebenszyklus: ungültiger State, Google-Abbruch, erfolgreicher Code-Austausch, verschlüsselte Speicherung der Tokens und Replay-Schutz.
+- Token-Erneuerung: abgelaufener Access Token wird mit Refresh Token erneuert; neuer Token und Ablaufzeit werden verschlüsselt gespeichert.
+- Search-Analytics-Paginierung: bei 25.000 Ergebnissen wird die nächste Seite mit `startRow=25000` geladen.
+- Dashboard-Rendering: Property, Zeitraum, Klicks, Impressionen, CTR, impressionsgewichtete Position sowie Landingpage-/Suchanfragen-Tabellen werden mit gemockten DB-Ergebnissen gerendert.
 - Gemockte Search-Analytics-Antworten prüfen getrennte page-/query-Aggregate, URL-kodierte Property, `dataState=final`, Dimensionen, `rowLimit=25000` und `startRow=0`.
 - Der tägliche Cron-Hook verweist auf eine auflösbare namespaced Callback-Funktion.
 - Das Stats-Paketmanifest enthält `includes/gsc.php`; dies wird durch `tools/test_packages.py` geprüft.
 
 Noch nicht automatisiert und vor Freigabe zusätzlich zu prüfen:
-- OAuth-Callback akzeptiert nur gültigen, einmalig verwendbaren `state`; falscher/abgelaufener State und Google-Abbruch werden abgewiesen.
-- OAuth-Callback akzeptiert nur gültigen, einmalig verwendbaren `state`; falscher/abgelaufener State und Google-Abbruch werden abgewiesen.
+- OAuth-Callback akzeptiert nur gültigen, einmalig verwendbaren `state`; falscher State, Google-Abbruch und wiederverwendeter State werden abgewiesen.
 - OAuth-Anfrage verwendet ausschließlich `webmasters.readonly`; keine schreibenden Search-Console-Endpunkte werden aufgerufen.
 - Client-Secret, Access Token und Refresh Token werden nie im HTML, in Fehlermeldungen oder Logs ausgegeben; AES-256-GCM-Tokens lassen sich mit unverändertem `AUTH_KEY` entschlüsseln, manipulierte Ciphertexte nicht.
 - Fehlende oder geänderte `AUTH_KEY`, fehlende OpenSSL-Funktion und fehlende Zugangsdaten führen zu verständlichen Fehlern und nicht zu Klartextspeicherung.
-- Abgelaufener Access Token wird mit Refresh Token erneuert; widerrufener/ungültiger Refresh Token zeigt einen verständlichen Fehler.
+- Widerrufener/ungültiger Refresh Token zeigt einen verständlichen Fehler.
 - Property-Liste unterstützt URL-Präfix-Properties und Domain-Properties (Property-Wert exakt wie von `sites.list` geliefert); fehlende Zugriffsrechte werden angezeigt.
-- Search Analytics API-Abfragen verwenden die ausgewählte Property, Dimensionen `date,page` bzw. `date,query`, `dataState=final` und `rowLimit=25000`; weitere Seiten werden über `startRow` geladen.
+- Search Analytics API-Abfragen verwenden die ausgewählte Property, Dimensionen `date,page` bzw. `date,query`, `dataState=final` und `rowLimit=25000`; weitere Seiten werden über `startRow` geladen, auch über die erste Folgeseite hinaus.
 - Wiederholte Synchronisierung ersetzt denselben Tag/Property/Dimension/Wert und erzeugt keine Duplikate; Hash-Key verhindert Kollisionen durch lange Suchanfragen.
 - Leere API-Antworten, HTTP-Fehler, Quotenfehler und Datenbankfehler werden behandelt; Fehlertexte enthalten keine Zugangsdaten.
 - Datumsgrenzen werden in der Google-Zeitzone (Pacific Time) berechnet; die letzten drei Tage werden nicht importiert.

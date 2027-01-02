@@ -163,11 +163,11 @@ function gsc_dashboard_summary($days) {
         $property, $start, $end
     ), ARRAY_A);
     $pages = $wpdb->get_results($wpdb->prepare(
-        "SELECT dimension_value, SUM(clicks) clicks, SUM(impressions) impressions, AVG(position) position FROM $table WHERE property=%s AND stat_day BETWEEN %s AND %s AND dimension='page' GROUP BY dimension_value ORDER BY clicks DESC LIMIT 10",
+        "SELECT dimension_value, SUM(clicks) clicks, SUM(impressions) impressions, SUM(position*impressions)/NULLIF(SUM(impressions),0) position FROM $table WHERE property=%s AND stat_day BETWEEN %s AND %s AND dimension='page' GROUP BY dimension_value ORDER BY clicks DESC LIMIT 10",
         $property, $start, $end
     ), ARRAY_A);
     $queries = $wpdb->get_results($wpdb->prepare(
-        "SELECT dimension_value, SUM(clicks) clicks, SUM(impressions) impressions, AVG(position) position FROM $table WHERE property=%s AND stat_day BETWEEN %s AND %s AND dimension='query' GROUP BY dimension_value ORDER BY clicks DESC LIMIT 10",
+        "SELECT dimension_value, SUM(clicks) clicks, SUM(impressions) impressions, SUM(position*impressions)/NULLIF(SUM(impressions),0) position FROM $table WHERE property=%s AND stat_day BETWEEN %s AND %s AND dimension='query' GROUP BY dimension_value ORDER BY clicks DESC LIMIT 10",
         $property, $start, $end
     ), ARRAY_A);
     $clicks = (int)($totals['clicks'] ?? 0);

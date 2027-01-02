@@ -11,7 +11,7 @@ OUT = ROOT / 'plugins/dist'
 REPO = 'https://github.com/MartinaEchtenbruck/WordPress-Plugins'
 NAMES = {'seo': 'Wander Dude SEO', 'stats': 'Wander Dude Stats', 'updater': 'SweetChaos Updater'}
 EXTRA = {'seo': ['includes/editor.php', 'includes/abilities.php', 'includes/metadata.php', 'includes/schema.php', 'includes/social.php', 'CHANGELOG.md'],
-         'stats': ['admin.php', 'stats.js'], 'updater': []}
+         'stats': ['admin.php', 'includes/abilities.php'], 'updater': []}
 VERSION = r'(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)'
 PACKAGE_VERSION = VERSION + r'(?:-dev\.[1-9]\d*)?'
 
@@ -68,10 +68,6 @@ def package(key, version, ref):
             content, n = re.subn(r'(?m)^ \* Version: .+$', ' * Version: '+version, content)
             if n != 1:
                 raise ValueError('Expected exactly one version header')
-            if key == 'stats':
-                content, n = re.subn(r'\?v='+VERSION, '?v='+version, content)
-                if n != 1:
-                    raise ValueError('Missing stats.js cache version')
         if rel == 'README.md':
             content = (f'# {NAMES[key]} {version}\n\n'
                        f'[Quellstand]({REPO}/tree/{ref}/plugins/{slug}) · '

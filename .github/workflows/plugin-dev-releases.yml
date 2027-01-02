@@ -53,16 +53,17 @@ jobs:
           fi
           CHANGED="$(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA")"
           SELECTED=()
-          # Shared package-generation logic can affect every plugin package.
-          if grep -Fxq 'tools/package_plugin.py' <<< "$CHANGED"; then
+          # Prefer plugins with changed runtime files. A packager-only change
+          # affects all packages; paired with a focused plugin change, release
+          # only that plugin.
+          for plugin in seo stats updater; do
+            PLUGIN_CHANGES="$(grep -E "^plugins/wanderdu-${plugin}/" <<< "$CHANGED" | grep -Ev '(^|/)tests/|[.]md$' || true)"
+            if [[ -n "$PLUGIN_CHANGES" ]]; then
+              SELECTED+=("$plugin")
+            fi
+          done
+          if grep -Fxq 'tools/package_plugin.py' <<< "$CHANGED" && (("${#SELECTED[@]}" == 0)); then
             SELECTED=(seo stats updater)
-          else
-            for plugin in seo stats updater; do
-              PLUGIN_CHANGES="$(grep -E "^plugins/wanderdu-${plugin}/" <<< "$CHANGED" | grep -Ev '(^|/)tests/|[.]md$' || true)"
-              if [[ -n "$PLUGIN_CHANGES" ]]; then
-                SELECTED+=("$plugin")
-              fi
-            done
           fi
           if (("${#SELECTED[@]}" == 0)); then
             echo "Keine Plugin-Laufzeitdateien geändert; kein Dev-Release nötig."
@@ -76,7 +77,6 @@ jobs:
         run: |
           set -euo pipefail
           find plugins -type f -name '*.php' -print0 | xargs -0 -n1 php -l
-          node --check plugins/wanderdu-stats/stats.js
           python3 tools/test_packages.py
 
       - name: Build and publish each selected plugin separately

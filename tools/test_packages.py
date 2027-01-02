@@ -83,7 +83,21 @@ class Packages(TestCase):
                     self.assertIn('Version: 1.2.3', header)
                     self.assertIn('Update URI: '+build.REPO+'/tree/main/plugins/wanderdu-'+key, header)
                     if key == 'stats':
-                        self.assertIn('?v=1.2.3',header)
+                        self.assertIn(folder+'includes/abilities.php', z.namelist())
+                        self.assertIn('wander-dude-stats/get-report', z.read(folder+'includes/abilities.php').decode())
+                        stats_main = z.read(folder+'wanderdu-stats.php').decode()
+                        stats_admin = z.read(folder+'admin.php').decode()
+                        stats_abilities = z.read(folder+'includes/abilities.php').decode()
+                        for category in ['bot_search', 'bot_seo', 'bot_social', 'bot_other', 'suspected_bots']:
+                            self.assertIn(category, stats_main)
+                        self.assertIn('ON DUPLICATE KEY UPDATE', stats_main)
+                        self.assertIn('CREATE TABLE', stats_main)
+                        self.assertIn("'filtered'", stats_admin)
+                        self.assertIn('wander-dude-stats/get-report', stats_abilities)
+                        self.assertIn('wander-dude-stats/get-plugin-status', stats_abilities)
+                        self.assertNotIn('wp_enqueue_script', stats_main)
+                        self.assertNotIn('setcookie(', stats_main.lower())
+                        self.assertFalse(any(n.endswith('.js') for n in z.namelist()))
                 subprocess.run(['sha256sum','-c',target.name+'.sha256'],cwd=tmp,check=True)
 
     def test_tags(self):

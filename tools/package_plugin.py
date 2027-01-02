@@ -36,10 +36,10 @@ def plan(key, floor):
     tags = [t for t in tag_names if
             (t.startswith(prefix) and re.fullmatch(VERSION, t[len(prefix):])) or
             (key == 'stats' and t.startswith(legacy_prefix) and re.fullmatch(VERSION, t[len(legacy_prefix):]))]
-    last = max(tags, key=lambda t: number(t[len(prefix):]), default=None)
+    last = max(tags, key=lambda t: number(t.rsplit('-v', 1)[1]), default=None)
     if key == 'updater' and not last:
         return floor, None
-    prev = last[len(prefix):] if last else '1.0.1'
+    prev = last.rsplit('-v', 1)[1] if last else '1.0.1'
     if last:
         if subprocess.run(['git', 'merge-base', '--is-ancestor', last, 'HEAD'], cwd=ROOT).returncode:
             raise RuntimeError(f'{last} is not an ancestor of HEAD')

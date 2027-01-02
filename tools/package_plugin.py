@@ -55,6 +55,8 @@ def package(key, version, ref):
     if not re.fullmatch(PACKAGE_VERSION, version):
         raise ValueError(f'Invalid package version {version}')
     slug = 'sweetchaos-stats' if key == 'stats' else 'wanderdu-'+key
+    entry = 'sweetchaos-stats.php' if key == 'stats' else slug+'.php'
+    header = (ROOT / f'plugins/{slug}/{entry}').read_text()
     base = ROOT / 'plugins' / slug
     entry = 'sweetchaos-stats.php' if key == 'stats' else slug+'.php'
     files = [entry, 'README.md', *EXTRA[key]]
@@ -104,7 +106,9 @@ def main(key=None):
     parser.add_argument('--dev-build', type=int, help='Buildnummer für ein getrenntes Dev-Prerelease')
     args = parser.parse_args()
     key = key or args.plugin
-    slug = 'sweetchaos-stats' if key == 'stats' else 'wanderdu-'+key\n    header = (ROOT / f'plugins/{slug}/wanderdu-{key}.php').read_text()
+    slug = 'sweetchaos-stats' if key == 'stats' else 'wanderdu-'+key
+    entry = 'sweetchaos-stats.php' if key == 'stats' else slug+'.php'
+    header = (ROOT / f'plugins/{slug}/{entry}').read_text()
     floor = re.search(r'(?m)^ \* Version: (.+)$',header).group(1)
     number(floor)
     ref = git('rev-parse','HEAD')

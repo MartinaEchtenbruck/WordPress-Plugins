@@ -108,9 +108,9 @@ $cron=$GLOBALS['hooks']['sweetchaos_stats_gsc_daily_sync'][0] ?? null;
 check($cron==='SweetChaosStats\\gsc_sync_recent' && is_callable($cron), 'daily cron hook points to a callable namespaced function');
 
 
-$GLOBALS['options'][\SweetChaosStats\\GSC_OPTION]=[
+$GLOBALS['options'][\SweetChaosStats\GSC_OPTION]=[
     'client_id'=>'test-client.apps.googleusercontent.com',
-    'client_secret_enc'=>\SweetChaosStats\\gsc_encrypt('test-client-secret')
+    'client_secret_enc'=>\SweetChaosStats\gsc_encrypt('test-client-secret')
 ];
 $GLOBALS['http_handler']=function($url,$args) {
     if (strpos($url,'oauth2.googleapis.com/token')!==false) {
@@ -136,10 +136,10 @@ check(\SweetChaosStats\\gsc_decrypt($config['access_token_enc'])==='oauth-access
 $error=\SweetChaosStats\\gsc_process_oauth_callback(['state'=>'valid-once','code'=>'replayed-code']);
 check(is_wp_error($error), 'OAuth state cannot be replayed after successful use');
 
-$config['access_token_enc']=\SweetChaosStats\\gsc_encrypt('expired-access');
-$config['refresh_token_enc']=\SweetChaosStats\\gsc_encrypt('valid-refresh');
+$config['access_token_enc']=\SweetChaosStats\gsc_encrypt('expired-access');
+$config['refresh_token_enc']=\SweetChaosStats\gsc_encrypt('valid-refresh');
 $config['expires_at']=time()-10;
-$GLOBALS['options'][\SweetChaosStats\\GSC_OPTION]=$config;
+$GLOBALS['options'][\SweetChaosStats\GSC_OPTION]=$config;
 $GLOBALS['http_requests']=[];
 $token=\SweetChaosStats\\gsc_access_token();
 check($token==='refreshed-access', 'expired access token is refreshed successfully');
@@ -149,7 +149,7 @@ $refreshRequest=$GLOBALS['http_requests'][0];
 parse_str(http_build_query($refreshRequest['args']['body']),$refreshBody);
 check(($refreshBody['grant_type']??'')==='refresh_token' && ($refreshBody['refresh_token']??'')==='valid-refresh', 'refresh request uses the decrypted refresh token');
 
-$GLOBALS['options'][\SweetChaosStats\\GSC_OPTION]=$config;
+$GLOBALS['options'][\SweetChaosStats\GSC_OPTION]=$config;
 $GLOBALS['http_requests']=[];
 $GLOBALS['wpdb']->replaced=[];
 $GLOBALS['http_handler']=function($url,$args) {

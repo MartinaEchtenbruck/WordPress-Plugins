@@ -86,7 +86,10 @@ class Packages(TestCase):
                     if key == 'stats':
                         self.assertIn(folder+'includes/abilities.php', z.namelist())
                         self.assertIn(folder+'includes/gsc.php', z.namelist())
-                        self.assertIn('sweetchaos-stats/get-report', z.read(folder+'includes/abilities.php').decode())
+                        stats_abilities = z.read(folder+'includes/abilities.php').decode()
+                        self.assertIn('sweetchaos-stats/get-report', stats_abilities)
+                        self.assertIn('sweetchaos-stats/get-gsc-report', stats_abilities)
+                        self.assertIn('sweetchaos-stats/sync-gsc', stats_abilities)
                         self.assertIn('SweetChaos Stats 1.2.3', readme)
                         self.assertIn('sweetchaos-stats-1.2.3.zip', target.name)
                         stats_main = z.read(folder+'sweetchaos-stats.php').decode()

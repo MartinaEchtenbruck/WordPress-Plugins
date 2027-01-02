@@ -57,9 +57,9 @@ Es gibt keine separate Test- oder Staging-Instanz. Diese Schritte dürfen erst n
 - HTML-Ausgabe der Filter-/Sortierparameter ist escaped; unbekannte Sortier-, Metrik- und Auflösungswerte fallen auf sichere Standardwerte zurück.
 - Die zusätzlichen Ansichten erzeugen keine neuen personenbezogenen Daten und speichern keine zusätzlichen Rohdaten.
 
-## Google-Search-Console-Integration (Feature-Branch)
+## Google-Search-Console-Integration (SweetChaos Stats 1.0.5)
 
-Die Integration ist noch nicht freigegeben. Folgende Offline-Regressionstests laufen automatisiert in CI (`php plugins/sweetchaos-stats/tests/test_gsc.php`):
+Die Integration ist Bestandteil des Stable-Kandidaten. Folgende Offline-Regressionstests laufen automatisiert in CI (`php plugins/sweetchaos-stats/tests/test_gsc.php`):
 - AES-256-GCM-Verschlüsselung und -Entschlüsselung; manipulierte Ciphertexte werden abgewiesen.
 - Synchronisierung ohne Property, fehlerhafte Datumsformate und umgekehrte Zeiträume werden abgewiesen.
 - OAuth-Callback-Lebenszyklus: ungültiger State, Google-Abbruch, erfolgreicher Code-Austausch, verschlüsselte Speicherung der Tokens und Replay-Schutz.
@@ -85,7 +85,9 @@ Noch nicht automatisiert und vor Freigabe zusätzlich zu prüfen:
 - GSC-Daten bleiben in einer separaten Tabelle. Dashboard-CTR wird aus Klicks/Impressionen gebildet; Ø Position ist impressionsgewichtet. GSC-Klicks werden nicht als WordPress-Aufrufe bezeichnet.
 - GSC-Dashboard zeigt ausgewählte Property, Zeitraum, Gesamtkennzahlen und Top-Landingpages/Suchanfragen; bei fehlenden Daten wird ein leerer Zustand angezeigt.
 
-Live-Test erst nach erfolgreicher CI und ausdrücklich freigegebener manueller Installation auf SweetChaos:
+Bereits auf dem Live-Blog `https://sweetchaos.de` am 02.01.2027 erfolgreich geprüft: OAuth-Verbindung mit Google, Property-Auswahl, manuelle Synchronisierung (49 gespeicherte GSC-Datenzeilen) und Anzeige der GSC-Daten im Dashboard. Nicht separat nachgewiesen sind bislang ein automatischer täglicher Cron-Lauf und eine Token-Erneuerung nach tatsächlichem Ablauf.
+
+Weitere Live-Prüfungen:
 - OAuth-Client-ID, Client-Secret und Redirect-URI in Google Cloud konfigurieren.
 - Google-Konto verbinden, Property auswählen und zunächst manuell synchronisieren.
 - Klicks/Impressionen/CTR/Position und ausgewählte Landingpages/Suchanfragen gegen denselben Zeitraum in der Search Console plausibilisieren. Abweichungen wegen API-Limits/Top-Row-Verhalten dokumentieren.

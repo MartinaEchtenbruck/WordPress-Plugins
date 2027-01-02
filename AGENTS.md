@@ -13,6 +13,7 @@
 - Änderungen zunächst auf `develop/sweetch` prüfen. `main` bleibt der stabile Release-Zweig.
 - Feature-Branches werden per PR nach `develop/sweetch` integriert. Der Merge löst plugin-spezifische Dev-Prereleases aus; Stable-Releases entstehen ausschließlich nach freigegebenem Merge nach `main`.
 - Dev-Tags enden auf `-dev.N` und werden als GitHub-Prereleases veröffentlicht. Der Updater trennt Stable und Dev pro Plugin.
+- **Stable-Freigaben sind commit- und releasegenau:** Maßgeblich ist der unveränderliche Dev-Tag des tatsächlich live getesteten ZIPs. Niemals pauschal den inzwischen weitergelaufenen Kopf von `develop/sweetch` als getestet nach `main` übernehmen. Der Promotion-PR basiert auf `main` und enthält ausschließlich ausdrücklich freigegebene Änderungen. Bei gemischten Commits Änderungen gezielt isolieren und vor dem Merge die resultierenden Plugin-Dateien bzw. das Paketmanifest mit dem getesteten Dev-Release vergleichen. Dev- und Stable-Tags dürfen nicht verschoben oder wiederverwendet werden.
 
 ## Neue Plugins und Releases
 

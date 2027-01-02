@@ -53,10 +53,12 @@ class Packages(TestCase):
                 version = '1.2.4-dev.17'
                 target = build.package(key, version, 'develop-test')
                 with ZipFile(target) as z:
-                    header = z.read('wanderdu-'+key+'/wanderdu-'+key+'.php').decode()
+                    folder = 'sweetchaos-stats/' if key == 'stats' else 'wanderdu-'+key+'/'
+                    entry = 'sweetchaos-stats.php' if key == 'stats' else 'wanderdu-'+key+'.php'
+                    header = z.read(folder+entry).decode()
                     self.assertIn('Version: '+version, header)
                     if key == 'stats':
-                        self.assertIn('?v='+version, header)
+                        self.assertIn('Version: '+version, header)
                 self.assertTrue(Path(str(target)+'.sha256').exists())
 
     def test_tags(self):

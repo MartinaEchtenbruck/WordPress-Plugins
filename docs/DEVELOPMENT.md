@@ -96,3 +96,8 @@ Der vollständige Zielumfang und die Reihenfolge stehen in [SEO-Plugin-Zielbild 
 - Die Gutenberg-Vorschau wurde manuell geprüft. Nach Entfernen des eigenen Social-Bildes springt sie korrekt auf das Beitragsbild zurück. Der Social-Bild-Schritt gilt damit auf der Dev-Installation als manuell bestätigt.
 - Noch nicht unabhängig geprüft ist der tatsächlich ausgelieferte öffentliche HTML-Quelltext mit Open-Graph- und X-Card-Tags. CI führt keine WordPress-Frontend-Integrationstests aus.
 - Kein Merge nach `main` und kein Stable-Release.
+
+
+## WordPress-Integrationstests auf SweetChaos
+
+Für SweetChaos gibt es keine separate WordPress-Test- oder Staging-Instanz. Integrationstests werden direkt auf dem Live-Blog `https://sweetchaos.de` durchgeführt. Vor Live-Tests müssen PHP-Syntax, Pakettests und GitHub Actions erfolgreich sein. Auf dem Live-Blog ausschließlich nicht destruktive und ausdrücklich freigegebene Prüfschritte verwenden; keine produktiven Inhalte oder Einstellungen zu Testzwecken überschreiben. Vor Plugin-Installation und Datenbankänderungen Sicherung und Rückfallmöglichkeit klären. Wenn ein Test die produktive Website, Inhalte oder Statistiken beeinträchtigen könnte, bleibt er offen, bis ein sicherer Weg feststeht.

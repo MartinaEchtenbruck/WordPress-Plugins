@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SweetChaos Updater
  * Description: Verwaltet Installation und Updates der SweetChaos-Plugins.
- * Version: 1.0.3
+ * Version: 1.0.4
  * Requires PHP: 7.4
  * Requires at least: 6.2
  * License: GPL-2.0-or-later
@@ -23,7 +23,7 @@ const CATALOG = [
         'description'=>'Erzeugt Meta-Beschreibungen, Open-Graph-Daten, X Cards und strukturierte BlogPosting-Daten aus deinen WordPress-Beiträgen.',
     ],
     'stats' => [
-        'slug'=>'wanderdu-stats', 'file'=>'wanderdu-stats/wanderdu-stats.php',
+        'slug'=>'sweetchaos-stats', 'file'=>'sweetchaos-stats/sweetchaos-stats.php',
         'name'=>'SweetChaos Stats',
         'description'=>'Lokale Tagesstatistik für Beiträge und Seiten mit optionaler, freiwilliger Messung der Leseaktivität.',
     ],
@@ -33,6 +33,18 @@ const CATALOG = [
         'description'=>'Verwaltet die Installation und Aktualisierung der freigegebenen SweetChaos-Plugins.',
     ],
 ];
+const LEGACY_FILES = [
+    'stats' => ['wanderdu-stats/wanderdu-stats.php'],
+];
+function plugin_files($key) {
+    if (!isset(CATALOG[$key])) return [];
+    return array_merge([CATALOG[$key]['file']], LEGACY_FILES[$key] ?? []);
+}
+function installed_file($key) {
+    $plugins = installed_plugins();
+    foreach (plugin_files($key) as $file) if (isset($plugins[$file])) return $file;
+    return CATALOG[$key]['file'];
+}
 function token() {
     return defined('WANDERDU_GITHUB_TOKEN') ? WANDERDU_GITHUB_TOKEN : get_option(SECRET, '');
 }
@@ -78,11 +90,14 @@ function releases($only_key=null, $selected='stable') {
             if (!empty($release['draft'])) continue;
             $is_dev = !empty($release['prerelease']);
             if (($selected === 'dev') !== $is_dev) continue;
-            if (!preg_match('/^wander-dude-(seo|stats|updater)-v([0-9]+\\.[0-9]+\\.[0-9]+(?:-dev\\.[0-9]+)?)$/D', $release['tag_name']??'', $m)) continue;
-            [, $key, $version] = $m;
+            $tag = (string)($release['tag_name'] ?? '');
+            if (!preg_match('/^(?:wander-dude-(seo|stats|updater)|sweetchaos-stats)-v([0-9]+\\.[0-9]+\\.[0-9]+(?:-dev\\.[0-9]+)?)$/D', $tag, $m)) continue;
+            $key = ($m[1] ?? '') !== '' ? $m[1] : 'stats';
+            $version = $m[2];
             if (!isset(CATALOG[$key]) || ($only_key !== null && $only_key !== $key)) continue;
             if (isset($items[$key]) && version_compare($version, $items[$key]['version'], '<=')) continue;
-            $name = "wander-dude-$key-$version.zip";
+            $prefix = strpos($tag, "sweetchaos-stats-") === 0 ? "sweetchaos-stats" : "wander-dude-$key";
+            $name = "$prefix-$version.zip";
             $assets = [];
             foreach ($release['assets']??[] as $asset) {
                 if (($asset['state']??'') === 'uploaded') $assets[$asset['name']] = (int)$asset['id'];
@@ -115,9 +130,11 @@ function offer($state) {
     if (!isset($state->response) || !is_array($state->response)) $state->response = [];
     if (!isset($state->no_update) || !is_array($state->no_update)) $state->no_update = [];
     foreach (CATALOG as $key=>$plugin) {
-        $file = $plugin['file'];
+        $file = installed_file($key);
         if (!isset($state->checked[$file])) continue;
-        unset($state->response[$file], $state->no_update[$file]);
+        foreach (plugin_files($key) as $candidate_file) {
+            unset($state->response[$candidate_file], $state->no_update[$candidate_file]);
+        }
         $selected = channel($key);
         $item = releases($key, $selected);
         if (is_wp_error($item)) continue;
@@ -161,7 +178,7 @@ function download($reply, $url, $upgrader, $extra=[]) {
     if (!supported()) return error_message('Installation nur auf einer WordPress-Einzelinstallation über HTTPS.');
     $key = '';
     foreach (CATALOG as $candidate=>$plugin) {
-        if (!empty($extra['plugin']) && $extra['plugin']===$plugin['file']) $key=$candidate;
+        if (!empty($extra['plugin']) && in_array($extra['plugin'],plugin_files($candidate),true)) $key=$candidate;
     }
     if (!$key) {
         foreach (CATALOG as $candidate=>$plugin_data) {
@@ -177,7 +194,8 @@ function download($reply, $url, $upgrader, $extra=[]) {
     $item = releases($key, $selected);
     if (is_wp_error($item) || package_url($item)!==$url) return error_message('Release geändert. Erneut nach Updates suchen.');
     $plugin = CATALOG[$key];
-    $current = installed_version($plugin['file']);
+    $current_file = installed_file($key);
+    $current = installed_version($current_file);
     $is_install = (($extra['action']??'')==='install' || empty($extra['plugin']));
     if ($is_install && $current) return error_message('Plugin ist bereits installiert. Verwende stattdessen die Updatefunktion.');
     $rollback = $selected === 'stable' && strpos($current, '-dev.') !== false;
@@ -201,7 +219,9 @@ function install_plugin($key) {
     if (!isset(CATALOG[$key]) || !current_user_can('install_plugins') || !current_user_can('update_plugins')) {
         return error_message('Keine Berechtigung oder unbekanntes Plugin.');
     }
-    if (installed_version(CATALOG[$key]['file'])) return error_message('Dieses Plugin ist bereits installiert.');
+    foreach (plugin_files($key) as $file) {
+        if (installed_version($file)) return error_message('Dieses Plugin ist bereits installiert (auch unter dem bisherigen technischen Namen). Verwende die Updatefunktion.');
+    }
     $item = releases($key, channel($key));
     if (is_wp_error($item)) return $item;
     require_once ABSPATH.'wp-admin/includes/class-wp-upgrader.php';
@@ -302,20 +322,21 @@ function settings() {
     $installed=installed_plugins();
     $auto=(array)get_site_option('auto_update_plugins',[]);
     foreach (CATALOG as $key=>$plugin) {
-        $is_installed=isset($installed[$plugin['file']]);
-        $active=function_exists('is_plugin_active') ? is_plugin_active($plugin['file']) : (function_exists('is_plugin_active_for_network') && is_plugin_active_for_network($plugin['file']));
-        $version=$is_installed?($installed[$plugin['file']]['Version']??''):'';
+        $actual_file = installed_file($key);
+        $is_installed=isset($installed[$actual_file]);
+        $active=function_exists('is_plugin_active') ? is_plugin_active($actual_file) : (function_exists('is_plugin_active_for_network') && is_plugin_active_for_network($actual_file));
+        $version=$is_installed?($installed[$actual_file]['Version']??''):'');
         $latest=!is_wp_error($items) && isset($items[$key])?$items[$key]['version']:'';
         $update=$is_installed && $latest && version_compare($latest,$version,'>');
         echo '<article class="scu-plugin"><h3>'.esc_html($plugin['name']).'</h3><p>'.esc_html($plugin['description']).'</p>';
         echo '<div class="scu-meta">';
         if (!$is_installed) echo 'Nicht installiert'.($latest?' · Release '.$latest:'');
-        else echo 'Installiert · '.esc_html($version).' · '.($active?'Aktiv':'Deaktiviert').($update?' · Update '.$latest.' verfügbar':' · '.(in_array($plugin['file'],$auto,true)?'Auto-Update an':'Auto-Update aus'));
+        else echo 'Installiert · '.esc_html($version).' · '.($active?'Aktiv':'Deaktiviert').($update?' · Update '.$latest.' verfügbar':' · '.(in_array($actual_file,$auto,true)?'Auto-Update an':'Auto-Update aus'));
         echo '</div><div class="scu-actions">';
         if (!$is_installed && current_user_can('install_plugins')) {
             echo '<label><input type="checkbox" name="wd_plugins[]" value="'.esc_attr($key).'"> Für Installation auswählen</label>';
         } elseif ($update) {
-            echo '<a class="button" href="'.esc_url(wp_nonce_url(self_admin_url('update.php?action=upgrade-plugin&plugin='.rawurlencode($plugin['file'])),'upgrade-plugin_'.$plugin['file'])).'">Update in WordPress öffnen</a>';
+            echo '<a class="button" href="'.esc_url(wp_nonce_url(self_admin_url('update.php?action=upgrade-plugin&plugin='.rawurlencode($actual_file)),'upgrade-plugin_'.$actual_file)).'">Update in WordPress öffnen</a>';
         } else echo '<span class="scu-badge">'.($active?'Installiert und aktiv':'Installiert').'</span>';
         echo '</div></article>';
     }

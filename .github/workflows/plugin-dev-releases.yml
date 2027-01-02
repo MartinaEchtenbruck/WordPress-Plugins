@@ -92,12 +92,19 @@ jobs:
           IFS=',' read -r -a SELECTED <<< "$PLUGINS"
           for plugin in "${SELECTED[@]}"; do
             python3 tools/package_plugin.py "$plugin" --dev-build "$BUILD_NUMBER"
-            ZIP="$(find plugins/dist -maxdepth 1 -type f -name "wander-dude-$plugin-*-dev.$BUILD_NUMBER.zip" -print -quit)"
+            if [[ "$plugin" == "stats" ]]; then
+              PACKAGE_NAME="sweetchaos-stats"
+              TAG_PREFIX="sweetchaos-stats"
+            else
+              PACKAGE_NAME="wander-dude-$plugin"
+              TAG_PREFIX="wander-dude-$plugin"
+            fi
+            ZIP="$(find plugins/dist -maxdepth 1 -type f -name "$PACKAGE_NAME-*-dev.$BUILD_NUMBER.zip" -print -quit)"
             test -n "$ZIP"
             (cd plugins/dist && sha256sum -c "$(basename "$ZIP").sha256")
-            VERSION="${ZIP##*wander-dude-$plugin-}"
+            VERSION="${ZIP##$PACKAGE_NAME-}"
             VERSION="${VERSION%.zip}"
-            TAG="wander-dude-$plugin-v$VERSION"
+            TAG="$TAG_PREFIX-v$VERSION"
             gh release create "$TAG" "$ZIP" "$ZIP.sha256" \
               --target "$GITHUB_SHA" \
               --title "$plugin Dev $VERSION" \

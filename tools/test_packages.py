@@ -71,8 +71,9 @@ class Packages(TestCase):
             self.assertEqual(build.plan('seo','1.0.1')[0],'1.0.2')
             self.assertEqual(build.plan('updater','1.0.0')[0],'1.0.0')
             for key in build.NAMES:
-                git('tag',build.RELEASE_IDS[key]+'-v1.0.9')
-            git('tag','wander-dude-stats-v1.0.5')
+                if key != 'stats':
+                    git('tag',build.RELEASE_IDS[key]+'-v1.0.9')
+            git('tag','wander-dude-stats-v1.0.9')
             git('tag','wander-dude-seo-v1.0.10')
             p=Path(tmp)/'plugins/wanderdu-seo'
             p.mkdir(parents=True)

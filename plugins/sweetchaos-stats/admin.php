@@ -88,7 +88,7 @@ function chart($r,$metric='filtered',$granularity='daily'){
     $data=[];
     foreach($source as $date=>$row){
         $key=$date;
-        if($granularity==='weekly') $key=(new \\DateTimeImmutable($date))->modify('monday this week')->format('Y-m-d');
+        if($granularity==='weekly') $key=(new \DateTimeImmutable($date))->modify('monday this week')->format('Y-m-d');
         elseif($granularity==='monthly') $key=substr($date,0,7);
         if(!isset($data[$key])) $data[$key]=0;
         $data[$key]+=(int)($row[$metric]??0);

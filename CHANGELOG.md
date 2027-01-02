@@ -1,3 +1,10 @@
+## 2027-01-02 – Release-Prozess und SEO-Abschluss-QA dokumentiert
+
+- Stable-Promotion verbindlich an den unveränderlichen Dev-Tag und den tatsächlich live getesteten Build-Commit gebunden; keine pauschale Übernahme des aktuellen Entwicklungsbranch-Kopfs.
+- Promotion-PRs müssen auf `main` basieren, ausschließlich freigegebene Änderungen enthalten und vor Merge mit dem getesteten Dev-Paket abgeglichen werden.
+- Tag, Quellcommit, ZIP und SHA-256 müssen zusammenpassen; Tags werden nicht verschoben oder wiederverwendet.
+- SEO-Abschluss-QA mit Live-Nachweisen, isolierten CI-Smoke-Tests, Grenzen der Prüfung und verbleibenden manuellen QA-Punkten konsolidiert. Keine Änderung an Plugin-Laufzeitcode und kein Release.
+
 ## 2027-01-02 – SweetChaos Stats: Google Search Console OAuth und Synchronisierung (Feature-Branch)\n\n- Direkte OAuth-2.0-Verbindung mit `webmasters.readonly` ergänzt; kein Windsor.ai-Zwischendienst.\n- Admin-Einstellungsseite, Redirect-URI, CSRF-State, Nonces, Property-Auswahl und Token-Erneuerung ergänzt.\n- OAuth-Secret und Tokens werden AES-256-GCM-verschlüsselt mit WordPress-`AUTH_KEY` gespeichert.\n- Separate GSC-Tabelle und wiederholbare manuelle/tägliche Synchronisierung der letzten 90 finalisierten Tage für Landingpages und Suchanfragen ergänzt; letzte drei Tage wegen API-Datenverzögerung ausgelassen.\n- Noch offen: Kennzahlen und Top-Ergebnisse im Stats-Dashboard, URL-Zuordnung, automatisierte GSC-Tests, CI und Dev-Release. Keine Änderung an `main` oder Live-WordPress.\n\n## 2027-01-02 – SweetChaos Stats: vollständige technische Umbenennung
 
 - Plugin-Pfad und Einstiegspunkt auf `plugins/sweetchaos-stats/sweetchaos-stats.php` umgestellt.

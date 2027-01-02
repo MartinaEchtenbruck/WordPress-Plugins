@@ -18,7 +18,7 @@ function table() {
     return $wpdb->prefix.'wanderdu_stats';
 }
 
-register_activation_hook(__FILE__,function(){
+function install_schema(){
     global $wpdb;
     require_once ABSPATH.'wp-admin/includes/upgrade.php';
     $cols = implode(",\n",array_map(function($m){return "$m bigint unsigned NOT NULL DEFAULT 0";},METRICS));
@@ -33,6 +33,11 @@ register_activation_hook(__FILE__,function(){
         wp_die('Statistiktabelle konnte nicht angelegt werden.');
     }
     add_option('wd_stats_since',current_time('Y-m-d'));
+    update_option('wd_stats_schema_version','2');
+}
+register_activation_hook(__FILE__,__NAMESPACE__.'\\install_schema');
+add_action('plugins_loaded',function(){
+    if(get_option('wd_stats_schema_version')!=='2') install_schema();
 });
 
 function count_events($id,$fields){

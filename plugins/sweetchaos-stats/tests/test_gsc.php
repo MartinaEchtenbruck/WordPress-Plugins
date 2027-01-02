@@ -164,6 +164,7 @@ check(\SweetChaosStats\gsc_decrypt(\SweetChaosStats\gsc_config()['refresh_token_
 $config['access_token_enc']=\SweetChaosStats\gsc_encrypt('valid-pagination-access');
 $config['expires_at']=time()+3600;
 $GLOBALS['options'][\SweetChaosStats\GSC_OPTION]=$config;
+$GLOBALS['http_requests']=[];
 $GLOBALS['http_handler']=function($url,$args) {
     $payload=json_decode($args['body']??'{}',true);
     $offset=$payload['startRow']??0;
@@ -180,7 +181,7 @@ $GLOBALS['http_handler']=function($url,$args) {
 $result=\SweetChaosStats\gsc_sync_range('2026-12-20','2026-12-20');
 check($result===25001, 'pagination imports rows from both the first and second API pages plus the query dimension');
 $offsets=[];
-foreach($GLOBALS['http_requests'] as $request) { $payload=json_decode($request['args']['body']??'{}',true); $offsets[]=$payload['startRow']??null; }
+foreach($GLOBALS['http_requests'] as $request) { $body=$request['args']['body']??'{}'; if (is_array($body)) $body=json_encode($body); $payload=json_decode($body,true); $offsets[]=$payload['startRow']??null; }
 check(in_array(25000,$offsets,true), 'pagination requests the next 25,000-row page using startRow=25000');
 
 $GLOBALS['wpdb']->row=['clicks'=>12,'impressions'=>240,'position'=>5.25];

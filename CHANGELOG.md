@@ -1,3 +1,13 @@
+## 2027-01-02 – Wander Dude Stats: datensparsame Basisstatistik (Dev 1.0.5-dev.2201 veröffentlicht)
+
+- Plugin-Grundumfang auf aggregierte Tageswerte je öffentlicher Seite/Beitrag festgelegt; Erstaktivierung legt die Stats-Tabelle neu an. Auf SweetChaos war das Plugin zuvor nicht installiert, daher gibt es keine Stats-Alt-Tabelle und keine historischen Plugin-Spalten.
+- Bot-Klassifizierung nach User-Agent im Arbeitsspeicher ergänzt: Suchmaschinen-, SEO-, Social-, sonstige bekannte Bots und fehlende Kennung. User-Agent, IP-Adresse, Cookies, Besucher-IDs und Einzelereignisse werden nicht gespeichert.
+- Dashboard mit Tages-/Zeitraumsauswertung, Artikelvergleich, Bot-Kategorien und CSV-Export ergänzt. Read-only Abilities für Report und Plugin-Status ergänzt.
+- Einwilligungsabhängige Nutzungsanalyse ist nicht enthalten.
+- PR #28 per Squash-Merge nach `develop/sweetch` integriert (Commit `906fd04bf54493742556eb33c46a06980f6de5ac`). PR-CI erfolgreich: PHP-Syntax, Paketmanifest, ZIP-/Versionsregeln und Updater-Paket.
+- Dev-Workflow erfolgreich (Run 53269871729); ausschließlich Stats-Dev-Release `wander-dude-stats-v1.0.5-dev.2201` mit ZIP und SHA-256 veröffentlicht.
+- WordPress 7.2 auf SweetChaos erkannt. Das Plugin ist dort noch nicht installiert; der WordPress-Connector bietet keine Plugin-Upload-/Installations-Ability. Live-Integrationstests stehen nach manueller Installation des Dev-ZIPs aus.
+
 ## 2027-01-01 – Wander Dude SEO: Canonical und Indexierungssteuerung (Dev 1.0.5-dev.901 veröffentlicht)
 
 - Zielumfang und Umsetzungsreihenfolge in `docs/SEO-PLUGIN-ROADMAP.md` festgehalten.

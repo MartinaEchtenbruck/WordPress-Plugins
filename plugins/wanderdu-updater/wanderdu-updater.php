@@ -72,6 +72,49 @@ function api_request($path, $accept) {
     }
     return $response;
 }
+/**
+ * Build a useful, safe diagnostic from GitHub's response without exposing
+ * request headers, credentials, or arbitrary response payloads.
+ */
+function github_api_error($response, $status) {
+    $body = json_decode(wp_remote_retrieve_body($response), true);
+    $api_message = is_array($body) && isset($body['message']) && is_string($body['message'])
+        ? sanitize_text_field($body['message']) : '';
+    $remaining = wp_remote_retrieve_header($response, 'x-ratelimit-remaining');
+    $reset = wp_remote_retrieve_header($response, 'x-ratelimit-reset');
+    $resource = wp_remote_retrieve_header($response, 'x-ratelimit-resource');
+    $retry_after = wp_remote_retrieve_header($response, 'retry-after');
+    $request_id = wp_remote_retrieve_header($response, 'x-github-request-id');
+
+    $rate_limited = (string)$status === '429' ||
+        ($remaining !== '' && (string)$remaining === '0') ||
+        ($api_message && stripos($api_message, 'rate limit') !== false);
+
+    if ($rate_limited) {
+        $message = 'GitHub-API-Limit erreicht.';
+        if ($resource) $message .= ' Ressource: '.sanitize_key($resource).'.';
+        if ($reset && is_numeric($reset)) {
+            $message .= ' Zurücksetzen: '.gmdate('d.m.Y H:i:s', (int)$reset).' UTC.';
+        } elseif ($retry_after && is_numeric($retry_after)) {
+            $message .= ' Erneut versuchen in '.(int)$retry_after.' Sekunden.';
+        }
+        $message .= ' Bitte später erneut prüfen.';
+    } else {
+        $message = 'GitHub-API antwortet mit HTTP '.(int)$status.'.';
+        if ($status === 401) {
+            $message .= ' Die Anfrage wurde nicht authentifiziert.';
+        } elseif ($status === 403) {
+            $message .= ' Zugriff verweigert; möglich sind eine API-Einschränkung oder fehlende Berechtigung.';
+        } elseif ($status === 404) {
+            $message .= ' Repository oder Release-Endpunkt wurde nicht gefunden.';
+        }
+        if ($api_message) $message .= ' GitHub: '.$api_message;
+    }
+
+    if ($remaining !== '') $message .= ' API-Anfragen übrig: '.(int)$remaining.'.';
+    if ($request_id) $message .= ' Anfrage-ID: '.sanitize_text_field($request_id).'.';
+    return $message;
+}
 function channel($key) {
     $channels = (array)get_option(CHANNELS, []);
     return isset($channels[$key]) && $channels[$key] === 'dev' ? 'dev' : 'stable';
@@ -83,8 +126,11 @@ function releases($only_key=null, $selected='stable') {
         if (is_wp_error($response)) return error_message('GitHub ist nicht erreichbar: '.$response->get_error_message());
         $status = wp_remote_retrieve_response_code($response);
         $list = json_decode(wp_remote_retrieve_body($response), true);
-        if ($status !== 200 || !is_array($list)) {
-            return error_message('GitHub-Repository nicht erreichbar oder Leserecht fehlt (HTTP '.(int)$status.'). Prüfe Repository-Zugriff und Token.');
+        if ($status !== 200) {
+            return error_message(github_api_error($response, $status));
+        }
+        if (!is_array($list)) {
+            return error_message('GitHub hat keine gültige Release-Liste zurückgegeben (ungültiges JSON).');
         }
         foreach ($list as $release) {
             if (!empty($release['draft'])) continue;
